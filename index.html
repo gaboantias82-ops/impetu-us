@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#090b10">
+  <meta name="description" content="ÍMPETU US — construye tu imperio.">
+  <title>ÍMPETU US — Construye tu imperio</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+  <script src="https://telegram.org/js/telegram-web-app.js"></script>
+  <script defer src="app.js"></script>
+</head>
+<body>
+  <div class="app-shell">
+    <header class="topbar">
+      <a class="brand" href="#" aria-label="Ímpetu US inicio">
+        <span class="brand-mark">Í</span>
+        <span class="brand-name">ÍMPETU <b>US</b><small>CONSTRUYE TU IMPERIO</small></span>
+      </a>
+      <button class="avatar" id="profileButton" aria-label="Ver perfil">G</button>
+    </header>
+
+    <main>
+      <section class="welcome">
+        <div>
+          <p class="eyebrow">EL JUEGO DE LOS QUE VAN POR MÁS</p>
+          <h1>Tu imperio.<br><span>Tu legado.</span></h1>
+          <p class="muted welcome-copy">Cada decisión cuenta. Cada movimiento te acerca a la cima.</p>
+        </div>
+        <div class="hero-symbol" aria-hidden="true"><span>Í</span><i></i></div>
+      </section>
+
+      <section class="player-card panel">
+        <div class="player-heading">
+          <div class="player-ident">
+            <div class="player-avatar" id="playerInitial">G</div>
+            <div><p class="muted tiny">PRESIDENTE DEL IMPERIO</p><h2 id="playerName">Nuevo jugador</h2><p class="rank">ASPIRANTE <span>•</span> NIVEL 1</p></div>
+          </div>
+          <span class="level-pill">LVL 01</span>
+        </div>
+        <div class="level-track"><span></span></div>
+        <div class="level-foot"><span>0 / 100 XP</span><span>Próximo nivel</span></div>
+        <div class="stats-grid">
+          <div class="stat"><span class="stat-icon gold">✦</span><small>CAPITAL</small><strong><span id="balance">500</span> <em>US</em></strong></div>
+          <div class="stat"><span class="stat-icon">⌁</span><small>REPUTACIÓN</small><strong>0 <em>PTS</em></strong></div>
+          <div class="stat"><span class="stat-icon">▣</span><small>NEGOCIOS</small><strong>0 <em>/ 10</em></strong></div>
+        </div>
+      </section>
+
+      <section class="section-block">
+        <div class="section-heading"><div><p class="eyebrow">CENTRO DE OPERACIONES</p><h2>¿Cuál es tu próximo movimiento?</h2></div><span class="live-dot">EN LÍNEA</span></div>
+        <div class="action-grid">
+          <button class="action-card featured" data-action="trabajar"><span class="action-icon">⚒</span><span class="action-title">Trabajar</span><span class="action-desc">Gana capital con esfuerzo</span><b>ENTRAR ↗</b></button>
+          <button class="action-card" data-action="misiones"><span class="action-icon">◎</span><span class="action-title">Misiones</span><span class="action-desc">Cumple objetivos y progresa</span><b>VER MISIONES ↗</b></button>
+          <button class="action-card" data-action="negocios"><span class="action-icon">▥</span><span class="action-title">Negocios</span><span class="action-desc">Construye fuentes de ingreso</span><b>MI IMPERIO ↗</b></button>
+          <button class="action-card" data-action="mercado"><span class="action-icon">⇄</span><span class="action-title">Mercado</span><span class="action-desc">Intercambia con jugadores</span><b>EXPLORAR ↗</b></button>
+          <button class="action-card" data-action="ranking"><span class="action-icon">♛</span><span class="action-title">Clasificación</span><span class="action-desc">Escala hasta la cima</span><b>VER RANKING ↗</b></button>
+          <button class="action-card" data-action="recompensas"><span class="action-icon">✧</span><span class="action-title">Recompensas</span><span class="action-desc">Consulta premios y logros</span><b>DESCUBRIR ↗</b></button>
+        </div>
+      </section>
+
+      <section class="section-block mission-panel panel">
+        <div class="section-heading"><div><p class="eyebrow">PRIMEROS PASOS</p><h2>Tu camino comienza aquí</h2></div><span class="mission-count">0/3</span></div>
+        <div class="mission-row"><span class="mission-number">01</span><div><strong>Conoce tu imperio</strong><small>Revisa tu perfil y tus recursos</small></div><span class="mission-status">PENDIENTE</span></div>
+        <div class="mission-row"><span class="mission-number">02</span><div><strong>Consigue tu primer ingreso</strong><small>Completa una jornada de trabajo</small></div><span class="mission-status">PENDIENTE</span></div>
+        <div class="mission-row"><span class="mission-number">03</span><div><strong>Piensa como estratega</strong><small>Explora las oportunidades del mercado</small></div><span class="mission-status">PENDIENTE</span></div>
+      </section>
+
+      <div class="notice"><span>ⓘ</span><p>Las monedas de esta versión son de demostración. Los saldos y premios reales se activarán cuando conectemos el servidor seguro del juego.</p></div>
+    </main>
+
+    <nav class="bottom-nav" aria-label="Navegación principal">
+      <button class="nav-item active" data-action="inicio"><span>⌂</span><small>INICIO</small></button>
+      <button class="nav-item" data-action="trabajar"><span>⚒</span><small>TRABAJO</small></button>
+      <button class="nav-item" data-action="negocios"><span>▥</span><small>IMPERIO</small></button>
+      <button class="nav-item" data-action="mercado"><span>⇄</span><small>MERCADO</small></button>
+      <button class="nav-item" data-action="perfil"><span>◉</span><small>PERFIL</small></button>
+    </nav>
+  </div>
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+</body>
+</html>
