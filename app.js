@@ -28,7 +28,9 @@
     energia: document.getElementById("energyView"),
     misiones: document.getElementById("missionsView"),
     mercado: document.getElementById("marketView"),
-    perfil: document.getElementById("profileView")
+    perfil: document.getElementById("profileView"),
+    referidos: document.getElementById("referralsView"),
+    tareas: document.getElementById("tasksView")
   };
   const homeItems = [...document.querySelectorAll("[data-home-content]")];
   function navigate(action) {
@@ -49,7 +51,9 @@
       energia:"Centro de Energía.",
       misiones:"Centro de Misiones.",
       mercado:"Mercado de jugadores.",
-      perfil:"Tu perfil de jugador."
+      perfil:"Tu perfil de jugador.",
+      referidos:"Centro de referidos: sistema en preparación.",
+      tareas:"Tareas y anuncios: vitrina de demostración."
     };
     notify(messages[action] || "Sección en preparación.");
   }
