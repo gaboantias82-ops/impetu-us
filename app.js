@@ -8,6 +8,8 @@
         const name = user.first_name || user.username || "Jugador";
         ["playerName","profileName"].forEach(id => { const el=document.getElementById(id); if(el) el.textContent=name; });
         ["playerInitial","profileInitial"].forEach(id => { const el=document.getElementById(id); if(el) el.textContent=name.charAt(0).toUpperCase(); });
+        const photo=document.getElementById("profilePhoto");
+        if(photo && user.photo_url){ photo.src=user.photo_url; photo.hidden=false; const fallback=document.getElementById("profileInitial"); if(fallback) fallback.style.visibility="hidden"; }
         document.querySelector(".avatar").textContent = name.charAt(0).toUpperCase();
       }
     } catch (_) {}
