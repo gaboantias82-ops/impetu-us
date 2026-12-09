@@ -88,6 +88,7 @@
     byId("empireIncome").textContent=totals.income+" US/h";
     byId("empirePending").textContent=totals.pending+" US";
     byId("empireCollectButton").disabled=totals.pending<1;
+    renderEmpireExpansion(totals);
     empireCatalog.forEach(b=>{
       const level=demo.empireOwned[b.id]||0,card=byId("businessGrid").querySelector('[data-empire-card="'+b.id+'"]');
       if(!card)return;
@@ -98,6 +99,41 @@
       button.textContent=level===0?"ADQUIRIR · "+b.price+" US":level>=5?"NIVEL MÁXIMO ✓":"MEJORAR · "+Math.round(b.price*(.55+level*.3))+" US";
       button.disabled=level>=5;
     });
+  }
+
+  const specialCatalog={sky:{name:"Torre del Horizonte",price:1800},mall:{name:"Centro Comercial",price:1200},airport:{name:"Aeropuerto Ímpetu",price:3000},lab:{name:"Complejo Tecnológico",price:2500}};
+  if(!demo.specialOwned||typeof demo.specialOwned!=="object")demo.specialOwned={};
+  if(!demo.empireMissions||typeof demo.empireMissions!=="object")demo.empireMissions={};
+  function empireRankData(owned,income){
+    const score=owned.length;
+    if(score>=12)return {name:"LEYENDA EMPRESARIAL",progress:100,next:12};
+    if(score>=8)return {name:"VISIONARIO",progress:((score-8)/4)*100,next:12};
+    if(score>=5)return {name:"MAGNATE",progress:((score-5)/3)*100,next:8};
+    if(score>=2)return {name:"CONSTRUCTOR",progress:((score-2)/3)*100,next:5};
+    return {name:"EMPRENDEDOR",progress:(score/2)*100,next:2};
+  }
+  function renderEmpireExpansion(totals){
+    const owned=totals.owned, rank=empireRankData(owned,totals.income);
+    const value=owned.reduce((sum,b)=>sum+b.price*(demo.empireOwned[b.id]||0),0)+Object.keys(demo.specialOwned).filter(k=>demo.specialOwned[k]).reduce((sum,k)=>sum+specialCatalog[k].price,0);
+    if(byId("empireValue"))byId("empireValue").textContent=(demo.balance+value).toLocaleString("es-ES")+" US";
+    if(byId("empireCommandIncome"))byId("empireCommandIncome").textContent=totals.income+" US";
+    if(byId("specialOwnedCount"))byId("specialOwnedCount").textContent=Object.values(demo.specialOwned).filter(Boolean).length+" / 4";
+    if(byId("empireRank"))byId("empireRank").textContent=rank.name;
+    if(byId("empireRankProgress"))byId("empireRankProgress").style.width=Math.min(100,rank.progress)+"%";
+    if(byId("empireRankProgressText"))byId("empireRankProgressText").textContent=Math.floor(rank.progress)+"%";
+    if(byId("cityProgressText"))byId("cityProgressText").textContent=owned.length+" / 12 empresas";
+    if(byId("cityStage"))byId("cityStage").textContent=owned.length>=9?"ETAPA 04 · METRÓPOLI":owned.length>=5?"ETAPA 03 · EXPANSIÓN":owned.length>=2?"ETAPA 02 · CRECIMIENTO":"ETAPA 01 · FUNDACIÓN";
+    document.querySelectorAll("[data-city-business]").forEach(btn=>{const has=(demo.empireOwned[btn.dataset.cityBusiness]||0)>0;btn.classList.toggle("is-owned",has);btn.classList.toggle("is-locked",!has);});
+    const missionDefs=[{id:"first",done:owned.length>=1,progress:owned.length?100:0},{id:"district",done:owned.length>=3,progress:Math.min(100,owned.length/3*100)},{id:"innovation",done:(demo.empireOwned.tech||0)>0,progress:(demo.empireOwned.tech||0)>0?100:0}];
+    missionDefs.forEach(m=>{const progress=byId("mission"+m.id[0].toUpperCase()+m.id.slice(1)+"Progress"),button=document.querySelector('[data-claim-mission="'+m.id+'"]'),claimed=!!demo.empireMissions[m.id];if(progress)progress.style.width=m.progress+"%";if(button){button.disabled=!m.done||claimed;button.textContent=claimed?"COMPLETADA":m.done?"RECLAMAR":"BLOQUEADA";}});
+    Object.entries(specialCatalog).forEach(([id,b])=>{const ownedSpecial=!!demo.specialOwned[id],button=document.querySelector('[data-special-buy="'+id+'"]'),state=byId("specialState"+id[0].toUpperCase()+id.slice(1));if(button){button.disabled=ownedSpecial;button.textContent=ownedSpecial?"CONSTRUIDO ✓":"CONSTRUIR · "+b.price.toLocaleString("es-ES")+" US";}if(state)state.textContent=ownedSpecial?"CONSTRUCCIÓN COMPLETADA":"PROYECTO DISPONIBLE";});
+    const eventCount=owned.length, eventDone=!!demo.expansionEventClaimed;
+    if(byId("eventProgress"))byId("eventProgress").style.width=Math.min(100,eventCount/2*100)+"%";
+    if(byId("eventProgressText"))byId("eventProgressText").textContent=Math.min(2,eventCount)+" / 2 negocios";
+    if(byId("eventClaim")){byId("eventClaim").disabled=eventCount<2||eventDone;byId("eventClaim").textContent=eventDone?"RECOMPENSA RECLAMADA":"RECLAMAR +120 US";}
+    if(byId("eventStatus"))byId("eventStatus").textContent=eventDone?"Evento completado en este perfil local.":eventCount>=2?"¡Objetivo cumplido! Ya puedes reclamar.":"Adquiere 2 negocios para desbloquear la recompensa.";
+    if(byId("allianceStatus"))byId("allianceStatus").textContent=demo.localAlliance?"ALIANZA LOCAL: "+demo.localAlliance:"SIN ALIANZA";
+    if(byId("allianceCreate")){byId("allianceCreate").disabled=!!demo.localAlliance;byId("allianceCreate").textContent=demo.localAlliance?"ALIANZA CREADA ✓":"CREAR ALIANZA DE PRUEBA";}
   }
   function handleEmpireAction(action,id){
     const b=empireCatalog.find(item=>item.id===id);if(!b)return;
@@ -454,7 +490,14 @@
     const button=event.target.closest("[data-empire-action]");if(!button||button.disabled)return;
     handleEmpireAction(button.dataset.empireAction,button.dataset.empireId);
   });
-  byId("empireCollectButton")?.addEventListener("click",()=>{
+
+  byId("empireCity")?.addEventListener("click",event=>{const btn=event.target.closest("[data-city-business]");if(!btn)return;const id=btn.dataset.cityBusiness;const card=byId("businessGrid")?.querySelector('[data-empire-card="'+id+'"]');if(card){card.scrollIntoView({behavior:"smooth",block:"center"});card.classList.add("city-highlight");setTimeout(()=>card.classList.remove("city-highlight"),1400);}});
+  document.querySelectorAll("[data-special-buy]").forEach(button=>button.addEventListener("click",()=>{const id=button.dataset.specialBuy,b=specialCatalog[id];if(!b||demo.specialOwned[id])return;if(demo.balance<b.price){notify("Te faltan "+(b.price-demo.balance)+" US ficticios para construir.");return;}demo.balance-=b.price;demo.specialOwned[id]=true;saveDemo();renderDemo();notify("¡"+b.name+" ya forma parte de tu ciudad!");}));
+  document.querySelectorAll("[data-claim-mission]").forEach(button=>button.addEventListener("click",()=>{const id=button.dataset.claimMission,rewards={first:80,district:180,innovation:250},owned=empireTotals().owned,ready=id==="first"?owned.length>=1:id==="district"?owned.length>=3:(demo.empireOwned.tech||0)>0;if(!ready||demo.empireMissions[id])return;demo.empireMissions[id]=true;demo.balance+=rewards[id];saveDemo();renderDemo();notify("Misión completada: +"+rewards[id]+" US de demostración.");}));
+  byId("allianceCreate")?.addEventListener("click",()=>{if(demo.localAlliance)return;demo.localAlliance="PIONEROS ÍMPETU";saveDemo();renderDemo();notify("Insignia de alianza local creada. La función multijugador llegará al conectar cuentas y servidor.");});
+  byId("eventClaim")?.addEventListener("click",()=>{if(demo.expansionEventClaimed||empireTotals().owned.length<2)return;demo.expansionEventClaimed=true;demo.balance+=120;saveDemo();renderDemo();notify("Evento completado: +120 US de demostración.");});
+
+    byId("empireCollectButton")?.addEventListener("click",()=>{
     const totals=empireTotals();if(totals.pending<1){notify("Aún no hay ingresos completos para cobrar.");return;}
     demo.balance+=totals.pending;demo.empireLastClaim=Date.now();saveDemo();renderDemo();notify("Has cobrado "+totals.pending+" US ficticios de tus empresas.");
   });
