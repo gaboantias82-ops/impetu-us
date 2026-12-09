@@ -717,3 +717,44 @@ h1 span{color:var(--gold2);text-shadow:0 0 24px #e5b84f35}
 .market-tile:disabled{opacity:.4}
 .mini-game-surface button{cursor:pointer}
 @media(prefers-reduced-motion:reduce){.game-fragment{animation:none}}
+
+
+/* Nueve minijuegos distintos para las actividades del centro de trabajo */
+.unique-game{width:100%;display:flex;flex-direction:column;gap:9px;text-align:center;color:#f3edff}
+.unique-game-title{font:800 10px Manrope;letter-spacing:1.2px;color:#f4d98e}
+.unique-game-sub{font-size:8px;color:#c4b9df;line-height:1.5}
+.game-item-card{display:flex;flex-direction:column;gap:5px;padding:10px;border:1px solid #9175ce;border-radius:10px;background:#342653aa}
+.game-item-card span,.game-item-card small{font-size:8px;color:#c6b8e5}
+.game-item-card strong{font:800 15px Manrope}
+.game-choice-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}
+.game-choice-grid button,.route-options button{min-height:38px;border:1px solid #8067b9;border-radius:9px;background:linear-gradient(145deg,#3a2d60,#211c3b);color:#f8eecf;font:800 8px Manrope;letter-spacing:.4px;padding:7px}
+.audit-list{display:grid;gap:5px}
+.audit-row{display:grid;grid-template-columns:34px 1fr auto;gap:6px;align-items:center;text-align:left;padding:7px;border:1px solid #574b79;border-radius:8px;background:#17182c;color:#eee7ff;font-size:8px}
+.audit-row small{color:#c9bce5}.audit-row i{font-style:normal;color:#e7c77c;font-size:7px}.audit-row.selected{border-color:#e4c36f;background:#403456}
+.memory-grid,.catalog-pairs{display:grid;grid-template-columns:repeat(4,1fr);gap:7px}
+.memory-card,.catalog-tile{min-height:42px;border:1px solid #8c70c7;border-radius:9px;background:linear-gradient(145deg,#3b2d61,#191a30);color:#fff;font:800 15px Manrope}
+.memory-card.matched,.catalog-tile.matched{border-color:#d9c078;background:#36504b;color:#f8e8a8}
+.catalog-pairs{grid-template-columns:repeat(3,1fr)}
+.catalog-tile{font-size:9px;padding:5px}
+.funnel-progress{display:flex;gap:4px;justify-content:center}
+.funnel-progress span{flex:1;padding:9px 2px;border:1px solid #645487;border-radius:7px;background:#1a1b30;color:#e7d6a4;font-size:7px}
+.funnel-progress span.done{background:#38544b;border-color:#91c6a2}
+.sales-chart{height:100px;display:flex;align-items:end;justify-content:space-around;gap:9px;padding:8px;border-radius:9px;background:#17192c}
+.sales-bar{height:100%;flex:1;display:flex;flex-direction:column;justify-content:end;align-items:center;gap:5px;border:0;background:transparent;color:#eee;font-size:7px}
+.sales-bar span{display:block;width:75%;max-width:30px;border-radius:5px 5px 0 0;background:linear-gradient(0deg,#8658d8,#e7c16b);box-shadow:0 0 12px #9569d955}
+.sales-round,.route-current{font:800 8px Manrope;color:#e9d18d;letter-spacing:1px}
+.route-options{display:grid;grid-template-columns:repeat(2,1fr);gap:7px}
+.operation-total{padding:7px;border:1px solid #7662a6;border-radius:8px;background:#25203d;color:#cfc2e9;font-size:8px}
+.operation-total b{color:#f4d78c;font:800 14px Manrope;margin-left:7px}
+.operation-slots{display:grid;gap:6px}
+.operation-slot{display:flex;align-items:center;justify-content:space-between;gap:5px;padding:5px;border-radius:7px;background:#191a2c}
+.operation-slot>span{font-size:7px;color:#d4c7ee}
+.operation-slot>div{display:flex;gap:4px}
+.operation-slot button{width:27px;height:27px;border:1px solid #66568d;border-radius:6px;background:#30264a;color:#fff;font-size:9px}
+.operation-slot button.selected{background:#b38a42;border-color:#ffe5a0;color:#171321}
+.game-confirm{min-height:34px;border:1px solid #e4c57b;border-radius:8px;background:linear-gradient(90deg,#8058c5,#9c7437);color:white;font:800 8px Manrope;letter-spacing:1px}
+.market-tiles{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+.market-tile{min-height:42px;padding:5px;border:1px solid #66568e;border-radius:8px;background:#28213f;color:#f5edff;font-size:8px}
+.market-tile b{font:800 14px Manrope;color:#f4d58a}
+.market-tile.selected{border-color:#f1d28a;background:#51402d}
+.unique-game button{cursor:pointer;touch-action:manipulation}
