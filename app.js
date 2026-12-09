@@ -69,7 +69,7 @@
   const demoKey="impetu_work_demo_v1";
   let demo={balance:500,energy:100,completed:[],history:[],xp:0,streak:0,bestStreak:0,badges:[],lastWorkDate:"",dailyDate:"",dailyDone:false};
   try { const saved=JSON.parse(localStorage.getItem(demoKey)||"null"); if(saved && typeof saved.balance==="number" && typeof saved.energy==="number"){demo={...demo,...saved};} } catch(_){}
-  let selectedJob=null, selectedTask=null, running=false, remaining=15, workInterval=null, targetTimeout=null, hits=0, gameErrors=0, gameStartedAt=0;
+  let selectedJob=null, selectedTask=null, running=false, remaining=15, workInterval=null, targetTimeout=null, hits=0, gameErrors=0, gameStartedAt=0, gameCombo=0, gameBestCombo=0;
   const byId=id=>document.getElementById(id);
   function saveDemo(){try{localStorage.setItem(demoKey,JSON.stringify(demo));}catch(_){}}
   function renderDemo(){
@@ -262,8 +262,9 @@
     if(gameId==="market-assets")gameState={assets:[{name:"TECNOLOGÍA",value:4},{name:"LOGÍSTICA",value:7},{name:"COMERCIO",value:3},{name:"ENERGÍA",value:8},{name:"DATOS",value:5},{name:"DISEÑO",value:2}]};
     renderGame();
   }
+  function registerCorrect(){gameCombo++;gameBestCombo=Math.max(gameBestCombo,gameCombo);if(byId("arcadeCombo"))byId("arcadeCombo").textContent="COMBO x"+gameCombo;}
   function gamePenalty(seconds,message){
-    gameErrors++;remaining=Math.max(1,remaining-seconds);
+    gameErrors++;gameCombo=0;if(byId("arcadeCombo"))byId("arcadeCombo").textContent="COMBO x0";remaining=Math.max(1,remaining-seconds);
     byId("arcadeMessage").textContent=message+" · -"+seconds+" s";
   }
   function finishArcade(success){
@@ -273,7 +274,8 @@
       const elapsed=Math.max(1,Math.round((Date.now()-gameStartedAt)/1000));
       const accuracy=Math.max(0,Math.round(100*gameTotal/(gameTotal+gameErrors)));
       const speedBonus=remaining>=Math.ceil(gameTimers[gameMode]*0.5)?10:0;
-      const xpEarned=(gameMode==="basic"?20:gameMode==="pro"?35:50)+Math.round(accuracy/10)+speedBonus;
+      const comboBonus=Math.min(20,gameBestCombo*2);
+      const xpEarned=(gameMode==="basic"?20:gameMode==="pro"?35:50)+Math.round(accuracy/10)+speedBonus+comboBonus;
       const today=localDateKey(),yesterday=localDateKey(new Date(Date.now()-86400000));
       demo.streak=demo.lastWorkDate===yesterday?(demo.streak||0)+1:demo.lastWorkDate===today?(demo.streak||1):1;
       demo.lastWorkDate=today;demo.bestStreak=Math.max(demo.bestStreak||0,demo.streak);
@@ -281,7 +283,7 @@
       demo.energy=Math.max(0,demo.energy-config.energy);demo.balance+=config.reward;
       const dailyBonus=selectedTask===getDailyTask()&&!demo.dailyDone;
       if(dailyBonus){demo.dailyDone=true;demo.xp+=25;awardBadge("daily");}
-      const record={job:selectedJob,task:selectedTask,reward:config.reward,xp:xpEarned+(dailyBonus?25:0),accuracy,elapsed,errors:gameErrors,score:Math.max(0,Math.round(accuracy*0.8+Math.max(0,remaining)*2)),when:new Date().toLocaleString("es-ES")};
+      const record={job:selectedJob,task:selectedTask,reward:config.reward,xp:xpEarned+(dailyBonus?25:0),accuracy,elapsed,errors:gameErrors,combo:gameBestCombo,score:Math.max(0,Math.round(accuracy*0.8+Math.max(0,remaining)*2+gameBestCombo*3)),when:new Date().toLocaleString("es-ES")};
       demo.completed.push(record);demo.history.push(record);
       if(demo.completed.length>=1)awardBadge("first");
       if(demo.completed.length>=5)awardBadge("five");
@@ -289,7 +291,7 @@
       if(accuracy>=90)awardBadge("precision");
       saveDemo();
       byId("arcadeMessage").textContent="¡RETO SUPERADO! +"+config.reward+" US · +"+record.xp+" XP";
-      byId("workPreviewFoot").textContent="RESULTADO · "+record.score+" PUNTOS · "+accuracy+"% PRECISIÓN · "+elapsed+" s · "+gameErrors+" ERRORES · +"+record.xp+" XP"+(dailyBonus?" · BONO DIARIO +25 XP":"")+". US de demostración local, no dinero real ni retirables.";
+      byId("workPreviewFoot").textContent="RESULTADO · "+record.score+" PUNTOS · "+accuracy+"% PRECISIÓN · "+elapsed+" s · "+gameErrors+" ERRORES · MEJOR COMBO x"+gameBestCombo+" · +"+record.xp+" XP"+(dailyBonus?" · BONO DIARIO +25 XP":"")+". US de demostración local, no dinero real ni retirables.";
       notify("¡Victoria! +"+config.reward+" US de prueba y +"+record.xp+" XP. Racha: "+demo.streak+".");
     }else{
       byId("arcadeMessage").textContent="TIEMPO AGOTADO · INTÉNTALO OTRA VEZ";
@@ -301,7 +303,7 @@
   byId("startWorkButton")?.addEventListener("click",()=>{
     if(running||!selectedJob||!selectedTask)return;
     const config=workCatalog[selectedJob];if(demo.energy<config.energy){notify("No tienes energía suficiente para este reto.");return;}
-    syncDaily();gameErrors=0;gameStartedAt=Date.now();running=true;const level=Math.floor((demo.xp||0)/100)+1;remaining=Math.max(12,gameTimers[gameMode]-Math.min(8,level-1));initGame();
+    syncDaily();gameErrors=0;gameCombo=0;gameBestCombo=0;if(byId("arcadeCombo"))byId("arcadeCombo").textContent="COMBO x0";gameStartedAt=Date.now();running=true;const level=Math.floor((demo.xp||0)/100)+1;remaining=Math.max(12,gameTimers[gameMode]-Math.min(8,level-1));initGame();
     byId("arcadeMessage").textContent="¡A JUGAR! COMPLETA EL OBJETIVO";
     renderDemo();
     workInterval=setInterval(()=>{
@@ -314,11 +316,11 @@
     if(tg&&tg.HapticFeedback)tg.HapticFeedback.impactOccurred("light");
     const idx=Number(action.dataset.index),value=action.dataset.value;
     if(gameId==="sort-files"&&action.dataset.gameAction==="sort"){
-      if(value===gameState.items[gameStep].answer){gameStep++;if(gameStep===6){finishArcade(true);return;}renderGame();}
+      if(value===gameState.items[gameStep].answer){registerCorrect();gameStep++;if(gameStep===6){finishArcade(true);return;}renderGame();}
       else gamePenalty(2,"CARPETA INCORRECTA");
     }else if(gameId==="audit-records"&&action.dataset.gameAction==="audit"){
       if(gameChosen.includes(idx))return;
-      if(gameState.rows[idx].bad){gameChosen.push(idx);if(gameChosen.length===3){finishArcade(true);return;}renderGame();}
+      if(gameState.rows[idx].bad){registerCorrect();gameChosen.push(idx);if(gameChosen.length===3){finishArcade(true);return;}renderGame();}
       else gamePenalty(2,"REGISTRO CORRECTO · NO MARCAR");
     }else if(gameId==="inventory-memory"&&action.dataset.gameAction==="memory"){
       if(gameMatched.includes(idx)||gameChosen.includes(idx))return;
@@ -326,7 +328,7 @@
       if(gameChosen.length===2){
         const [a,b]=gameChosen;
         if(gameState.cards[a]===gameState.cards[b]){
-          gameMatched.push(a,b);gameChosen=[];
+          gameMatched.push(a,b);registerCorrect();gameChosen=[];
           if(gameMatched.length===8){finishArcade(true);return;}
           renderGame();
         }else{
@@ -336,7 +338,7 @@
         }
       }else renderGame();
     }else if(gameId==="campaign-funnel"&&action.dataset.gameAction==="funnel"){
-      if(value===gameState.order[gameStep]){gameStep++;if(gameStep===4){finishArcade(true);return;}renderGame();}
+      if(value===gameState.order[gameStep]){registerCorrect();gameStep++;if(gameStep===4){finishArcade(true);return;}renderGame();}
       else gamePenalty(2,"FASE FUERA DE ORDEN");
     }else if(gameId==="catalog-pairs"&&action.dataset.gameAction==="catalog"){
       if(gameMatched.includes(idx)||gameChosen.includes(idx))return;
@@ -344,7 +346,7 @@
       if(gameChosen.length===2){
         const [a,b]=gameChosen;
         if(gameState.tiles[a].pair===gameState.tiles[b].pair){
-          gameMatched.push(a,b);gameChosen=[];
+          gameMatched.push(a,b);registerCorrect();gameChosen=[];
           if(gameMatched.length===6){finishArcade(true);return;}
           renderGame();
         }else{
@@ -353,23 +355,23 @@
         }
       }else renderGame();
     }else if(gameId==="sales-analytics"&&action.dataset.gameAction==="sales"){
-      if(idx===gameState.rounds[gameStep].answer){gameStep++;if(gameStep===3){finishArcade(true);return;}renderGame();}
+      if(idx===gameState.rounds[gameStep].answer){registerCorrect();gameStep++;if(gameStep===3){finishArcade(true);return;}renderGame();}
       else gamePenalty(3,"ANÁLISIS INCORRECTO");
     }else if(gameId==="expansion-route"&&action.dataset.gameAction==="route"){
-      if(value===gameState.route[gameStep]){gameStep++;if(gameStep===4){finishArcade(true);return;}renderGame();}
+      if(value===gameState.route[gameStep]){registerCorrect();gameStep++;if(gameStep===4){finishArcade(true);return;}renderGame();}
       else gamePenalty(2,"RUTA INEFICIENTE");
     }else if(gameId==="operations-balance"&&action.dataset.gameAction==="power"){
       gameChosen[Number(action.dataset.slot)]=Number(value);renderGame();
     }else if(gameId==="operations-balance"&&action.dataset.gameAction==="balance"){
       const total=gameChosen.reduce((a,b)=>a+(b||0),0);
-      if(gameChosen.every(v=>v!==null)&&total===12){finishArcade(true);}
+      if(gameChosen.every(v=>v!==null)&&total===12){registerCorrect();finishArcade(true);}
       else gamePenalty(3,"CONFIGURACIÓN DESEQUILIBRADA");
     }else if(gameId==="market-assets"&&action.dataset.gameAction==="asset"){
       if(gameChosen.includes(idx)||gameChosen.length>=3)return;
       gameChosen.push(idx);
       const total=gameChosen.reduce((sum,i)=>sum+gameState.assets[i].value,0);
       if(gameChosen.length===3){
-        if(total===19){finishArcade(true);return;}
+        if(total===19){registerCorrect();finishArcade(true);return;}
         gameChosen=[];gamePenalty(3,"CARTERA INCORRECTA");
       }
       renderGame();
