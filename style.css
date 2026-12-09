@@ -758,3 +758,53 @@ h1 span{color:var(--gold2);text-shadow:0 0 24px #e5b84f35}
 .market-tile b{font:800 14px Manrope;color:#f4d58a}
 .market-tile.selected{border-color:#f1d28a;background:#51402d}
 .unique-game button{cursor:pointer;touch-action:manipulation}
+
+
+/* Minijuegos ampliados: ventana grande, sin ocupar toda la pantalla */
+.work-arcade{
+  width:100%;
+  margin:18px 0 22px;
+  padding:18px;
+  border-radius:19px;
+}
+.arcade-arena{
+  height:clamp(380px,52vh,540px);
+  min-height:380px;
+  margin:14px 0;
+  border-radius:14px;
+}
+.mini-game-surface{inset:18px 16px 42px}
+.unique-game{max-width:680px;margin:0 auto;gap:14px}
+.unique-game-title{font-size:13px}
+.unique-game-sub{font-size:10px}
+.game-item-card{padding:13px;gap:8px}
+.game-item-card span,.game-item-card small{font-size:9px}
+.game-item-card strong{font-size:18px}
+.game-choice-grid{gap:10px}
+.game-choice-grid button,.route-options button{min-height:48px;padding:10px;font-size:9px}
+.audit-list{gap:8px}
+.audit-row{padding:11px;gap:9px;font-size:9px}
+.memory-grid,.catalog-pairs{gap:9px}
+.memory-card,.catalog-tile{min-height:58px;font-size:17px}
+.catalog-tile{font-size:10px}
+.funnel-progress{gap:7px}
+.funnel-progress span{padding:12px 4px;font-size:8px}
+.sales-chart{height:150px;padding:12px}
+.route-options{gap:10px}
+.operation-slots{gap:9px}
+.operation-slot{padding:8px}
+.operation-slot button{width:34px;height:34px;font-size:11px}
+.game-confirm{min-height:43px;font-size:9px}
+.market-tiles{gap:9px}
+.market-tile{min-height:58px;font-size:9px}
+@media(max-width:600px){
+  .work-arcade{padding:13px;margin:14px 0 18px}
+  .arcade-arena{height:clamp(350px,54vh,480px);min-height:350px}
+  .mini-game-surface{inset:14px 10px 38px}
+  .unique-game{gap:11px}
+  .memory-card,.catalog-tile,.market-tile{min-height:50px}
+}
+@media(max-width:380px){
+  .arcade-arena{height:360px;min-height:360px}
+  .work-arcade{padding:10px}
+}
