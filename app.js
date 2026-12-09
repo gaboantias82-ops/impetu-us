@@ -138,9 +138,10 @@
     byId("workReward").textContent="+"+config.reward+" US";
     byId("workPreviewFoot").textContent="Minijuego de prueba local. Los US son ficticios y no representan dinero real ni retirables.";
     preview.hidden=false;
-    const selectedCard=document.querySelector('.work-card [data-work="'+job+'"]')?.closest(".work-card");
-    const workOptions=byId("workTaskPicker")?.closest(".work-options");
-    if(selectedCard&&workOptions){workOptions.prepend(selectedCard);selectedCard.before(preview);}
+    const workView=byId("workView");
+    const workHeading=workView?.querySelector(".section-heading");
+    if(workHeading&&preview.parentElement!==workView)workHeading.after(preview);
+    else if(workHeading&&workHeading.nextElementSibling!==preview)workHeading.after(preview);
     renderDemo();
     preview.scrollIntoView({behavior:"smooth",block:"start"});
   }
@@ -318,6 +319,7 @@
     syncDaily();gameErrors=0;gameCombo=0;gameBestCombo=0;if(byId("arcadeCombo"))byId("arcadeCombo").textContent="COMBO x0";gameStartedAt=Date.now();running=true;const level=Math.floor((demo.xp||0)/100)+1;remaining=Math.max(12,gameTimers[gameMode]-Math.min(8,level-1));initGame();
     byId("arcadeMessage").textContent="¡A JUGAR! COMPLETA EL OBJETIVO";
     renderDemo();
+    byId("arcadeArena")?.scrollIntoView({behavior:"smooth",block:"start"});
     workInterval=setInterval(()=>{
       remaining--;byId("arcadeTimer").textContent=String(remaining);
       if(remaining<=0)finishArcade(false);
