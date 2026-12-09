@@ -151,14 +151,10 @@
       const record={job:selectedJob,task:selectedTask,reward:config.reward,when:new Date().toLocaleString("es-ES")};
       demo.completed.push(record);demo.history.push(record);saveDemo();
       byId("arcadeMessage").textContent="¡RETO SUPERADO! +"+config.reward+" US";
-      byId("workSceneStatus").textContent="OBJETIVO COMPLETADO";
-      byId("workSceneDetail").textContent="Has superado el minijuego. Tu saldo de prueba ha aumentado.";
       byId("workPreviewFoot").textContent="¡Victoria! Se añadieron "+config.reward+" US ficticios al saldo local. No son dinero real ni se pueden retirar.";
       notify("¡Reto superado! +"+config.reward+" US de prueba. Tu saldo ahora es "+demo.balance+" US.");
     }else{
       byId("arcadeMessage").textContent="TIEMPO AGOTADO · INTÉNTALO OTRA VEZ";
-      byId("workSceneStatus").textContent="RETO NO COMPLETADO";
-      byId("workSceneDetail").textContent="El desafío quedó incompleto. No se otorgó recompensa ni se consumió energía.";
       byId("workPreviewFoot").textContent="Prueba fallida: no se descontó energía y no se añadieron US. Puedes volver a intentarlo.";
       notify("Se acabó el tiempo. No se añadieron US y conservas tu energía.");
     }
@@ -169,8 +165,6 @@
     const config=workCatalog[selectedJob];if(demo.energy<config.energy){notify("No tienes energía suficiente para este reto.");return;}
     running=true;remaining=gameMode==="basic"?15:gameMode==="pro"?20:25;hits=0;sequenceStep=0;marketPicked=[];
     byId("arcadeMessage").textContent=gameMode==="basic"?"¡RECOGE LOS FRAGMENTOS!":gameMode==="pro"?"¡CONECTA LA SECUENCIA!":"¡OPTIMIZA TU MERCADO!";
-    byId("workSceneStatus").textContent="RETO EN CURSO";
-    byId("workSceneDetail").textContent="Completa el objetivo antes de que termine el tiempo.";
     if(gameMode==="basic")renderBasicTarget();else if(gameMode==="pro")renderSequence();else renderMarket();
     updateGameProgress();renderDemo();
     workInterval=setInterval(()=>{
