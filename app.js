@@ -139,8 +139,8 @@
     byId("workPreviewFoot").textContent="Minijuego de prueba local. Los US son ficticios y no representan dinero real ni retirables.";
     preview.hidden=false;
     const workView=byId("workView");
-    const badgesPanel=workView?.querySelector(".work-badges-panel");
-    if(badgesPanel&&badgesPanel.nextElementSibling!==preview)badgesPanel.after(preview);
+    const energyPanel=workView?.querySelector(".work-status");
+    if(energyPanel&&energyPanel.previousElementSibling!==preview)energyPanel.before(preview);
     renderDemo();
     preview.scrollIntoView({behavior:"smooth",block:"start"});
   }
