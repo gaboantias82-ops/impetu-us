@@ -24,7 +24,7 @@
     </header>
 
     <main>
-      <section class="welcome">
+      <section class="welcome" data-home-content>
         <div>
           <p class="eyebrow">EL JUEGO DE LOS QUE VAN POR MÁS</p>
           <h1>Tu imperio.<br><span>Tu legado.</span></h1>
@@ -37,7 +37,7 @@
         </div>
       </section>
 
-      <section class="player-card panel">
+      <section class="player-card panel" data-home-content>
         <div class="player-heading">
           <div class="player-ident">
             <div class="player-avatar" id="playerInitial">G</div>
@@ -54,7 +54,7 @@
         </div>
       </section>
 
-      <section class="goal-card">
+      <section class="goal-card" data-home-content>
         <div class="goal-emblem">✦</div>
         <div class="goal-copy">
           <p class="eyebrow">OBJETIVO DE EXPANSIÓN · FASE 1</p>
@@ -64,7 +64,7 @@
         <span class="goal-tag">META INICIAL</span>
       </section>
 
-      <section class="section-block">
+      <section class="section-block" data-home-content>
         <div class="section-heading"><div><p class="eyebrow">CENTRO DE OPERACIONES</p><h2>¿Cuál es tu próximo movimiento?</h2></div><span class="phase-tag">FASE 1</span></div>
         <div class="action-grid">
           <button class="action-card featured" data-action="trabajar"><span class="action-icon">⚒</span><span class="action-title">Trabajar</span><span class="action-desc">Gana capital con esfuerzo</span><b>ENTRAR ↗</b></button>
@@ -184,14 +184,51 @@
         <button class="back-home" data-action="inicio">← VOLVER AL CENTRO DE OPERACIONES</button>
       </section>
 
-      <section class="section-block mission-panel panel">
+
+      <section class="section-block missions-view panel" id="missionsView" hidden>
+        <div class="section-heading"><div><p class="eyebrow">OBJETIVOS DEL IMPERIO</p><h2>Centro de misiones</h2></div><span class="phase-tag">TEMPORADA 01</span></div>
+        <p class="missions-intro">Cada misión te impulsa a crecer. Completa objetivos, gana experiencia y construye tu reputación. Las recompensas son propuestas de diseño.</p>
+        <div class="mission-category"><div class="mission-category-head"><div><p class="eyebrow">CADA 24 HORAS</p><h3>Misiones diarias</h3></div><span>0/3</span></div>
+          <article class="mission-task"><div class="mission-task-icon">⌂</div><div class="mission-task-info"><strong>Visita tu imperio</strong><p>Entra al centro de operaciones.</p><div class="mission-progress"><i style="width:0%"></i></div><small>0 de 1 completada</small></div><div class="mission-prize">+20 US<strong>+10 XP</strong></div><button data-mission="Visita tu imperio">INICIAR</button></article>
+          <article class="mission-task"><div class="mission-task-icon">⚒</div><div class="mission-task-info"><strong>Una jornada de esfuerzo</strong><p>Completa una jornada de trabajo.</p><div class="mission-progress"><i style="width:0%"></i></div><small>0 de 1 completada</small></div><div class="mission-prize">+35 US<strong>+20 XP</strong></div><button data-mission="Una jornada de esfuerzo">INICIAR</button></article>
+          <article class="mission-task"><div class="mission-task-icon">⚡</div><div class="mission-task-info"><strong>Administra tu energía</strong><p>Consulta tu reserva de energía.</p><div class="mission-progress"><i style="width:0%"></i></div><small>0 de 1 completada</small></div><div class="mission-prize">+15 US<strong>+10 XP</strong></div><button data-mission="Administra tu energía">INICIAR</button></article>
+        </div>
+        <div class="mission-category"><div class="mission-category-head"><div><p class="eyebrow">CADA SEMANA</p><h3>Misiones semanales</h3></div><span>0/2</span></div>
+          <article class="mission-task"><div class="mission-task-icon">▥</div><div class="mission-task-info"><strong>Primer paso empresarial</strong><p>Explora el catálogo de negocios.</p><div class="mission-progress"><i style="width:0%"></i></div><small>0 de 1 completada</small></div><div class="mission-prize">+100 US<strong>+50 XP</strong></div><button data-mission="Primer paso empresarial">INICIAR</button></article>
+          <article class="mission-task"><div class="mission-task-icon">⇄</div><div class="mission-task-info"><strong>Espíritu de mercado</strong><p>Visita el mercado compartido.</p><div class="mission-progress"><i style="width:0%"></i></div><small>0 de 1 completada</small></div><div class="mission-prize">+80 US<strong>+40 XP</strong></div><button data-mission="Espíritu de mercado">INICIAR</button></article>
+        </div>
+        <div class="mission-category special-mission"><div class="mission-category-head"><div><p class="eyebrow">EVENTO ESPECIAL</p><h3>Desafío del fundador</h3></div><span>ÚNICO</span></div>
+          <article class="mission-task"><div class="mission-task-icon">♛</div><div class="mission-task-info"><strong>Construye tu legado</strong><p>Explora Trabajo, Imperio y Mercado.</p><div class="mission-progress"><i style="width:0%"></i></div><small>0 de 3 objetivos</small></div><div class="mission-prize">+250 US<strong>+100 XP</strong></div><button data-mission="Desafío del fundador">VER</button></article>
+        </div>
+        <p class="missions-footnote">DEMO: los botones no completan misiones ni entregan monedas o XP. Las reglas definitivas se activarán con el servidor seguro.</p>
+        <button class="back-home" data-action="inicio">← VOLVER AL INICIO</button>
+      </section>
+
+      <section class="section-block mission-panel panel" data-home-content>
         <div class="section-heading"><div><p class="eyebrow">PRIMEROS PASOS</p><h2>Tu camino comienza aquí</h2></div><span class="mission-count">0/3</span></div>
         <div class="mission-row"><span class="mission-number">01</span><div><strong>Conoce tu imperio</strong><small>Revisa tu perfil y tus recursos</small></div><span class="mission-status">PENDIENTE</span></div>
         <div class="mission-row"><span class="mission-number">02</span><div><strong>Consigue tu primer ingreso</strong><small>Completa una jornada de trabajo</small></div><span class="mission-status">PENDIENTE</span></div>
         <div class="mission-row"><span class="mission-number">03</span><div><strong>Piensa como estratega</strong><small>Explora las oportunidades del mercado</small></div><span class="mission-status">PENDIENTE</span></div>
       </section>
 
-      <div class="notice"><span>ⓘ</span><p>Esta es una versión visual de demostración. Las monedas, progresos y premios reales se activarán al conectar el servidor seguro del juego.</p></div>
+      <div class="notice" data-home-content><span>ⓘ</span><p>Esta es una versión visual de demostración. Las monedas, progresos y premios reales se activarán al conectar el servidor seguro del juego.</p></div>
+
+      <section class="section-block market-view panel" id="marketView" hidden>
+        <div class="section-heading"><div><p class="eyebrow">ECONOMÍA COMPARTIDA</p><h2>Mercado de jugadores</h2></div><span class="phase-tag">PRÓXIMAMENTE</span></div>
+        <p class="tab-intro">Un espacio para intercambiar recursos, publicar ofertas y negociar con otros miembros de ÍMPETU US.</p>
+        <div class="market-banner"><span>⇄</span><div><small>ECONOMÍA ENTRE JUGADORES</small><strong>Tu estrategia mueve el mercado.</strong><p>Compra, vende e intercambia cuando el mercado esté conectado.</p></div></div>
+        <div class="market-stats"><div><small>OFERTAS ACTIVAS</small><strong>—</strong></div><div><small>JUGADORES</small><strong>—</strong></div><div><small>VOLUMEN</small><strong>— US</strong></div></div>
+        <div class="empty-market"><span>◇</span><h3>El mercado está tomando forma</h3><p>Aquí aparecerán las ofertas reales de la comunidad. No hay operaciones ni intercambios activos todavía.</p></div>
+        <button class="back-home" data-action="inicio">← VOLVER AL INICIO</button>
+      </section>
+      <section class="section-block profile-view panel" id="profileView" hidden>
+        <div class="section-heading"><div><p class="eyebrow">IDENTIDAD DEL JUGADOR</p><h2>Mi perfil</h2></div><span class="phase-tag">NIVEL 01</span></div>
+        <div class="profile-hero"><div class="profile-big-avatar" id="profileInitial">G</div><div><small>PRESIDENTE DEL IMPERIO</small><h3 id="profileName">Nuevo jugador</h3><span>ASPIRANTE · NIVEL 1</span></div></div>
+        <div class="profile-metrics"><div><small>CAPITAL</small><strong>500 <em>US</em></strong></div><div><small>EXPERIENCIA</small><strong>0 <em>XP</em></strong></div><div><small>REPUTACIÓN</small><strong>0 <em>PTS</em></strong></div></div>
+        <div class="profile-details"><div><span>Estado de cuenta</span><b>Perfil de demostración</b></div><div><span>Rango actual</span><b>Aspirante</b></div><div><span>Negocios propios</span><b>0 / 10</b></div><div><span>Progreso del imperio</span><b>Fase 1</b></div></div>
+        <p class="profile-footnote">Tu perfil mostrará tus estadísticas verificadas cuando conectemos la cuenta al servidor seguro.</p>
+        <button class="back-home" data-action="inicio">← VOLVER AL INICIO</button>
+      </section>
     </main>
 
     <nav class="bottom-nav" aria-label="Navegación principal">
