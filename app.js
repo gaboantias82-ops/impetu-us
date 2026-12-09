@@ -79,7 +79,7 @@
     if(byId("workTestLogBody")) byId("workTestLogBody").innerHTML=demo.history.length?demo.history.slice().reverse().slice(0,6).map(x=>'<div class="work-log-entry"><span>✓</span><div><strong>'+escapeText(x.task)+'</strong><small>'+escapeText(x.job)+' · '+escapeText(x.when)+'</small></div><b>+'+x.reward+' US</b></div>').join(""):"Aún no has completado ninguna jornada de prueba.";
     document.querySelectorAll(".work-card").forEach(card=>{const button=card.querySelector("[data-work]");if(button)button.disabled=running;});
     const start=byId("startWorkButton"); if(start){start.disabled=running||!selectedTask||!selectedJob||demo.energy<workCatalog[selectedJob].energy;start.textContent=running?"RETO EN CURSO…":(!selectedTask?"ELIGE UNA ACTIVIDAD":(demo.energy<workCatalog[selectedJob].energy?"ENERGÍA INSUFICIENTE":"INICIAR MINIJUEGO ↗"));}
-    if(byId("workTimer")) byId("workTimer").textContent=running?remaining+" s":(gameMode==="basic"?"15 s":gameMode==="pro"?"20 s":"25 s");
+    if(byId("workTimer")) byId("workTimer").textContent=running?remaining+" s":(gameTimers[gameMode]||20)+" s";
     if(byId("arcadeEnergy")) byId("arcadeEnergy").textContent=selectedJob?workCatalog[selectedJob].energy:"—";
     if(byId("arcadeReward")) byId("arcadeReward").textContent=selectedJob?"+"+workCatalog[selectedJob].reward+" US":"—";
   }
@@ -93,9 +93,9 @@
     byId("workPreviewText").textContent="Selecciona una actividad concreta. Después podrás iniciar una jornada de prueba y observar su progreso.";
     byId("workTaskPicker").innerHTML=config.tasks.map((task,i)=>'<button type="button" class="work-task-choice" data-task-index="'+i+'"><span>0'+(i+1)+'</span>'+escapeText(task)+'<b>SELECCIONAR ↗</b></button>').join("");
     byId("arcadeMessage").textContent="PREPARA TU ESTRATEGIA";
-    gameMode=job==="Trabajo básico"?"basic":job==="Trabajo profesional"?"pro":"expert";renderReadyGame();
+    gameMode=job==="Trabajo básico"?"basic":job==="Trabajo profesional"?"pro":"expert";gameId=gameByTask[config.tasks[0]];renderReadyGame();
     byId("arcadeScore").textContent="0 / "+(job==="Trabajo básico"?6:job==="Trabajo profesional"?4:3)+" OBJETIVOS";
-    byId("arcadeTimer").textContent=job==="Trabajo básico"?"15":job==="Trabajo profesional"?"20":"25";
+    byId("arcadeTimer").textContent=String(gameTimers[gameMode]);
     byId("arcadeProgress").style.width="0%";
     byId("workEnergyCost").textContent=config.energy+" puntos";
     byId("workReward").textContent="+"+config.reward+" US";
@@ -106,8 +106,10 @@
   byId("workTaskPicker")?.addEventListener("click",event=>{
     const choice=event.target.closest("[data-task-index]");if(!choice||running||!selectedJob)return;
     selectedTask=workCatalog[selectedJob].tasks[Number(choice.dataset.taskIndex)];
+    gameId=gameByTask[selectedTask];
     byId("workTaskPicker").querySelectorAll("button").forEach(b=>b.classList.toggle("selected",b===choice));
-    renderDemo();
+    byId("arcadeMessage").textContent="MINIJUEGO: "+gameNames[gameId];
+    renderReadyGame();renderDemo();
   });
   function finishWork(){
     clearInterval(workInterval);workInterval=null;running=false;
@@ -119,30 +121,117 @@
     renderDemo();
   }
 
-  let gameMode="basic", sequence=[1,3,2,4], sequenceStep=0, marketTarget=19, marketValues=[4,7,3,8,5,2], marketPicked=[];
+  let gameMode="basic", gameId="sort-files", gameState={}, gameStep=0, gameTotal=0, gameSequence=[], gameMatched=[], gameChosen=[];
+  const gameByTask={
+    "Organizar archivos digitales":"sort-files",
+    "Revisar registros y datos":"audit-records",
+    "Clasificar inventario virtual":"inventory-memory",
+    "Preparar una campaña digital":"campaign-funnel",
+    "Diseñar un catálogo comercial":"catalog-pairs",
+    "Analizar resultados de ventas":"sales-analytics",
+    "Planificar expansión empresarial":"expansion-route",
+    "Optimizar operaciones del imperio":"operations-balance",
+    "Evaluar oportunidades de mercado":"market-assets"
+  };
+  const gameNames={
+    "sort-files":"CLASIFICA LOS ARCHIVOS",
+    "audit-records":"DETECTA LOS REGISTROS ANÓMALOS",
+    "inventory-memory":"MEMORIA DE INVENTARIO",
+    "campaign-funnel":"CONSTRUYE EL EMBUDO DIGITAL",
+    "catalog-pairs":"EMPAREJA EL CATÁLOGO",
+    "sales-analytics":"ANALIZA LAS VENTAS",
+    "expansion-route":"TRAZA LA RUTA DE EXPANSIÓN",
+    "operations-balance":"EQUILIBRA LAS OPERACIONES",
+    "market-assets":"EVALÚA LOS ACTIVOS DEL MERCADO"
+  };
+  const gameTimers={basic:20,pro:25,expert:30};
   function setGameSurface(markup){byId("miniGameSurface").innerHTML=markup;}
   function renderReadyGame(){
-    const labels={"Trabajo básico":"RECOGE 6 FRAGMENTOS DE DATOS","Trabajo profesional":"CONECTA LOS NODOS EN EL ORDEN INDICADO","Trabajo experto":"FORMA EL VALOR OBJETIVO CON 3 ACTIVOS"};
-    setGameSurface('<div class="mini-game-ready">'+labels[selectedJob]+'<br><small style="color:#b8acd4">Pulsa INICIAR JORNADA para jugar</small></div>');
+    setGameSurface('<div class="mini-game-ready">'+gameNames[gameId]+'<br><small style="color:#b8acd4">Selecciona tu actividad y pulsa INICIAR MINIJUEGO</small></div>');
+    byId("arcadeScore").textContent="0 / 1 OBJETIVOS";
   }
-  function renderBasicTarget(){
-    if(!running)return;
-    const surface=byId("miniGameSurface"),w=surface.clientWidth,h=surface.clientHeight;
-    const x=8+Math.random()*Math.max(0,w-54),y=8+Math.random()*Math.max(0,h-54);
-    setGameSurface('<button type="button" class="game-fragment" data-game-action="fragment" aria-label="Recoger fragmento" style="left:'+x+'px;top:'+y+'px">✦</button>');
+  function gameHeader(title,sub){
+    return '<div class="unique-game"><div class="unique-game-title">'+title+'</div><div class="unique-game-sub">'+sub+'</div>';
   }
-  function renderSequence(){
-    setGameSurface('<div class="sequence-game"><div class="sequence-hint">SECUENCIA: '+sequence.join(" → ")+'</div><div class="sequence-nodes">'+[1,2,3,4].map(n=>'<button type="button" class="sequence-node '+(sequence.indexOf(n)<sequenceStep?"done":"")+'" data-game-action="node" data-node="'+n+'">'+n+'</button>').join("")+'</div><small style="color:#c6b9e2">Activa los cuatro nodos en el orden correcto</small></div>');
+  function renderGame(){
+    let html="", count=gameStep;
+    if(gameId==="sort-files"){
+      const item=gameState.items[gameStep];
+      html=gameHeader("CENTRO DE ARCHIVOS","Clasifica cada elemento en su carpeta correcta")+
+        '<div class="game-item-card"><span>ARCHIVO '+(gameStep+1)+' / 6</span><strong>'+item.icon+' '+item.name+'</strong><small>Tipo de archivo: '+item.type+'</small></div>'+
+        '<div class="game-choice-grid">'+["DOCUMENTOS","IMÁGENES","DATOS"].map(v=>'<button data-game-action="sort" data-value="'+v+'">'+v+'</button>').join("")+'</div></div>';
+      count=gameStep;
+    }else if(gameId==="audit-records"){
+      html=gameHeader("AUDITORÍA DE DATOS","Marca los 3 registros que contienen errores")+
+        '<div class="audit-list">'+gameState.rows.map((r,i)=>'<button class="audit-row '+(gameChosen.includes(i)?"selected":"")+'" data-game-action="audit" data-index="'+i+'"><span>#'+(i+1)+'</span><b>'+r.label+'</b><small>'+r.value+'</small><i>'+(gameChosen.includes(i)?"MARCADO":"REVISAR")+'</i></button>').join("")+'</div></div>';
+      count=gameChosen.length;
+    }else if(gameId==="inventory-memory"){
+      html=gameHeader("ALMACÉN CENTRAL","Encuentra las 4 parejas de productos")+
+        '<div class="memory-grid">'+gameState.cards.map((v,i)=>'<button class="memory-card '+(gameMatched.includes(i)?"matched":"")+'" data-game-action="memory" data-index="'+i+'">'+(gameMatched.includes(i)||gameChosen.includes(i)?v:"?")+'</button>').join("")+'</div></div>';
+      count=gameMatched.length/2;
+    }else if(gameId==="campaign-funnel"){
+      html=gameHeader("ESTRATEGIA DE CAMPAÑA","Ordena las fases desde el primer contacto hasta la fidelización")+
+        '<div class="funnel-progress">'+gameState.order.map((v,i)=>'<span class="'+(i<gameStep?"done":"")+'">'+(i<gameStep?v:"?")+'</span>').join("")+'</div>'+
+        '<div class="game-choice-grid">'+gameState.options.map(v=>'<button data-game-action="funnel" data-value="'+v+'">'+v+'</button>').join("")+'</div></div>';
+      count=gameStep;
+    }else if(gameId==="catalog-pairs"){
+      html=gameHeader("DISEÑO DE CATÁLOGO","Une cada producto con su categoría")+
+        '<div class="catalog-pairs">'+gameState.tiles.map((v,i)=>'<button class="catalog-tile '+(gameMatched.includes(i)?"matched":"")+'" data-game-action="catalog" data-index="'+i+'">'+(gameMatched.includes(i)?"✓":v.label)+'</button>').join("")+'</div></div>';
+      count=gameMatched.length/2;
+    }else if(gameId==="sales-analytics"){
+      const round=gameState.rounds[gameStep];
+      html=gameHeader("PANEL DE VENTAS","En cada ronda, selecciona la región con mayor facturación")+
+        '<div class="sales-chart">'+round.values.map((v,i)=>'<button class="sales-bar" data-game-action="sales" data-index="'+i+'"><span style="height:'+v+'px"></span><small>'+round.labels[i]+'</small></button>').join("")+'</div><div class="sales-round">RONDA '+(gameStep+1)+' / 3</div></div>';
+      count=gameStep;
+    }else if(gameId==="expansion-route"){
+      html=gameHeader("MAPA DE EXPANSIÓN","Elige el siguiente destino estratégico en el orden correcto")+
+        '<div class="route-current">DESTINO '+(gameStep+1)+' / 4</div><div class="route-options">'+gameState.options.map(v=>'<button data-game-action="route" data-value="'+v+'">'+v+'</button>').join("")+'</div></div>';
+      count=gameStep;
+    }else if(gameId==="operations-balance"){
+      html=gameHeader("SALA DE CONTROL","Selecciona una potencia para cada módulo. El total debe ser 12")+
+        '<div class="operation-total">POTENCIA TOTAL <b>'+gameChosen.reduce((a,b)=>a+b,0)+' / 12</b></div>'+
+        '<div class="operation-slots">'+[0,1,2].map((v)=>'<div class="operation-slot"><span>MÓDULO '+(v+1)+'</span><div>'+[2,3,4,5,6].map(n=>'<button class="'+(gameChosen[v]===n?"selected":"")+'" data-game-action="power" data-slot="'+v+'" data-value="'+n+'">'+n+'</button>').join("")+'</div></div>').join("")+'</div><button class="game-confirm" data-game-action="balance">CONFIRMAR CONFIGURACIÓN</button></div>';
+      count=gameChosen.filter(v=>v!==null).length;
+    }else if(gameId==="market-assets"){
+      const total=gameChosen.reduce((sum,i)=>sum+gameState.assets[i].value,0);
+      html=gameHeader("MESA DE OPORTUNIDADES","Selecciona exactamente 3 activos para alcanzar 19 puntos")+
+        '<div class="operation-total">VALOR SELECCIONADO <b>'+total+' / 19</b></div><div class="market-tiles">'+gameState.assets.map((v,i)=>'<button class="market-tile '+(gameChosen.includes(i)?"selected":"")+'" data-game-action="asset" data-index="'+i+'" '+(gameChosen.length>=3&&!gameChosen.includes(i)?"disabled":"")+'>'+v.name+'<br><b>'+v.value+'</b></button>').join("")+'</div></div>';
+      count=gameChosen.length;
+    }
+    setGameSurface(html);
+    const totals={"sort-files":6,"audit-records":3,"inventory-memory":4,"campaign-funnel":4,"catalog-pairs":3,"sales-analytics":3,"expansion-route":4,"operations-balance":3,"market-assets":3};
+    gameTotal=totals[gameId];
+    byId("arcadeScore").textContent=count+" / "+gameTotal+" "+(gameId==="inventory-memory"||gameId==="catalog-pairs"?"PAREJAS":"OBJETIVOS");
+    byId("arcadeProgress").style.width=(count/gameTotal*100)+"%";
   }
-  function renderMarket(){
-    const total=marketPicked.reduce((sum,i)=>sum+marketValues[i],0);
-    setGameSurface('<div class="market-game"><div class="market-goal">OBJETIVO DEL MERCADO</div><div class="market-total">'+total+' / '+marketTarget+'</div><div class="market-tiles">'+marketValues.map((v,i)=>'<button type="button" class="market-tile '+(marketPicked.includes(i)?"selected":"")+'" data-game-action="asset" data-asset="'+i+'" '+(marketPicked.length>=3&&!marketPicked.includes(i)?"disabled":"")+'>'+v+' US</button>').join("")+'</div><small style="color:#c6b9e2">Selecciona exactamente 3 activos para alcanzar el valor</small></div>');
+  function initGame(){
+    gameStep=0;gameMatched=[];gameChosen=[];
+    if(gameId==="sort-files")gameState={items:[
+      {icon:"📄",name:"informe_anual.pdf",type:"PDF",answer:"DOCUMENTOS"},
+      {icon:"🖼️",name:"imperio_logo.png",type:"PNG",answer:"IMÁGENES"},
+      {icon:"📊",name:"ventas_abril.csv",type:"CSV",answer:"DATOS"},
+      {icon:"📷",name:"local_nuevo.jpg",type:"JPG",answer:"IMÁGENES"},
+      {icon:"📝",name:"contrato.docx",type:"DOCX",answer:"DOCUMENTOS"},
+      {icon:"📈",name:"balance.xlsx",type:"XLSX",answer:"DATOS"}]};
+    if(gameId==="audit-records")gameState={rows:[
+      {label:"Factura #1042",value:"125.00 US",bad:false},{label:"Factura #1043",value:"980.00 US",bad:true},
+      {label:"Factura #1044",value:"210.00 US",bad:false},{label:"Factura #1045",value:"-45.00 US",bad:true},
+      {label:"Factura #1046",value:"315.00 US",bad:false},{label:"Factura #1047",value:"99999 US",bad:true}]};
+    if(gameId==="inventory-memory")gameState={cards:["📦","⚙️","💎","🧪","📦","🧪","💎","⚙️"].sort(()=>Math.random()-.5)};
+    if(gameId==="campaign-funnel")gameState={order:["ATRAER","CONECTAR","CONVERTIR","FIDELIZAR"],options:["FIDELIZAR","ATRAER","CONVERTIR","CONECTAR"].sort(()=>Math.random()-.5)};
+    if(gameId==="catalog-pairs")gameState={tiles:[{label:"☕ Café",pair:"cafe"},{label:"⚙️ Motor",pair:"motor"},{label:"💻 Digital",pair:"digital"},{label:"🧾 Bebidas",pair:"cafe"},{label:"🔩 Repuestos",pair:"motor"},{label:"📱 Tecnología",pair:"digital"}].sort(()=>Math.random()-.5)};
+    if(gameId==="sales-analytics")gameState={rounds:[
+      {labels:["NORTE","SUR","ESTE","OESTE"],values:[48,82,35,61],answer:1},
+      {labels:["WEB","TIENDA","APP","SOCIAL"],values:[75,42,91,58],answer:2},
+      {labels:["A","B","C","D"],values:[64,88,53,39],answer:1}]};
+    if(gameId==="expansion-route")gameState={route:["PUERTO","CENTRO","DISTRITO TECH","ZONA COMERCIAL"],options:["ZONA COMERCIAL","PUERTO","DISTRITO TECH","CENTRO"].sort(()=>Math.random()-.5)};
+    if(gameId==="operations-balance")gameChosen=[null,null,null];
+    if(gameId==="market-assets")gameState={assets:[{name:"TECNOLOGÍA",value:4},{name:"LOGÍSTICA",value:7},{name:"COMERCIO",value:3},{name:"ENERGÍA",value:8},{name:"DATOS",value:5},{name:"DISEÑO",value:2}]};
+    renderGame();
   }
-  function updateGameProgress(){
-    const count=gameMode==="basic"?hits:gameMode==="pro"?sequenceStep:marketPicked.length;
-    const total=gameMode==="basic"?6:gameMode==="pro"?4:3;
-    byId("arcadeScore").textContent=count+" / "+total+" "+(gameMode==="expert"?"ACTIVOS":"OBJETIVOS");
-    byId("arcadeProgress").style.width=(count/total*100)+"%";
+  function gamePenalty(seconds,message){
+    remaining=Math.max(1,remaining-seconds);
+    byId("arcadeMessage").textContent=message+" · -"+seconds+" s";
   }
   function finishArcade(success){
     clearInterval(workInterval);clearTimeout(targetTimeout);workInterval=null;targetTimeout=null;running=false;
@@ -163,37 +252,78 @@
   byId("startWorkButton")?.addEventListener("click",()=>{
     if(running||!selectedJob||!selectedTask)return;
     const config=workCatalog[selectedJob];if(demo.energy<config.energy){notify("No tienes energía suficiente para este reto.");return;}
-    running=true;remaining=gameMode==="basic"?15:gameMode==="pro"?20:25;hits=0;sequenceStep=0;marketPicked=[];
-    byId("arcadeMessage").textContent=gameMode==="basic"?"¡RECOGE LOS FRAGMENTOS!":gameMode==="pro"?"¡CONECTA LA SECUENCIA!":"¡OPTIMIZA TU MERCADO!";
-    if(gameMode==="basic")renderBasicTarget();else if(gameMode==="pro")renderSequence();else renderMarket();
-    updateGameProgress();renderDemo();
+    running=true;remaining=gameTimers[gameMode];initGame();
+    byId("arcadeMessage").textContent="¡A JUGAR! COMPLETA EL OBJETIVO";
+    renderDemo();
     workInterval=setInterval(()=>{
       remaining--;byId("arcadeTimer").textContent=String(remaining);
-      byId("arcadeProgress").style.width=((1-remaining/(gameMode==="basic"?15:gameMode==="pro"?20:25))*100)+"%";
       if(remaining<=0)finishArcade(false);
     },1000);
   });
   byId("arcadeArena")?.addEventListener("click",event=>{
     const action=event.target.closest("[data-game-action]");if(!action||!running)return;
     if(tg&&tg.HapticFeedback)tg.HapticFeedback.impactOccurred("light");
-    if(action.dataset.gameAction==="fragment"&&gameMode==="basic"){
-      hits++;updateGameProgress();if(hits>=6){finishArcade(true);return;}renderBasicTarget();
-    }else if(action.dataset.gameAction==="node"&&gameMode==="pro"){
-      const node=Number(action.dataset.node);
-      if(node===sequence[sequenceStep]){
-        sequenceStep++;updateGameProgress();if(sequenceStep>=sequence.length){finishArcade(true);return;}renderSequence();
-      }else{
-        remaining=Math.max(1,remaining-2);byId("arcadeMessage").textContent="NODO INCORRECTO · 2 s DE PENALIZACIÓN";
-        action.classList.add("wrong");
+    const idx=Number(action.dataset.index),value=action.dataset.value;
+    if(gameId==="sort-files"&&action.dataset.gameAction==="sort"){
+      if(value===gameState.items[gameStep].answer){gameStep++;if(gameStep===6){finishArcade(true);return;}renderGame();}
+      else gamePenalty(2,"CARPETA INCORRECTA");
+    }else if(gameId==="audit-records"&&action.dataset.gameAction==="audit"){
+      if(gameChosen.includes(idx))return;
+      if(gameState.rows[idx].bad){gameChosen.push(idx);if(gameChosen.length===3){finishArcade(true);return;}renderGame();}
+      else gamePenalty(2,"REGISTRO CORRECTO · NO MARCAR");
+    }else if(gameId==="inventory-memory"&&action.dataset.gameAction==="memory"){
+      if(gameMatched.includes(idx)||gameChosen.includes(idx))return;
+      gameChosen.push(idx);
+      if(gameChosen.length===2){
+        const [a,b]=gameChosen;
+        if(gameState.cards[a]===gameState.cards[b]){
+          gameMatched.push(a,b);gameChosen=[];
+          if(gameMatched.length===8){finishArcade(true);return;}
+          renderGame();
+        }else{
+          renderGame();
+          const wrong=gameChosen.slice();gameChosen=[];
+          setTimeout(()=>{if(running){renderGame();gamePenalty(2,"PAREJA INCORRECTA");}},450);
+        }
+      }else renderGame();
+    }else if(gameId==="campaign-funnel"&&action.dataset.gameAction==="funnel"){
+      if(value===gameState.order[gameStep]){gameStep++;if(gameStep===4){finishArcade(true);return;}renderGame();}
+      else gamePenalty(2,"FASE FUERA DE ORDEN");
+    }else if(gameId==="catalog-pairs"&&action.dataset.gameAction==="catalog"){
+      if(gameMatched.includes(idx)||gameChosen.includes(idx))return;
+      gameChosen.push(idx);
+      if(gameChosen.length===2){
+        const [a,b]=gameChosen;
+        if(gameState.tiles[a].pair===gameState.tiles[b].pair){
+          gameMatched.push(a,b);gameChosen=[];
+          if(gameMatched.length===6){finishArcade(true);return;}
+          renderGame();
+        }else{
+          renderGame();gameChosen=[];
+          setTimeout(()=>{if(running){renderGame();gamePenalty(2,"ESE PAR NO COINCIDE");}},450);
+        }
+      }else renderGame();
+    }else if(gameId==="sales-analytics"&&action.dataset.gameAction==="sales"){
+      if(idx===gameState.rounds[gameStep].answer){gameStep++;if(gameStep===3){finishArcade(true);return;}renderGame();}
+      else gamePenalty(3,"ANÁLISIS INCORRECTO");
+    }else if(gameId==="expansion-route"&&action.dataset.gameAction==="route"){
+      if(value===gameState.route[gameStep]){gameStep++;if(gameStep===4){finishArcade(true);return;}renderGame();}
+      else gamePenalty(2,"RUTA INEFICIENTE");
+    }else if(gameId==="operations-balance"&&action.dataset.gameAction==="power"){
+      gameChosen[Number(action.dataset.slot)]=Number(value);renderGame();
+    }else if(gameId==="operations-balance"&&action.dataset.gameAction==="balance"){
+      const total=gameChosen.reduce((a,b)=>a+(b||0),0);
+      if(gameChosen.every(v=>v!==null)&&total===12){finishArcade(true);}
+      else gamePenalty(3,"CONFIGURACIÓN DESEQUILIBRADA");
+    }else if(gameId==="market-assets"&&action.dataset.gameAction==="asset"){
+      if(gameChosen.includes(idx)||gameChosen.length>=3)return;
+      gameChosen.push(idx);
+      const total=gameChosen.reduce((sum,i)=>sum+gameState.assets[i].value,0);
+      if(gameChosen.length===3){
+        if(total===19){finishArcade(true);return;}
+        gameChosen=[];gamePenalty(3,"CARTERA INCORRECTA");
       }
-    }else if(action.dataset.gameAction==="asset"&&gameMode==="expert"){
-      const index=Number(action.dataset.asset);if(marketPicked.includes(index)||marketPicked.length>=3)return;
-      marketPicked.push(index);const total=marketPicked.reduce((sum,i)=>sum+marketValues[i],0);renderMarket();updateGameProgress();
-      if(total===marketTarget&&marketPicked.length===3){finishArcade(true);}
-      else if(total>=marketTarget||marketPicked.length===3){
-        marketPicked=[];remaining=Math.max(1,remaining-3);renderMarket();updateGameProgress();
-        byId("arcadeMessage").textContent="COMBINACIÓN INCORRECTA · 3 s DE PENALIZACIÓN";
-      }
+      renderGame();
     }
   });
   byId("resetWorkButton")?.addEventListener("click",()=>{
