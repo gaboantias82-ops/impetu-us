@@ -30,7 +30,8 @@
     recompensas: document.getElementById("rewardsView"),
     mercado: document.getElementById("marketView"),
     perfil: document.getElementById("profileView"),
-    tareas: document.getElementById("tasksView")
+    tareas: document.getElementById("tasksView"),
+    retiros: document.getElementById("withdrawalsView")
   };
   const homeItems = [...document.querySelectorAll("[data-home-content]")];
   function navigate(action) {
@@ -53,7 +54,8 @@
       recompensas:"Centro de recompensas y economía.",
       mercado:"Mercado de jugadores.",
       perfil:"Tu perfil de jugador.",
-      tareas:"Tareas y anuncios: vitrina de demostración."
+      tareas:"Tareas y anuncios: vitrina de demostración.",
+      retiros:"Consulta las condiciones previstas. Los pagos siguen desactivados."
     };
     notify(messages[action] || "Sección en preparación.");
   }
