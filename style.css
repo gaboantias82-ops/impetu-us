@@ -534,3 +534,28 @@ h1 span{color:var(--gold2);text-shadow:0 0 24px #e5b84f35}
   .brand-mark{animation:brandGlow 5s ease-in-out infinite}
   @keyframes brandGlow{0%,100%{box-shadow:inset 0 0 18px #ffe39a38,0 0 14px #a879ff20,0 5px 15px #0006}50%{box-shadow:inset 0 0 22px #ffe39a50,0 0 24px #a879ff45,0 5px 18px #0007}}
 }
+
+/* ECONOMÍA, MISIONES FINANCIADAS Y TORNEOS · ÍMPETU US */
+.balance-separation{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:18px 0}
+.balance-separation article{padding:17px;border:1px solid #8a704e;border-radius:14px;background:linear-gradient(145deg,#3a3151,#25263e 68%,#342a3c);box-shadow:0 8px 0 #111323,0 14px 24px #07081255}
+.balance-separation article:nth-child(2){border-color:#b99a58;background:linear-gradient(145deg,#51422e,#302b3d 68%,#25263e)}
+.balance-separation small,.economy-rule-grid small,.withdrawal-preview small{display:block;color:var(--gold2);font-size:8px;letter-spacing:1px}
+.balance-separation strong{display:block;margin:8px 0;color:#fff4d5;font:800 17px Manrope}
+.balance-separation p{font-size:10px;line-height:1.6;color:#c2bdd0;margin:0 0 12px}
+.balance-separation span{display:inline-block;padding:5px 7px;border:1px solid #a98b57;border-radius:6px;color:#f0d58d;font-size:7px;letter-spacing:.7px}
+.economy-rule-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;margin:16px 0}
+.economy-rule-grid>div{padding:13px;border:1px solid #5d5278;border-radius:11px;background:linear-gradient(145deg,#302e49,#20243a)}
+.economy-rule-grid strong{display:block;margin-top:7px;color:#fff0c5;font:800 15px Manrope}
+.economy-rule-grid em{display:block;margin-top:5px;color:#a9a3ba;font-size:8px;font-style:normal;line-height:1.5}
+.withdrawal-preview,.funding-rules,.profit-model{margin:14px 0;padding:16px;border:1px solid #74608f;border-radius:13px;background:linear-gradient(145deg,#302e4b,#20243a 72%,#29243e);box-shadow:0 7px 0 #111323}
+.withdrawal-preview>div:first-child{display:flex;gap:12px;align-items:flex-start}
+.withdrawal-preview h3,.funding-rules h3,.profit-model h3{margin:5px 0 8px;color:#fff0cb;font:800 14px Manrope}
+.withdrawal-preview p,.profit-model p{margin:0;color:#b9b4c8;font-size:9px;line-height:1.65}
+.withdrawal-status{margin-top:13px;padding:9px;border:1px solid #947348;border-radius:7px;color:#f0d58d;font-size:7px;letter-spacing:.7px;text-align:center}
+.funding-rules ol{margin:0;padding-left:20px;color:#c3bdd1;font-size:9px;line-height:1.8}
+.profit-share{display:flex;align-items:center;gap:13px;margin:12px 0}
+.profit-share strong{color:var(--gold2);font:800 32px Manrope;text-shadow:0 0 18px #e5b84f44}
+.profit-share span{color:#c4bed1;font-size:9px;line-height:1.55}
+.funded-mission-category,.tournament-category{border-color:#98774c}
+.funded-mission-category .mission-category-head>span,.tournament-category .mission-category-head>span{font-size:7px;color:#f1d28b;letter-spacing:.5px}
+@media(max-width:540px){.balance-separation{grid-template-columns:1fr}.economy-rule-grid{grid-template-columns:1fr}.balance-separation strong{font-size:15px}}
