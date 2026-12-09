@@ -698,3 +698,22 @@ h1 span{color:var(--gold2);text-shadow:0 0 24px #e5b84f35}
 @keyframes targetRing{from{transform:scale(.75);opacity:1}to{transform:scale(1.45);opacity:0}}
 @keyframes targetPop{from{transform:scale(.45);opacity:.3}to{transform:scale(1);opacity:1}}
 @media(prefers-reduced-motion:reduce){.arena-grid,.arena-core:before,.arena-core:after,.arcade-target:after{animation:none}}
+
+/* Minijuegos distintos por nivel */
+.mini-game-surface{position:absolute;inset:12px 10px 34px;z-index:2;display:flex;align-items:center;justify-content:center}
+.mini-game-ready{max-width:230px;text-align:center;color:#e8dcff;font:800 10px Manrope;letter-spacing:1px;line-height:1.7}
+.game-fragment{position:absolute;width:42px;height:42px;border:1px solid #ffe6a0;border-radius:50%;background:radial-gradient(circle,#fff8ce,#e6b94f 30%,#8e59e8 70%);color:#fff;font-size:20px;box-shadow:0 0 18px #eacb75,0 0 30px #9467ff;touch-action:manipulation;animation:fragmentFloat 1s ease-in-out infinite alternate}
+@keyframes fragmentFloat{to{filter:brightness(1.4);transform:translateY(-5px)}}
+.sequence-game,.market-game{width:100%;display:grid;gap:9px;text-align:center}
+.sequence-hint,.market-goal{color:#f7d98d;font:800 9px Manrope;letter-spacing:1px}
+.sequence-nodes,.market-tiles{display:grid;grid-template-columns:repeat(4,1fr);gap:7px}
+.sequence-node,.market-tile{min-height:48px;border:1px solid #8f7bc2;border-radius:9px;background:linear-gradient(145deg,#35305b,#171b32);color:#eee3ff;font:900 16px Manrope;touch-action:manipulation}
+.sequence-node.done,.market-tile.selected{background:linear-gradient(145deg,#3b765e,#173d39);border-color:#8fe5b3;color:#d8ffe7}
+.sequence-node.wrong{border-color:#ff8b9d}
+.market-total{color:#fff;font:800 22px Manrope;text-shadow:0 0 15px #aa83ff}
+.market-tiles{grid-template-columns:repeat(3,1fr)}
+.market-tile{min-height:43px}
+.market-tile.selected{background:linear-gradient(145deg,#71582e,#3c3152);border-color:#f5d47e;color:#fff}
+.market-tile:disabled{opacity:.4}
+.mini-game-surface button{cursor:pointer}
+@media(prefers-reduced-motion:reduce){.game-fragment{animation:none}}
