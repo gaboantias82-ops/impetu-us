@@ -57,3 +57,29 @@ h1 span{color:var(--gold2)}
 .toast{position:fixed;z-index:10;left:50%;bottom:88px;transform:translate(-50%,15px);opacity:0;pointer-events:none;background:#252b35;border:1px solid #6e5937;color:#f7e4bd;border-radius:10px;padding:11px 15px;font-size:12px;box-shadow:0 10px 30px #0008;transition:.2s;max-width:calc(100% - 40px);text-align:center}.toast.show{opacity:1;transform:translate(-50%,0)}
 @media(min-width:620px){.app-shell{padding-left:30px;padding-right:30px}.action-grid{grid-template-columns:repeat(3,minmax(0,1fr))}.welcome{min-height:245px}.hero-symbol{right:70px;width:175px;height:175px}}
 @media(max-width:380px){.app-shell{padding-left:15px;padding-right:15px}.hero-symbol{right:-42px;opacity:.5}.section-heading h2{font-size:16px}.action-card{padding:12px;min-height:139px}.mission-status{font-size:6px}.goal-card{align-items:flex-start;padding:15px 13px}.goal-emblem{flex-basis:36px;width:36px;height:36px}.goal-copy h2{font-size:13px}.goal-tag{display:none}}
+
+/* Gráficos 3D ligeros: CSS puro, sin librerías pesadas */
+.hero-symbol{border-color:#d9ad5840;perspective:650px;transform-style:preserve-3d;animation:heroFloat 7s ease-in-out infinite}
+.hero-symbol:before{transform:rotateX(68deg) rotateZ(-18deg);border-color:#d9ad5840}
+.hero-symbol:after{transform:rotateX(68deg) rotateZ(28deg);border-color:#d9ad5830}
+.hero-letter{position:relative;z-index:1;transform:translateZ(24px);text-shadow:0 8px 24px #d9ad5840!important}
+.mini-city{position:absolute;z-index:2;bottom:23px;left:50%;width:108px;height:57px;transform:translateX(-50%) rotateX(58deg) rotateZ(-12deg);transform-style:preserve-3d;display:flex;align-items:flex-end;justify-content:center;gap:5px}
+.mini-city i{display:block;position:relative;width:15px;height:34px;background:linear-gradient(90deg,#725126,#e2b65f 48%,#8b632e);border:1px solid #f2d18c88;box-shadow:5px 5px 0 #4c351c;transform:translateZ(8px)}
+.mini-city i:before{content:"";position:absolute;left:2px;right:2px;top:5px;height:3px;background:#f8dfa0;box-shadow:0 8px #f8dfa0,0 16px #f8dfa0;opacity:.75}
+.mini-city i:nth-child(2){height:48px;width:18px}
+.mini-city i:nth-child(3){height:57px;width:17px;background:linear-gradient(90deg,#8b632e,#f5d58d 48%,#9d7137)}
+.mini-city i:nth-child(4){height:40px}
+.mini-city i:nth-child(5){height:28px;width:12px}
+.orbit-coin{position:absolute;z-index:3;right:12px;top:23px;width:24px;height:9px;border-radius:50%;background:linear-gradient(90deg,#9b6b2e,#ffe3a0,#b17a32);border:1px solid #ffe6a8;box-shadow:0 4px 0 #765022,0 7px 14px #0008;transform:rotate(-22deg) translateZ(38px);animation:coinFloat 3.6s ease-in-out infinite}
+.goal-emblem{position:relative;transform-style:preserve-3d;box-shadow:4px 5px 0 #513a20,0 10px 18px #0006;background:linear-gradient(145deg,#80602f,#302416)}
+.goal-emblem:after{content:"";position:absolute;left:7px;right:7px;bottom:-5px;height:7px;border-radius:50%;background:linear-gradient(90deg,#765025,#f4d18a,#765025);border:1px solid #f2d18c;transform:translateZ(-5px)}
+.player-card,.goal-card,.mission-panel{box-shadow:0 14px 34px #0005,inset 0 1px #ffffff08}
+.action-card{transform-style:preserve-3d;box-shadow:0 7px 0 #080a0f,0 13px 22px #0005;transition:transform .2s ease,box-shadow .2s ease,border-color .2s ease}
+.action-card .action-icon{filter:drop-shadow(2px 4px 0 #0008);transform:translateZ(12px)}
+.action-card:hover{transform:translateY(-4px) rotateX(3deg);box-shadow:0 11px 0 #080a0f,0 20px 28px #0007}
+.action-card:active{transform:translateY(2px);box-shadow:0 3px 0 #080a0f,0 7px 12px #0005}
+.stat-icon.gold{filter:drop-shadow(0 2px 5px #d9ad5880)}
+@keyframes heroFloat{0%,100%{transform:translateY(0) rotateX(0)}50%{transform:translateY(-5px) rotateX(3deg)}}
+@keyframes coinFloat{0%,100%{transform:rotate(-22deg) translateY(0) translateZ(38px)}50%{transform:rotate(-12deg) translateY(-7px) translateZ(46px)}}
+@media(prefers-reduced-motion:reduce){.hero-symbol,.orbit-coin{animation:none}.action-card{transition:none}}
+@media(max-width:420px){.hero-symbol{opacity:.65;transform:scale(.86);transform-origin:right center}.mini-city{bottom:18px}}
