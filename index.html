@@ -104,6 +104,50 @@
           <div><span class="coming-soon-label">TRANSMISIÓN DEL FUTURO</span><h3>Esto es solo el comienzo.</h3><p>Se vienen nuevas construcciones, distritos futuristas, expansiones visuales y mejoras para llevar tu Imperio a otro nivel.</p></div>
           <span class="coming-soon-pill">PRÓXIMAMENTE</span>
         </div>
+
+        <section class="empire-command panel" aria-label="Centro de mando del imperio">
+          <div class="empire-command-head"><div><p class="eyebrow">CENTRO DE MANDO</p><h3>Tu imperio en tiempo real</h3><p>Una vista estratégica de tu crecimiento empresarial.</p></div><span class="command-live"><i></i> SISTEMA ACTIVO</span></div>
+          <div class="command-stats">
+            <div><small>VALOR EMPRESARIAL</small><strong id="empireValue">500 US</strong></div>
+            <div><small>PRODUCCIÓN / HORA</small><strong id="empireCommandIncome">0 US</strong></div>
+            <div><small>EDIFICIOS ESPECIALES</small><strong id="specialOwnedCount">0 / 4</strong></div>
+            <div><small>RANGO ACTUAL</small><strong id="empireRank">EMPRENDEDOR</strong></div>
+          </div>
+          <div class="empire-rank-progress"><div><span>PROGRESO AL SIGUIENTE RANGO</span><b id="empireRankProgressText">0%</b></div><div class="rank-track"><i id="empireRankProgress"></i></div></div>
+        </section>
+        <section class="empire-city-panel panel">
+          <div class="empire-subhead"><div><p class="eyebrow">MAPA URBANO INTERACTIVO</p><h3>Ciudad Ímpetu</h3><p>Selecciona un distrito para administrar sus negocios.</p></div><span class="city-level" id="cityStage">ETAPA 01 · FUNDACIÓN</span></div>
+          <div class="empire-interactive-city" id="empireCity">
+            <div class="city-horizon"></div><div class="city-road"></div>
+            <button class="city-building city-building-a" data-city-business="foodcart"><i>▥</i><span>COMERCIO</span></button>
+            <button class="city-building city-building-b" data-city-business="delivery"><i>⌁</i><span>LOGÍSTICA</span></button>
+            <button class="city-building city-building-c" data-city-business="studio"><i>◇</i><span>TECNOLOGÍA</span></button>
+            <button class="city-building city-building-d" data-city-business="tower"><i>▤</i><span>CORPORATIVO</span></button>
+            <div class="city-central-mark">Í</div><div class="city-scanline"></div>
+          </div>
+          <div class="city-legend"><span><i class="owned-dot"></i> PROPIEDAD</span><span><i class="locked-dot"></i> POR DESBLOQUEAR</span><b id="cityProgressText">0 / 12 empresas</b></div>
+        </section>
+        <section class="special-buildings">
+          <div class="empire-subhead"><div><p class="eyebrow">MEGAPROYECTOS</p><h3>Construcciones especiales</h3><p>Amplía tu ciudad con estructuras emblemáticas.</p></div><span class="phase-tag">4 PROYECTOS</span></div>
+          <div class="special-building-grid">
+            <article class="special-building" data-special-card="sky"><div class="special-art art-sky"><span>▥</span><i></i></div><small>ARQUITECTURA</small><h4>Torre del Horizonte</h4><p>Un rascacielos que representa tu expansión.</p><b>1,800 US</b><button data-special-buy="sky">CONSTRUIR</button><em id="specialStateSky">PROYECTO DISPONIBLE</em></article>
+            <article class="special-building" data-special-card="mall"><div class="special-art art-mall"><span>▦</span><i></i></div><small>COMERCIO</small><h4>Centro Comercial</h4><p>Un nuevo distrito para marcas y tiendas.</p><b>1,200 US</b><button data-special-buy="mall">CONSTRUIR</button><em id="specialStateMall">PROYECTO DISPONIBLE</em></article>
+            <article class="special-building" data-special-card="airport"><div class="special-art art-airport"><span>✈</span><i></i></div><small>TRANSPORTE</small><h4>Aeropuerto Ímpetu</h4><p>Conecta tu ciudad con nuevos mercados.</p><b>3,000 US</b><button data-special-buy="airport">CONSTRUIR</button><em id="specialStateAirport">PROYECTO DISPONIBLE</em></article>
+            <article class="special-building" data-special-card="lab"><div class="special-art art-lab"><span>⌬</span><i></i></div><small>INNOVACIÓN</small><h4>Complejo Tecnológico</h4><p>Un núcleo dedicado a investigación y desarrollo.</p><b>2,500 US</b><button data-special-buy="lab">CONSTRUIR</button><em id="specialStateLab">PROYECTO DISPONIBLE</em></article>
+          </div>
+        </section>
+        <section class="empire-missions panel">
+          <div class="empire-subhead"><div><p class="eyebrow">OBJETIVOS DE EXPANSIÓN</p><h3>Misiones empresariales</h3><p>Completa hitos para ganar recompensas de demostración.</p></div><span class="phase-tag">PROGRESO LOCAL</span></div>
+          <div class="empire-mission-list">
+            <article class="empire-mission" data-empire-mission="first"><span>01</span><div><b>Primer paso empresarial</b><small>Adquiere tu primer negocio.</small><div class="mission-track"><i id="missionFirstProgress"></i></div></div><strong>+80 US</strong><button data-claim-mission="first">RECLAMAR</button></article>
+            <article class="empire-mission" data-empire-mission="district"><span>02</span><div><b>Expande el distrito</b><small>Adquiere 3 negocios diferentes.</small><div class="mission-track"><i id="missionDistrictProgress"></i></div></div><strong>+180 US</strong><button data-claim-mission="district">RECLAMAR</button></article>
+            <article class="empire-mission" data-empire-mission="innovation"><span>03</span><div><b>Impulso tecnológico</b><small>Adquiere el Laboratorio tecnológico.</small><div class="mission-track"><i id="missionInnovationProgress"></i></div></div><strong>+250 US</strong><button data-claim-mission="innovation">RECLAMAR</button></article>
+          </div>
+        </section>
+        <div class="empire-social-grid">
+          <section class="empire-alliance panel"><p class="eyebrow">RED DE EMPRESARIOS</p><h3>Alianzas empresariales</h3><p>Prepara tu insignia de alianza. La conexión entre jugadores se activará cuando exista el sistema de cuentas y servidor.</p><div class="alliance-emblem">✦</div><strong id="allianceStatus">SIN ALIANZA</strong><button id="allianceCreate">CREAR ALIANZA DE PRUEBA</button><small>Modo local de demostración · No conecta jugadores reales.</small></section>
+          <section class="empire-event panel"><p class="eyebrow">EVENTO DE EXPANSIÓN</p><h3>Operación Ciudad Futuro</h3><span class="event-countdown">EVENTO DE DEMOSTRACIÓN</span><p>Adquiere al menos 2 negocios y reclama un impulso de capital para tu próxima expansión.</p><div class="event-progress"><i id="eventProgress"></i></div><b id="eventProgressText">0 / 2 negocios</b><button id="eventClaim">RECLAMAR +120 US</button><small id="eventStatus">Recompensa de prueba · Una vez por perfil local.</small></section>
+        </div>
         <div class="empire-overview">
           <div><small>CAPITAL DISPONIBLE</small><strong><span id="empireBalance">500</span> US</strong></div>
           <div><small>NEGOCIOS PROPIOS</small><strong id="empireOwnedCount">0 / 12</strong></div>
