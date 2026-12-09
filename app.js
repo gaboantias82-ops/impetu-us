@@ -32,21 +32,31 @@
     mercado: "El mercado compartido estará disponible próximamente.",
     ranking: "La clasificación se habilitará cuando conectemos la base de datos.",
     recompensas: "Las recompensas se publicarán con reglas y condiciones transparentes.",
-    perfil: "Tu perfil de jugador está en preparación."
+    perfil: "Tu perfil de jugador está en preparación.",
+    energia: "Estás viendo la propuesta visual del sistema de energía."
   };
 
   const businessView = document.getElementById("businessView");
+  const energyView = document.getElementById("energyView");
   document.querySelectorAll("[data-action]").forEach(button => {
     button.addEventListener("click", () => {
       const action = button.dataset.action;
       document.querySelectorAll(".nav-item").forEach(item => item.classList.toggle("active", item.dataset.action === action));
+      if (action === "energia") {
+        businessView.hidden = true;
+        energyView.hidden = false;
+        energyView.scrollIntoView({ behavior: "smooth", block: "start" });
+        return;
+      }
       if (action === "negocios") {
+        energyView.hidden = true;
         businessView.hidden = false;
         businessView.scrollIntoView({ behavior: "smooth", block: "start" });
         return;
       }
       if (action === "inicio") {
         businessView.hidden = true;
+        energyView.hidden = true;
         window.scrollTo({ top: 0, behavior: "smooth" });
         return;
       }
