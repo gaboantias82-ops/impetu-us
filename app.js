@@ -26,7 +26,7 @@
 
   const messages = {
     inicio: "Ya estás en el centro de operaciones.",
-    trabajar: "El sistema de trabajos estará disponible al conectar el servidor del juego.",
+    trabajar: "Estás viendo las jornadas de trabajo propuestas.",
     misiones: "Pronto podrás completar misiones y ganar experiencia.",
     negocios: "Tu imperio empresarial se activará en la siguiente fase.",
     mercado: "El mercado compartido estará disponible próximamente.",
@@ -38,18 +38,28 @@
 
   const businessView = document.getElementById("businessView");
   const energyView = document.getElementById("energyView");
+  const workView = document.getElementById("workView");
   document.querySelectorAll("[data-action]").forEach(button => {
     button.addEventListener("click", () => {
       const action = button.dataset.action;
       document.querySelectorAll(".nav-item").forEach(item => item.classList.toggle("active", item.dataset.action === action));
+      if (action === "trabajar") {
+        businessView.hidden = true;
+        energyView.hidden = true;
+        workView.hidden = false;
+        workView.scrollIntoView({ behavior: "smooth", block: "start" });
+        return;
+      }
       if (action === "energia") {
         businessView.hidden = true;
+        workView.hidden = true;
         energyView.hidden = false;
         energyView.scrollIntoView({ behavior: "smooth", block: "start" });
         return;
       }
       if (action === "negocios") {
         energyView.hidden = true;
+        workView.hidden = true;
         businessView.hidden = false;
         businessView.scrollIntoView({ behavior: "smooth", block: "start" });
         return;
@@ -57,10 +67,17 @@
       if (action === "inicio") {
         businessView.hidden = true;
         energyView.hidden = true;
+        workView.hidden = true;
         window.scrollTo({ top: 0, behavior: "smooth" });
         return;
       }
       notify(messages[action] || "Esta sección se está preparando.");
+    });
+  });
+
+  document.querySelectorAll("[data-work]").forEach(button => {
+    button.addEventListener("click", () => {
+      notify(button.dataset.work + ": jornada de demostración. Aún no se consume energía ni se entregan monedas.");
     });
   });
 
