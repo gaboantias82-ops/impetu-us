@@ -35,11 +35,28 @@
     perfil: "Tu perfil de jugador está en preparación."
   };
 
+  const businessView = document.getElementById("businessView");
   document.querySelectorAll("[data-action]").forEach(button => {
     button.addEventListener("click", () => {
       const action = button.dataset.action;
-      notify(messages[action] || "Esta sección estará disponible próximamente.");
       document.querySelectorAll(".nav-item").forEach(item => item.classList.toggle("active", item.dataset.action === action));
+      if (action === "negocios") {
+        businessView.hidden = false;
+        businessView.scrollIntoView({ behavior: "smooth", block: "start" });
+        return;
+      }
+      if (action === "inicio") {
+        businessView.hidden = true;
+        window.scrollTo({ top: 0, behavior: "smooth" });
+        return;
+      }
+      notify(messages[action] || "Esta sección se está preparando.");
+    });
+  });
+
+  document.querySelectorAll("[data-business]").forEach(button => {
+    button.addEventListener("click", () => {
+      notify(button.dataset.business + ": propuesta en revisión. Aún no se realizan compras.");
     });
   });
 
