@@ -73,6 +73,7 @@
           <button class="action-card" data-action="mercado"><span class="action-icon">⇄</span><span class="action-title">Mercado</span><span class="action-desc">Intercambia con jugadores</span><b>EXPLORAR ↗</b></button>
           <button class="action-card" data-action="ranking"><span class="action-icon">♛</span><span class="action-title">Clasificación</span><span class="action-desc">Escala hasta la cima</span><b>VER RANKING ↗</b></button>
           <button class="action-card" data-action="recompensas"><span class="action-icon">✧</span><span class="action-title">Recompensas</span><span class="action-desc">Consulta premios y logros</span><b>DESCUBRIR ↗</b></button>
+          <button class="action-card energy-action" data-action="energia"><span class="action-icon">⚡</span><span class="action-title">Energía</span><span class="action-desc">Administra tu energía diaria</span><b>VER ENERGÍA ↗</b></button>
         </div>
       </section>
 
@@ -98,6 +99,44 @@
           </article>
         </div>
         <p class="business-footnote">MODO DE DISEÑO: todavía no se realizan compras ni se generan monedas. Primero definiremos las reglas y conectaremos el servidor seguro.</p>
+        <button class="back-home" data-action="inicio">← VOLVER AL CENTRO DE OPERACIONES</button>
+      </section>
+
+      <section class="section-block energy-view panel" id="energyView" hidden>
+        <div class="section-heading">
+          <div><p class="eyebrow">GESTIÓN DE RECURSOS</p><h2>Centro de energía</h2></div>
+          <span class="phase-tag">SISTEMA HÍBRIDO</span>
+        </div>
+        <p class="energy-intro">Tu energía te permite trabajar, cumplir misiones y participar en actividades. Adminístrala con estrategia.</p>
+        <div class="energy-main">
+          <div class="energy-orb"><span>⚡</span><strong>100</strong><small>ENERGÍA LIBRE</small></div>
+          <div class="energy-details">
+            <div class="energy-label"><span>RESERVA GRATUITA</span><strong>100 / 100</strong></div>
+            <div class="energy-track"><span></span></div>
+            <p>Recuperación automática propuesta: <b>+10 puntos por hora</b>, hasta alcanzar el máximo.</p>
+            <span class="energy-demo">EJEMPLO VISUAL · SIN DATOS REALES AÚN</span>
+          </div>
+        </div>
+        <div class="energy-reserve">
+          <div class="reserve-symbol">✦</div>
+          <div><small>RESERVA DE RECARGA</small><strong>0 puntos</strong><p>Las recargas opcionales se guardarán por separado para no desperdiciarlas.</p></div>
+          <span class="reserve-tag">PRÓXIMAMENTE</span>
+        </div>
+        <div class="energy-rules">
+          <h3>Cómo funcionará</h3>
+          <div><span>↗</span><p><b>Regeneración gratuita</b><small>+10 puntos cada hora, hasta 100.</small></p></div>
+          <div><span>◈</span><p><b>Reserva independiente</b><small>La energía recargada no se pierde si tu barra gratuita está llena.</small></p></div>
+          <div><span>⚖</span><p><b>Juego equilibrado</b><small>Las compras serán opcionales; podrás progresar sin pagar.</small></p></div>
+        </div>
+        <div class="energy-packs">
+          <div><p class="eyebrow">RECARGAS OPCIONALES</p><h3>Potencia extra</h3></div>
+          <div class="energy-pack-grid">
+            <div class="energy-pack"><strong>+50</strong><small>ENERGÍA</small><span>Próximamente</span></div>
+            <div class="energy-pack"><strong>+150</strong><small>ENERGÍA</small><span>Próximamente</span></div>
+            <div class="energy-pack"><strong>+300</strong><small>ENERGÍA</small><span>Próximamente</span></div>
+          </div>
+          <p class="energy-footnote">No hay pagos ni compras activas en esta versión. Los precios y las condiciones se definirán antes de habilitar cualquier recarga.</p>
+        </div>
         <button class="back-home" data-action="inicio">← VOLVER AL CENTRO DE OPERACIONES</button>
       </section>
 
