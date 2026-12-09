@@ -67,7 +67,7 @@
     "Trabajo experto": {energy:30,reward:90,icon:"♛",tasks:["Planificar expansión empresarial","Optimizar operaciones del imperio","Evaluar oportunidades de mercado"]}
   };
   const demoKey="impetu_work_demo_v1";
-  let demo={balance:500,energy:100,completed:[],history:[],xp:0,streak:0,bestStreak:0,badges:[],lastWorkDate:"",dailyDate:"",dailyDone:false};
+  let demo={balance:500,energy:100,completed:[],history:[],xp:0,streak:0,bestStreak:0,bestScore:0,badges:[],lastWorkDate:"",dailyDate:"",dailyDone:false};
   try { const saved=JSON.parse(localStorage.getItem(demoKey)||"null"); if(saved && typeof saved.balance==="number" && typeof saved.energy==="number"){demo={...demo,...saved};} } catch(_){}
   let selectedJob=null, selectedTask=null, running=false, remaining=15, workInterval=null, targetTimeout=null, hits=0, gameErrors=0, gameStartedAt=0, gameCombo=0, gameBestCombo=0;
   const byId=id=>document.getElementById(id);
@@ -77,8 +77,9 @@
     if(byId("balance")) byId("balance").textContent=String(demo.balance);
     if(byId("workEnergyValue")) byId("workEnergyValue").textContent=String(demo.energy);
     if(byId("workCompletedCount")) byId("workCompletedCount").textContent=demo.completed.length+" COMPLETADAS";
-    const level=Math.floor((demo.xp||0)/100)+1, levelXp=(demo.xp||0)%100;
-    if(byId("workLevelValue"))byId("workLevelValue").textContent="NIVEL "+level;
+    const level=Math.floor((demo.xp||0)/100)+1, levelXp=(demo.xp||0)%100, rank=level<4?"PRINCIPIANTE":level<8?"AVANZADO":"MAESTRO";
+    if(byId("workLevelValue"))byId("workLevelValue").textContent="NIVEL "+level+" · "+rank;
+    if(byId("workBestScore"))byId("workBestScore").textContent="RÉCORD "+(demo.bestScore||0)+" PTS";
     if(byId("workXpValue"))byId("workXpValue").textContent=(demo.xp||0)+" XP";
     if(byId("workXpProgress"))byId("workXpProgress").style.width=levelXp+"%";
     if(byId("workXpNext"))byId("workXpNext").textContent=levelXp+"/100 XP PARA EL SIGUIENTE NIVEL";
@@ -101,7 +102,9 @@
     {id:"five",icon:"⚒️",name:"Constancia"},
     {id:"streak3",icon:"🔥",name:"En racha"},
     {id:"precision",icon:"🎯",name:"Precisión"},
-    {id:"daily",icon:"🌟",name:"Desafío diario"}
+    {id:"daily",icon:"🌟",name:"Desafío diario"},
+    {id:"expert",icon:"👑",name:"Maestría experta"},
+    {id:"record",icon:"🏆",name:"Récord personal"}
   ];
   function localDateKey(date=new Date()){return date.getFullYear()+"-"+String(date.getMonth()+1).padStart(2,"0")+"-"+String(date.getDate()).padStart(2,"0");}
   function getDailyTask(){
@@ -285,11 +288,14 @@
       const dailyBonus=selectedTask===getDailyTask()&&!demo.dailyDone;
       if(dailyBonus){demo.dailyDone=true;demo.xp+=25;awardBadge("daily");}
       const record={job:selectedJob,task:selectedTask,reward:config.reward,xp:xpEarned+(dailyBonus?25:0),accuracy,elapsed,errors:gameErrors,combo:gameBestCombo,score:Math.max(0,Math.round(accuracy*0.8+Math.max(0,remaining)*2+gameBestCombo*3)),when:new Date().toLocaleString("es-ES")};
+      const newRecord=record.score>(demo.bestScore||0);if(newRecord)demo.bestScore=record.score;
       demo.completed.push(record);demo.history.push(record);
       if(demo.completed.length>=1)awardBadge("first");
       if(demo.completed.length>=5)awardBadge("five");
       if(demo.streak>=3)awardBadge("streak3");
       if(accuracy>=90)awardBadge("precision");
+      if(gameMode==="expert")awardBadge("expert");
+      if(newRecord)awardBadge("record");
       saveDemo();
       byId("arcadeMessage").textContent="¡RETO SUPERADO! +"+config.reward+" US · +"+record.xp+" XP";
       byId("workPreviewFoot").textContent="RESULTADO · "+record.score+" PUNTOS · "+accuracy+"% PRECISIÓN · "+elapsed+" s · "+gameErrors+" ERRORES · MEJOR COMBO x"+gameBestCombo+" · +"+record.xp+" XP"+(dailyBonus?" · BONO DIARIO +25 XP":"")+". US de demostración local, no dinero real ni retirables.";
@@ -390,7 +396,7 @@
   });
   byId("resetWorkButton")?.addEventListener("click",()=>{
     if(running){clearInterval(workInterval);clearTimeout(targetTimeout);workInterval=null;targetTimeout=null;running=false;}
-    demo={balance:500,energy:100,completed:[],history:[],xp:0,streak:0,bestStreak:0,badges:[],lastWorkDate:"",dailyDate:localDateKey(),dailyDone:false};saveDemo();selectedJob=null;selectedTask=null;
+    demo={balance:500,energy:100,completed:[],history:[],xp:0,streak:0,bestStreak:0,bestScore:0,badges:[],lastWorkDate:"",dailyDate:localDateKey(),dailyDone:false};saveDemo();selectedJob=null;selectedTask=null;
     document.querySelectorAll(".work-card").forEach(card=>card.classList.remove("is-selected"));
     byId("workPreview").hidden=true;notify("Prueba reiniciada. Saldo y energía de demostración restaurados.");renderDemo();
   });
