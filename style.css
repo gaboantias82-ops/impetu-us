@@ -609,3 +609,32 @@ h1 span{color:var(--gold2);text-shadow:0 0 24px #e5b84f35}
 .vip-subscription-info strong{font-size:9px;color:#f2e5c7}
 .vip-subscription-info small{font-size:8px;line-height:1.55;color:#aaa5bc}
 @media(min-width:560px){.vip-plan-grid{grid-template-columns:repeat(3,minmax(0,1fr))}.vip-plan{padding:12px}.vip-price{font-size:23px}.vip-plan ul{font-size:8px}}
+
+/* Actividades y animaciones del centro de trabajo */
+.work-card{animation:workCardEnter .55s both}
+.work-card:nth-child(2){animation-delay:.08s}.work-card:nth-child(3){animation-delay:.16s}
+.work-symbol{animation:workSymbolFloat 3.2s ease-in-out infinite;transform-origin:center}
+.work-pro .work-symbol{animation-delay:.4s}.work-expert .work-symbol{animation-delay:.8s}
+.work-activities{display:grid;gap:6px;margin:10px 0 2px;padding:10px;border:1px solid #ffffff12;border-radius:9px;background:#ffffff05}
+.work-activities small{font-size:7px;letter-spacing:.9px;color:var(--gold)}
+.work-activities span{position:relative;padding-left:13px;font-size:8px;line-height:1.4;color:#c6c1cf}
+.work-activities span:before{content:"✦";position:absolute;left:0;color:#d9ad58;font-size:8px}
+.work-card.is-selected{border-color:#e5c27b;box-shadow:0 0 0 1px #e5c27b33,0 8px 0 #080a0f,0 16px 28px #d9ad5820}
+.work-preview{margin-top:17px;padding:15px;border:1px solid #8d7144;border-radius:13px;background:linear-gradient(140deg,#302a39,#171b27 75%);box-shadow:0 8px 0 #080a0f;animation:workPreviewIn .4s ease both}
+.work-preview[hidden]{display:none}
+.work-preview-head{display:flex;align-items:center;gap:10px}
+.work-preview-orbit{width:39px;height:39px;display:grid;place-items:center;border:1px solid #d9ad58;border-radius:50%;color:#ffe3a0;font-size:18px;box-shadow:0 0 0 5px #d9ad5810,0 0 18px #d9ad5830;animation:workOrbitPulse 2s ease-in-out infinite}
+.work-preview-head>div{flex:1;min-width:0}.work-preview-head small{font-size:7px;letter-spacing:1px;color:var(--gold)}
+.work-preview-head h3{font:700 14px Manrope;margin:4px 0 0;color:#f4e6c8}
+.work-preview-tag{font-size:6px;letter-spacing:.7px;padding:5px 6px;border:1px solid #9b8052;border-radius:5px;color:#e6c987}
+.work-preview>p{font-size:9px;line-height:1.6;color:#c0bacb;margin:12px 0}
+.work-flow{display:flex;align-items:center;gap:6px;margin:13px 0 10px}
+.work-flow-step{font-size:7px;letter-spacing:.6px;color:#f1d99e;white-space:nowrap}
+.work-flow i{height:2px;flex:1;background:linear-gradient(90deg,#8b6735,#e5c27b,#8b6735);background-size:200% 100%;animation:workFlowMove 2s linear infinite}
+.work-preview-foot{padding-top:9px;border-top:1px solid #ffffff15;font-size:8px;line-height:1.5;color:#a9a2b5}
+@keyframes workCardEnter{from{opacity:0;transform:translateY(13px)}to{opacity:1;transform:translateY(0)}}
+@keyframes workSymbolFloat{0%,100%{transform:translateY(0) rotate(0)}50%{transform:translateY(-4px) rotate(5deg)}}
+@keyframes workPreviewIn{from{opacity:0;transform:translateY(9px) scale(.985)}to{opacity:1;transform:translateY(0) scale(1)}}
+@keyframes workOrbitPulse{0%,100%{transform:scale(1);box-shadow:0 0 0 5px #d9ad5810,0 0 18px #d9ad5830}50%{transform:scale(1.06);box-shadow:0 0 0 8px #d9ad5808,0 0 25px #d9ad5860}}
+@keyframes workFlowMove{from{background-position:100% 0}to{background-position:-100% 0}}
+@media(prefers-reduced-motion:reduce){.work-card,.work-symbol,.work-preview,.work-preview-orbit,.work-flow i{animation:none}}
