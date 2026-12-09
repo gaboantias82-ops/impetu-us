@@ -52,7 +52,7 @@ Deploy `supabase/functions/telegram-register/index.ts` as the Supabase Edge Func
 - `SUPABASE_URL`
 - `SUPABASE_SERVICE_ROLE_KEY` — server-only; never expose it in browser code.
 
-The function verifies Telegram WebApp `initData` using Telegram's HMAC algorithm and rejects stale or invalid signatures. It creates/finds the linked Supabase Auth user, calls the registration RPC, and returns a one-time magic-link token hash for the browser to exchange for a Supabase session.
+The function verifies Telegram WebApp `initData` using Telegram's HMAC algorithm and rejects stale or invalid signatures. It creates/finds the linked Supabase Auth user, calls the registration RPC, and returns a one-time magic-link token hash for the browser to exchange for a Supabase session. Because the function authenticates the request by validating Telegram `initData` itself, deploy it with JWT verification disabled for the Edge Function (Dashboard setting **Verify JWT: OFF**); do not disable Telegram signature validation in the code.
 
 ### Browser configuration
 
