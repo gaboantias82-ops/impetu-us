@@ -12,13 +12,13 @@ begin
     into v_missing
   from (values
     ('players','id','uuid'),
-    ('players','telegram_id','text'),
+    ('players','telegram_id','bigint'),
     ('players','username','text'),
     ('players','display_name','text'),
     ('wallets','player_id','uuid'),
     ('wallets','balance_us','numeric'),
     ('ledger_entries','player_id','uuid'),
-    ('ledger_entries','amount','numeric'),
+    ('ledger_entries','amount_us','bigint'),
     ('ledger_entries','entry_type','text'),
     ('ledger_entries','idempotency_key','text')
   ) as required(table_name,column_name,expected_type)
@@ -29,7 +29,8 @@ begin
   where c.column_name is null
      or (required.expected_type='uuid' and c.data_type <> 'uuid')
      or (required.expected_type='text' and c.data_type not in ('text','character varying'))
-     or (required.expected_type='numeric' and c.data_type not in ('numeric','bigint','integer','double precision','real'));
+     or (required.expected_type='numeric' and c.data_type not in ('numeric','bigint','integer','double precision','real'))
+     or (required.expected_type='bigint' and c.data_type <> 'bigint');
 
   if v_missing is not null then
     raise exception 'ÍMPETU registration migration stopped: missing or incompatible columns: %', v_missing;
@@ -66,7 +67,7 @@ create unique index if not exists ledger_entries_idempotency_key_uidx
   on public.ledger_entries(idempotency_key);
 
 create or replace function public.register_telegram_player(
-  p_telegram_id text,
+  p_telegram_id bigint,
   p_username text,
   p_display_name text,
   p_auth_user_id uuid
@@ -114,7 +115,7 @@ begin
   on conflict (player_id) do nothing;
 
   insert into public.ledger_entries(
-    player_id, amount, entry_type, idempotency_key, metadata
+    player_id, amount_us, entry_type, idempotency_key, metadata
   )
   values (
     v_player_id,
@@ -149,9 +150,9 @@ alter table public.ledger_entries enable row level security;
 revoke all on public.players, public.wallets, public.ledger_entries
   from anon, authenticated;
 
-revoke all on function public.register_telegram_player(text,text,text,uuid)
+revoke all on function public.register_telegram_player(bigint,text,text,uuid)
   from public, anon, authenticated;
-grant execute on function public.register_telegram_player(text,text,text,uuid)
+grant execute on function public.register_telegram_player(bigint,text,text,uuid)
   to service_role;
 
 commit;
