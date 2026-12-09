@@ -150,6 +150,23 @@
   }
   const byId=id=>document.getElementById(id);
   function saveDemo(){try{localStorage.setItem(demoKey,JSON.stringify(demo));}catch(_){}}
+  const marketCatalog={crown:{name:"Corona del Fundador",price:320,icon:"♛",rarity:"LEGENDARIO"},crystal:{name:"Cristal de Energía",price:180,icon:"◈",rarity:"ÉPICO"},emblem:{name:"Emblema Ímpetu",price:95,icon:"⬡",rarity:"RARO"},token:{name:"Ficha de Coleccionista",price:45,icon:"✧",rarity:"COMÚN"}};
+  if(!demo.marketInventory||typeof demo.marketInventory!=="object")demo.marketInventory={};
+  function renderMarket(){
+    const inventory=demo.marketInventory||{},count=Object.values(inventory).reduce((sum,n)=>sum+(Number(n)||0),0);
+    if(byId("marketBalance"))byId("marketBalance").textContent=String(demo.balance);
+    if(byId("marketInventoryCount"))byId("marketInventoryCount").textContent=String(count);
+    document.querySelectorAll("[data-market-buy]").forEach(button=>{const item=marketCatalog[button.dataset.marketBuy];if(!item)return;const owned=Number(inventory[button.dataset.marketBuy])||0;button.disabled=owned>0;button.textContent=owned>0?"ADQUIRIDO ✓":"ADQUIRIR ↗";});
+    const list=byId("marketInventory");if(!list)return;
+    const entries=Object.entries(marketCatalog).filter(([id])=>(Number(inventory[id])||0)>0);
+    list.innerHTML=entries.length?entries.map(([id,item])=>'<div class="market-inventory-item"><span class="market-inventory-icon">'+item.icon+'</span><div><strong>'+item.name+'</strong><small>'+item.rarity+' · COLECCIÓN ÍMPETU</small></div><b>×'+(Number(inventory[id])||0)+'</b></div>').join(""):'<div class="market-inventory-empty">Aún no tienes artículos. Elige una pieza de la vitrina para comenzar.</div>';
+  }
+  document.querySelectorAll("[data-market-buy]").forEach(button=>button.addEventListener("click",()=>{
+    const id=button.dataset.marketBuy,item=marketCatalog[id];if(!item)return;
+    if((Number(demo.marketInventory[id])||0)>0){notify("Este artículo ya está en tu colección.");return;}
+    if(demo.balance<item.price){notify("Te faltan "+(item.price-demo.balance)+" US ficticios para adquirirlo.");return;}
+    demo.balance-=item.price;demo.marketInventory[id]=(Number(demo.marketInventory[id])||0)+1;saveDemo();renderDemo();notify("¡"+item.name+" añadido a tu colección!");
+  }));
   function renderDemo(){
     syncDaily();
     if(byId("balance")) byId("balance").textContent=String(demo.balance);
@@ -175,6 +192,7 @@
     if(byId("arcadeEnergy")) byId("arcadeEnergy").textContent=selectedJob?workCatalog[selectedJob].energy:"—";
     if(byId("arcadeReward")) byId("arcadeReward").textContent=selectedJob?"+"+workCatalog[selectedJob].reward+" US":"—";
     renderEmpire();
+    renderMarket();
   }
   const badgeCatalog=[
     {id:"first",icon:"🏅",name:"Primera victoria"},
