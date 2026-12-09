@@ -39,9 +39,9 @@
 ## Telegram registration phase (2026-12-09)
 
 The next additive migration is `20261209000300_telegram_registration.sql`. It is specifically written for the legacy-shaped tables currently in this project:
-- `players(id, telegram_id, username, display_name, ...)`
+- `players(id, telegram_id bigint, username, display_name, ...)`
 - `wallets(player_id, balance_us, ...)`
-- `ledger_entries(player_id, amount, entry_type, idempotency_key, metadata)`
+- `ledger_entries(player_id, amount_us bigint, entry_type, idempotency_key, metadata)`
 
 It validates those columns and stops without modifying data if the actual schema differs. It adds a Supabase Auth link to each player and a service-role-only registration RPC. The RPC creates the wallet if missing and records a one-time 500 US welcome credit with a unique idempotency key. It does not enable withdrawals or deposits.
 
