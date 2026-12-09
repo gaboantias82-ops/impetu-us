@@ -78,8 +78,8 @@
     if(byId("workCompletedCount")) byId("workCompletedCount").textContent=demo.completed.length+" COMPLETADAS";
     if(byId("workTestLogBody")) byId("workTestLogBody").innerHTML=demo.history.length?demo.history.slice().reverse().slice(0,6).map(x=>'<div class="work-log-entry"><span>✓</span><div><strong>'+escapeText(x.task)+'</strong><small>'+escapeText(x.job)+' · '+escapeText(x.when)+'</small></div><b>+'+x.reward+' US</b></div>').join(""):"Aún no has completado ninguna jornada de prueba.";
     document.querySelectorAll(".work-card").forEach(card=>{const button=card.querySelector("[data-work]");if(button)button.disabled=running;});
-    const start=byId("startWorkButton"); if(start){start.disabled=running||!selectedTask||!selectedJob||demo.energy<workCatalog[selectedJob].energy;start.textContent=running?"JORNADA EN CURSO…":(!selectedTask?"ELIGE UNA ACTIVIDAD":(demo.energy<workCatalog[selectedJob].energy?"ENERGÍA INSUFICIENTE":"INICIAR JORNADA · 20 SEGUNDOS"));}
-    if(byId("workTimer")) byId("workTimer").textContent=running?remaining+" s":"15 s";
+    const start=byId("startWorkButton"); if(start){start.disabled=running||!selectedTask||!selectedJob||demo.energy<workCatalog[selectedJob].energy;start.textContent=running?"RETO EN CURSO…":(!selectedTask?"ELIGE UNA ACTIVIDAD":(demo.energy<workCatalog[selectedJob].energy?"ENERGÍA INSUFICIENTE":"INICIAR MINIJUEGO ↗"));}
+    if(byId("workTimer")) byId("workTimer").textContent=running?remaining+" s":(gameMode==="basic"?"15 s":gameMode==="pro"?"20 s":"25 s");
     if(byId("arcadeEnergy")) byId("arcadeEnergy").textContent=selectedJob?workCatalog[selectedJob].energy:"—";
     if(byId("arcadeReward")) byId("arcadeReward").textContent=selectedJob?"+"+workCatalog[selectedJob].reward+" US":"—";
   }
@@ -94,16 +94,16 @@
     byId("workTaskPicker").innerHTML=config.tasks.map((task,i)=>'<button type="button" class="work-task-choice" data-task-index="'+i+'"><span>0'+(i+1)+'</span>'+escapeText(task)+'<b>SELECCIONAR ↗</b></button>').join("");
     byId("workSceneIcon").textContent=config.icon;
     byId("workSceneStatus").textContent="RETO ARCADE PREPARADO";
-    byId("workSceneDetail").textContent="Captura 6 núcleos de energía para completar el trabajo.";
+    byId("workSceneDetail").textContent="Cada nivel activa un minijuego distinto.";
     byId("workSceneProgress").style.width="0%";
     byId("arcadeMessage").textContent="PULSA INICIAR PARA ACTIVAR EL RETO";
-    byId("arcadeTarget").hidden=true;
-    byId("arcadeScore").textContent="0 / 6 OBJETIVOS";
-    byId("arcadeTimer").textContent="15";
+    gameMode=job==="Trabajo básico"?"basic":job==="Trabajo profesional"?"pro":"expert";renderReadyGame();
+    byId("arcadeScore").textContent="0 / "+(job==="Trabajo básico"?6:job==="Trabajo profesional"?4:3)+" OBJETIVOS";
+    byId("arcadeTimer").textContent=job==="Trabajo básico"?"15":job==="Trabajo profesional"?"20":"25";
     byId("arcadeProgress").style.width="0%";
     byId("workEnergyCost").textContent=config.energy+" puntos";
     byId("workReward").textContent="+"+config.reward+" US";
-    byId("workPreviewFoot").textContent="Simulación acelerada: 20 segundos representan una jornada de ejemplo. Los US son ficticios y locales; no son retirables.";
+    byId("workPreviewFoot").textContent="Minijuego de prueba local. Los US son ficticios y no representan dinero real ni retirables.";
     preview.hidden=false;renderDemo();preview.scrollIntoView({behavior:"smooth",block:"nearest"});
   }
   document.querySelectorAll("[data-work]").forEach(button=>button.addEventListener("click",()=>selectJob(button.dataset.work)));
@@ -127,30 +127,47 @@
     notify("Jornada completada: +"+config.reward+" US de prueba. Energía restante: "+demo.energy+".");
     renderDemo();
   }
-  function spawnTarget(){
+
+  let gameMode="basic", sequence=[1,3,2,4], sequenceStep=0, marketTarget=19, marketValues=[4,7,3,8,5,2], marketPicked=[];
+  function setGameSurface(markup){byId("miniGameSurface").innerHTML=markup;}
+  function renderReadyGame(){
+    const labels={"Trabajo básico":"RECOGE 6 FRAGMENTOS DE DATOS","Trabajo profesional":"CONECTA LOS NODOS EN EL ORDEN INDICADO","Trabajo experto":"FORMA EL VALOR OBJETIVO CON 3 ACTIVOS"};
+    setGameSurface('<div class="mini-game-ready">'+labels[selectedJob]+'<br><small style="color:#b8acd4">Pulsa INICIAR JORNADA para jugar</small></div>');
+  }
+  function renderBasicTarget(){
     if(!running)return;
-    const target=byId("arcadeTarget"),arena=byId("arcadeArena");
-    const maxX=Math.max(8,arena.clientWidth-62),maxY=Math.max(8,arena.clientHeight-62);
-    target.style.left=(8+Math.random()*Math.max(0,maxX-8))+"px";
-    target.style.top=(8+Math.random()*Math.max(0,maxY-8))+"px";
-    target.hidden=false;target.classList.remove("target-pop");void target.offsetWidth;target.classList.add("target-pop");
-    clearTimeout(targetTimeout);targetTimeout=setTimeout(()=>{if(running){target.hidden=true;spawnTarget();}},1050);
+    const surface=byId("miniGameSurface"),w=surface.clientWidth,h=surface.clientHeight;
+    const x=8+Math.random()*Math.max(0,w-54),y=8+Math.random()*Math.max(0,h-54);
+    setGameSurface('<button type="button" class="game-fragment" data-game-action="fragment" aria-label="Recoger fragmento" style="left:'+x+'px;top:'+y+'px">✦</button>');
+  }
+  function renderSequence(){
+    setGameSurface('<div class="sequence-game"><div class="sequence-hint">SECUENCIA: '+sequence.join(" → ")+'</div><div class="sequence-nodes">'+[1,2,3,4].map(n=>'<button type="button" class="sequence-node '+(sequence.indexOf(n)<sequenceStep?"done":"")+'" data-game-action="node" data-node="'+n+'">'+n+'</button>').join("")+'</div><small style="color:#c6b9e2">Activa los cuatro nodos en el orden correcto</small></div>');
+  }
+  function renderMarket(){
+    const total=marketPicked.reduce((sum,i)=>sum+marketValues[i],0);
+    setGameSurface('<div class="market-game"><div class="market-goal">OBJETIVO DEL MERCADO</div><div class="market-total">'+total+' / '+marketTarget+'</div><div class="market-tiles">'+marketValues.map((v,i)=>'<button type="button" class="market-tile '+(marketPicked.includes(i)?"selected":"")+'" data-game-action="asset" data-asset="'+i+'" '+(marketPicked.length>=3&&!marketPicked.includes(i)?"disabled":"")+'>'+v+' US</button>').join("")+'</div><small style="color:#c6b9e2">Selecciona exactamente 3 activos para alcanzar el valor</small></div>');
+  }
+  function updateGameProgress(){
+    const count=gameMode==="basic"?hits:gameMode==="pro"?sequenceStep:marketPicked.length;
+    const total=gameMode==="basic"?6:gameMode==="pro"?4:3;
+    byId("arcadeScore").textContent=count+" / "+total+" "+(gameMode==="expert"?"ACTIVOS":"OBJETIVOS");
+    byId("arcadeProgress").style.width=(count/total*100)+"%";
   }
   function finishArcade(success){
-    clearInterval(workInterval);clearTimeout(targetTimeout);workInterval=null;targetTimeout=null;running=false;byId("arcadeTarget").hidden=true;
+    clearInterval(workInterval);clearTimeout(targetTimeout);workInterval=null;targetTimeout=null;running=false;
     if(success){
       const config=workCatalog[selectedJob];demo.energy=Math.max(0,demo.energy-config.energy);demo.balance+=config.reward;
       const record={job:selectedJob,task:selectedTask,reward:config.reward,when:new Date().toLocaleString("es-ES")};
       demo.completed.push(record);demo.history.push(record);saveDemo();
       byId("arcadeMessage").textContent="¡RETO SUPERADO! +"+config.reward+" US";
       byId("workSceneStatus").textContent="OBJETIVO COMPLETADO";
-      byId("workSceneDetail").textContent="Has capturado los 6 núcleos. Tu saldo de prueba ha aumentado.";
+      byId("workSceneDetail").textContent="Has superado el minijuego. Tu saldo de prueba ha aumentado.";
       byId("workPreviewFoot").textContent="¡Victoria! Se añadieron "+config.reward+" US ficticios al saldo local. No son dinero real ni se pueden retirar.";
       notify("¡Reto superado! +"+config.reward+" US de prueba. Tu saldo ahora es "+demo.balance+" US.");
     }else{
       byId("arcadeMessage").textContent="TIEMPO AGOTADO · INTÉNTALO OTRA VEZ";
       byId("workSceneStatus").textContent="RETO NO COMPLETADO";
-      byId("workSceneDetail").textContent="Conseguiste "+hits+" de 6 núcleos. No se otorgó recompensa ni se consumió energía.";
+      byId("workSceneDetail").textContent="El desafío quedó incompleto. No se otorgó recompensa ni se consumió energía.";
       byId("workPreviewFoot").textContent="Prueba fallida: no se descontó energía y no se añadieron US. Puedes volver a intentarlo.";
       notify("Se acabó el tiempo. No se añadieron US y conservas tu energía.");
     }
@@ -159,26 +176,39 @@
   byId("startWorkButton")?.addEventListener("click",()=>{
     if(running||!selectedJob||!selectedTask)return;
     const config=workCatalog[selectedJob];if(demo.energy<config.energy){notify("No tienes energía suficiente para este reto.");return;}
-    running=true;remaining=15;hits=0;
-    byId("arcadeMessage").textContent="¡CAPTURA LOS NÚCLEOS!";
-    byId("arcadeScore").textContent="0 / 6 OBJETIVOS";
+    running=true;remaining=gameMode==="basic"?15:gameMode==="pro"?20:25;hits=0;sequenceStep=0;marketPicked=[];
+    byId("arcadeMessage").textContent=gameMode==="basic"?"¡RECOGE LOS FRAGMENTOS!":gameMode==="pro"?"¡CONECTA LA SECUENCIA!":"¡OPTIMIZA TU MERCADO!";
     byId("workSceneStatus").textContent="RETO EN CURSO";
-    byId("workSceneDetail").textContent="Toca los núcleos brillantes antes de que desaparezcan.";
-    byId("arcadeTarget").hidden=true;renderDemo();spawnTarget();
+    byId("workSceneDetail").textContent="Completa el objetivo antes de que termine el tiempo.";
+    if(gameMode==="basic")renderBasicTarget();else if(gameMode==="pro")renderSequence();else renderMarket();
+    updateGameProgress();renderDemo();
     workInterval=setInterval(()=>{
       remaining--;byId("arcadeTimer").textContent=String(remaining);
-      byId("arcadeProgress").style.width=((15-remaining)/15*100)+"%";
       if(remaining<=0)finishArcade(false);
     },1000);
   });
-  byId("arcadeTarget")?.addEventListener("click",()=>{
-    if(!running)return;
-    hits++;byId("arcadeScore").textContent=hits+" / 6 OBJETIVOS";
-    byId("arcadeTarget").hidden=true;clearTimeout(targetTimeout);
-    if(tg&&tg.HapticFeedback)tg.HapticFeedback.impactOccurred("medium");
-    if(hits>=6){finishArcade(true);return;}
-    byId("arcadeMessage").textContent=["¡BUEN DISPARO!","NÚCLEO CAPTURADO","¡SIGUE ASÍ!","PRECISIÓN TOTAL"][Math.floor(Math.random()*4)];
-    spawnTarget();
+  byId("arcadeArena")?.addEventListener("click",event=>{
+    const action=event.target.closest("[data-game-action]");if(!action||!running)return;
+    if(tg&&tg.HapticFeedback)tg.HapticFeedback.impactOccurred("light");
+    if(action.dataset.gameAction==="fragment"&&gameMode==="basic"){
+      hits++;updateGameProgress();if(hits>=6){finishArcade(true);return;}renderBasicTarget();
+    }else if(action.dataset.gameAction==="node"&&gameMode==="pro"){
+      const node=Number(action.dataset.node);
+      if(node===sequence[sequenceStep]){
+        sequenceStep++;updateGameProgress();if(sequenceStep>=sequence.length){finishArcade(true);return;}renderSequence();
+      }else{
+        remaining=Math.max(1,remaining-2);byId("arcadeMessage").textContent="NODO INCORRECTO · 2 s DE PENALIZACIÓN";
+        action.classList.add("wrong");
+      }
+    }else if(action.dataset.gameAction==="asset"&&gameMode==="expert"){
+      const index=Number(action.dataset.asset);if(marketPicked.includes(index)||marketPicked.length>=3)return;
+      marketPicked.push(index);const total=marketPicked.reduce((sum,i)=>sum+marketValues[i],0);renderMarket();updateGameProgress();
+      if(total===marketTarget&&marketPicked.length===3){finishArcade(true);}
+      else if(total>=marketTarget||marketPicked.length===3){
+        marketPicked=[];remaining=Math.max(1,remaining-3);renderMarket();updateGameProgress();
+        byId("arcadeMessage").textContent="COMBINACIÓN INCORRECTA · 3 s DE PENALIZACIÓN";
+      }
+    }
   });
   byId("resetWorkButton")?.addEventListener("click",()=>{
     if(running){clearInterval(workInterval);clearTimeout(targetTimeout);workInterval=null;targetTimeout=null;running=false;}
