@@ -808,3 +808,27 @@ h1 span{color:var(--gold2);text-shadow:0 0 24px #e5b84f35}
   .arcade-arena{height:360px;min-height:360px}
   .work-arcade{padding:10px}
 }
+
+/* Progresión, desafío diario, rachas e insignias del centro de trabajo */
+.work-progress-panel,.daily-work-card,.work-badges-panel{margin:12px 0;padding:14px;border:1px solid #665783;border-radius:13px;background:linear-gradient(135deg,#29243f,#1a2032 72%,#30263d);box-shadow:0 7px 18px #05071155}
+.work-progress-top{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.work-progress-top>div{display:grid;gap:4px}.work-progress-top small,.daily-work-card small,.work-badges-panel>div:first-child small{font-size:7px;letter-spacing:1px;color:#d9b66e}
+.work-progress-top strong,.work-badges-panel>div:first-child strong{font:800 13px Manrope;color:#fff0ce}
+.work-progress-top>b{font:800 12px Manrope;color:#e8ca82}
+.work-xp-track{height:7px;margin:12px 0 6px;border-radius:8px;background:#ffffff16;overflow:hidden}
+.work-xp-track i{display:block;width:0;height:100%;border-radius:8px;background:linear-gradient(90deg,#a879ff,#e5b84f);box-shadow:0 0 12px #c49aff;transition:width .4s}
+#workXpNext{font-size:7px;color:#aaa3ba;letter-spacing:.5px}
+.work-streak-row{display:flex;justify-content:space-between;gap:8px;margin-top:12px;padding-top:10px;border-top:1px solid #ffffff14;color:#c7bfd5;font-size:8px}
+.work-streak-row b{color:#ffcf79;font:800 11px Manrope;margin-left:4px}
+#workBestStreak{color:#d6c18e}
+.daily-work-card{display:flex;align-items:center;justify-content:space-between;gap:12px;border-color:#8c7049;background:linear-gradient(120deg,#3b2d43,#24223a 70%,#332c37)}
+.daily-work-card>div{min-width:0}.daily-work-card h3{margin:6px 0;color:#fff0d0;font:800 12px Manrope}.daily-work-card p{margin:0;color:#bdb5c9;font-size:8px;line-height:1.5}
+.daily-work-card button{flex:0 0 auto;padding:10px 12px;border:1px solid #e2c27a;border-radius:8px;background:linear-gradient(100deg,#7553a8,#8b6936);color:#fff3d3;font:800 8px Manrope;cursor:pointer}
+.daily-work-card button:disabled{opacity:.55;filter:grayscale(.5)}
+.work-badges-panel>div:first-child{display:grid;gap:4px}
+.work-badges{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px;margin-top:12px}
+.work-badge{display:grid;justify-items:center;gap:5px;min-width:0;padding:8px 3px;border:1px solid #554d68;border-radius:8px;background:#111522;color:#817b91;opacity:.55;text-align:center}
+.work-badge b{font-size:18px;filter:grayscale(1)}.work-badge small{font-size:6px;line-height:1.3}
+.work-badge.earned{border-color:#c4a35d;background:linear-gradient(145deg,#493b2d,#28233b);color:#f1d99a;opacity:1;box-shadow:0 0 13px #e5b84f16}
+.work-badge.earned b{filter:none}
+@media(max-width:420px){.daily-work-card{align-items:flex-start;flex-direction:column}.daily-work-card button{width:100%}.work-badges{gap:4px}.work-badge{padding:7px 2px}.work-badge small{font-size:5px}}
