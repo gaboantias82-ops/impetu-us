@@ -832,3 +832,5 @@ h1 span{color:var(--gold2);text-shadow:0 0 24px #e5b84f35}
 .work-badge.earned{border-color:#c4a35d;background:linear-gradient(145deg,#493b2d,#28233b);color:#f1d99a;opacity:1;box-shadow:0 0 13px #e5b84f16}
 .work-badge.earned b{filter:none}
 @media(max-width:420px){.daily-work-card{align-items:flex-start;flex-direction:column}.daily-work-card button{width:100%}.work-badges{gap:4px}.work-badge{padding:7px 2px}.work-badge small{font-size:5px}}
+
+.work-badges{grid-template-columns:repeat(4,minmax(0,1fr))}
