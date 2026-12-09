@@ -148,7 +148,7 @@
         <p class="work-intro">Trabaja tantas veces como quieras: no habrá un límite diario fijo. Cada jornada suma US a tu único saldo. La energía disponible y el tiempo de actividad regulan el ritmo. Los US podrán convertirse a USDT cuando el respaldo esté verificado y los retiros estén habilitados.</p>
         <div class="work-status">
           <div class="work-energy-icon">⚡</div>
-          <div><small>ENERGÍA GRATUITA DISPONIBLE</small><strong>100 <em>/ 100</em></strong></div>
+          <div><small>ENERGÍA GRATUITA DISPONIBLE</small><strong><span id="workEnergyValue">100</span> <em>/ 100</em></strong></div>
           <span>RECARGA +10 / H</span>
         </div>
         <div class="work-options">
@@ -183,7 +183,16 @@
             <button class="work-button" data-work="Trabajo experto">SELECCIONAR JORNADA ↗</button>
           </article>
         </div>
-        <div class="work-preview" id="workPreview" hidden aria-live="polite"><div class="work-preview-head"><span class="work-preview-orbit">⚒</span><div><small>VISTA PREVIA DE JORNADA</small><h3 id="workPreviewTitle">Tu próxima actividad</h3></div><span class="work-preview-tag">SIMULACIÓN</span></div><p id="workPreviewText">Selecciona una jornada para conocer sus actividades.</p><div class="work-flow"><span class="work-flow-step">PREPARAR</span><i></i><span class="work-flow-step">TRABAJAR</span><i></i><span class="work-flow-step">REVISAR</span></div><div class="work-preview-foot">Esta vista es demostrativa: no inicia un trabajo real, no consume energía ni acredita US.</div></div>
+        <div class="work-preview" id="workPreview" hidden aria-live="polite">
+          <div class="work-preview-head"><span class="work-preview-orbit">⚒</span><div><small>SIMULADOR INTERACTIVO DE JORNADA</small><h3 id="workPreviewTitle">Tu próxima actividad</h3></div><span class="work-preview-tag">MODO PRUEBA</span></div>
+          <p id="workPreviewText">Selecciona una jornada para comenzar.</p>
+          <div class="work-task-picker" id="workTaskPicker"></div>
+          <div class="work-live-scene" id="workLiveScene"><div class="work-scene-icon" id="workSceneIcon">⌁</div><div class="work-scene-copy"><strong id="workSceneStatus">PREPARADO PARA TRABAJAR</strong><span id="workSceneDetail">Elige una actividad para ver cómo funciona.</span></div><div class="work-scene-progress"><i id="workSceneProgress"></i></div></div>
+          <div class="work-run-meta"><span>TIEMPO DE PRUEBA <b id="workTimer">20 s</b></span><span>ENERGÍA <b id="workEnergyCost">—</b></span><span>RECOMPENSA <b id="workReward">—</b></span></div>
+          <div class="work-run-actions"><button class="work-button" id="startWorkButton" disabled>ELIGE UNA ACTIVIDAD</button><button class="work-reset-button" id="resetWorkButton" type="button">REINICIAR PRUEBA</button></div>
+          <div class="work-preview-foot" id="workPreviewFoot">Modo de prueba local: los US y la energía son datos de demostración de este navegador. No representan dinero ni se pueden retirar.</div>
+        </div>
+        <div class="work-test-log" id="workTestLog"><div class="work-test-log-head"><div><small>CONTROL DE CALIDAD</small><h3>Registro de tus jornadas</h3></div><span id="workCompletedCount">0 COMPLETADAS</span></div><div class="work-test-log-body" id="workTestLogBody">Aún no has completado ninguna jornada de prueba.</div></div>
         <div class="work-note"><span>ⓘ</span><p>Los valores, tiempos y recompensas son de diseño. En esta versión no se descuenta energía ni se entregan monedas. El servidor seguro validará cada jornada cuando activemos el juego.</p></div>
         <button class="back-home" data-action="inicio">← VOLVER AL CENTRO DE OPERACIONES</button>
       </section>
