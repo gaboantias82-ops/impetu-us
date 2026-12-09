@@ -67,9 +67,50 @@
     "Trabajo experto": {energy:30,reward:90,icon:"♛",tasks:["Planificar expansión empresarial","Optimizar operaciones del imperio","Evaluar oportunidades de mercado"]}
   };
   const demoKey="impetu_work_demo_v1";
-  let demo={balance:500,energy:100,completed:[],history:[],xp:0,streak:0,bestStreak:0,bestScore:0,badges:[],lastWorkDate:"",dailyDate:"",dailyDone:false};
+  let demo={balance:500,energy:100,completed:[],history:[],xp:0,streak:0,bestStreak:0,bestScore:0,badges:[],lastWorkDate:"",dailyDate:"",dailyDone:false,empireOwned:{},empireLastClaim:Date.now()};
   try { const saved=JSON.parse(localStorage.getItem(demoKey)||"null"); if(saved && typeof saved.balance==="number" && typeof saved.energy==="number"){demo={...demo,...saved};} } catch(_){}
   let selectedJob=null, selectedTask=null, running=false, remaining=15, workInterval=null, targetTimeout=null, hits=0, gameErrors=0, gameStartedAt=0, gameCombo=0, gameBestCombo=0;
+  const empireCatalog=[{"id":"foodcart","name":"Puesto gastronómico","price":180,"income":8},{"id":"delivery","name":"Mensajería express","price":250,"income":10},{"id":"cafe","name":"Cafetería urbana","price":300,"income":15},{"id":"garage","name":"Taller mecánico","price":450,"income":24},{"id":"studio","name":"Agencia digital","price":600,"income":32},{"id":"gym","name":"Gimnasio premium","price":800,"income":42},{"id":"fashion","name":"Marca de moda","price":1000,"income":55},{"id":"restaurant","name":"Restaurante de lujo","price":1300,"income":70},{"id":"realty","name":"Inmobiliaria","price":1700,"income":90},{"id":"tech","name":"Laboratorio tecnológico","price":2200,"income":115},{"id":"hotel","name":"Hotel boutique","price":2800,"income":145},{"id":"tower","name":"Torre corporativa","price":3500,"income":180}];
+  if(!demo.empireOwned||typeof demo.empireOwned!=="object")demo.empireOwned={};
+  if(!Number.isFinite(demo.empireLastClaim))demo.empireLastClaim=Date.now();
+  function empireTotals(){
+    const owned=empireCatalog.filter(b=>(demo.empireOwned[b.id]||0)>0);
+    const income=owned.reduce((sum,b)=>sum+b.income*(demo.empireOwned[b.id]||0),0);
+    const elapsed=Math.max(0,Math.min(86400000,Date.now()-demo.empireLastClaim));
+    return {owned,income,pending:Math.floor(income*elapsed/3600000)};
+  }
+  function renderEmpire(){
+    if(!byId("businessGrid"))return;
+    const totals=empireTotals();
+    byId("empireBalance").textContent=String(demo.balance);
+    byId("empireOwnedCount").textContent=totals.owned.length+" / "+empireCatalog.length;
+    byId("empireIncome").textContent=totals.income+" US/h";
+    byId("empirePending").textContent=totals.pending+" US";
+    byId("empireCollectButton").disabled=totals.pending<1;
+    empireCatalog.forEach(b=>{
+      const level=demo.empireOwned[b.id]||0,card=byId("businessGrid").querySelector('[data-empire-card="'+b.id+'"]');
+      if(!card)return;
+      card.classList.toggle("owned",level>0);
+      card.querySelector("[data-empire-state]").textContent=level>0?"PROPIEDAD · NIVEL "+level+" / 5":"DISPONIBLE PARA ADQUIRIR";
+      const button=card.querySelector("[data-empire-action]");
+      button.dataset.empireAction=level>0?(level>=5?"max":"upgrade"):"buy";
+      button.textContent=level===0?"ADQUIRIR · "+b.price+" US":level>=5?"NIVEL MÁXIMO ✓":"MEJORAR · "+Math.round(b.price*(.55+level*.3))+" US";
+      button.disabled=level>=5;
+    });
+  }
+  function handleEmpireAction(action,id){
+    const b=empireCatalog.find(item=>item.id===id);if(!b)return;
+    const level=demo.empireOwned[id]||0;
+    if(action==="buy"&&level===0){
+      if(demo.balance<b.price){notify("Te faltan "+(b.price-demo.balance)+" US ficticios para adquirir este negocio.");return;}
+      demo.balance-=b.price;demo.empireOwned[id]=1;notify("¡"+b.name+" ahora forma parte de tu imperio!");
+    }else if(action==="upgrade"&&level>0&&level<5){
+      const cost=Math.round(b.price*(.55+level*.3));
+      if(demo.balance<cost){notify("Te faltan "+(cost-demo.balance)+" US ficticios para mejorar este negocio.");return;}
+      demo.balance-=cost;demo.empireOwned[id]=level+1;notify(b.name+" mejorado al nivel "+(level+1)+".");
+    }
+    saveDemo();renderDemo();
+  }
   const byId=id=>document.getElementById(id);
   function saveDemo(){try{localStorage.setItem(demoKey,JSON.stringify(demo));}catch(_){}}
   function renderDemo(){
@@ -96,6 +137,7 @@
     if(byId("workTimer")) byId("workTimer").textContent=running?remaining+" s":(gameTimers[gameMode]||20)+" s";
     if(byId("arcadeEnergy")) byId("arcadeEnergy").textContent=selectedJob?workCatalog[selectedJob].energy:"—";
     if(byId("arcadeReward")) byId("arcadeReward").textContent=selectedJob?"+"+workCatalog[selectedJob].reward+" US":"—";
+    renderEmpire();
   }
   const badgeCatalog=[
     {id:"first",icon:"🏅",name:"Primera victoria"},
@@ -407,7 +449,14 @@
     byId("workPreview").hidden=true;notify("Prueba reiniciada. Saldo y energía de demostración restaurados.");renderDemo();
   });
   renderDemo();
-  document.querySelectorAll("[data-business]").forEach(button=>button.addEventListener("click",()=>notify(button.dataset.business+": propuesta en revisión. Aún no se realizan compras.")));
+  byId("businessGrid")?.addEventListener("click",event=>{
+    const button=event.target.closest("[data-empire-action]");if(!button||button.disabled)return;
+    handleEmpireAction(button.dataset.empireAction,button.dataset.empireId);
+  });
+  byId("empireCollectButton")?.addEventListener("click",()=>{
+    const totals=empireTotals();if(totals.pending<1){notify("Aún no hay ingresos completos para cobrar.");return;}
+    demo.balance+=totals.pending;demo.empireLastClaim=Date.now();saveDemo();renderDemo();notify("Has cobrado "+totals.pending+" US ficticios de tus empresas.");
+  });
   document.querySelectorAll("[data-mission]").forEach(button=>button.addEventListener("click",()=>notify(button.dataset.mission+": misión de demostración. Todavía no se registra progreso ni se entregan premios.")));
   document.querySelectorAll("[data-reward]").forEach(button=>button.addEventListener("click",()=>notify("Esta campaña solo podrá activarse cuando su presupuesto esté confirmado y reservado.")));
   document.querySelectorAll("[data-membership]").forEach(button=>button.addEventListener("click",()=>notify("VIP "+button.dataset.membership+": la compra desde la web estará disponible cuando conectemos el proveedor de pagos. No se ha realizado ningún cobro.")));
