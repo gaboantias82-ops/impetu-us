@@ -79,29 +79,54 @@
 
 
       <section class="section-block business-view panel" id="businessView" hidden>
-        <div class="section-heading">
-          <div><p class="eyebrow">CONSTRUYE TU IMPERIO</p><h2>Negocios disponibles</h2></div>
-          <span class="phase-tag">PROPUESTA</span>
+        <div class="section-heading"><div><p class="eyebrow">CONSTRUYE TU IMPERIO</p><h2>Distrito empresarial</h2></div><span class="phase-tag">MODO DEMO</span></div>
+        <p class="business-intro">Empieza desde cero, adquiere empresas, mejora sus niveles y construye una red de negocios. Cada compra y cada ingreso de esta versión son simulaciones locales.</p>
+        <div class="empire-overview">
+          <div><small>CAPITAL DISPONIBLE</small><strong><span id="empireBalance">500</span> US</strong></div>
+          <div><small>NEGOCIOS PROPIOS</small><strong id="empireOwnedCount">0 / 12</strong></div>
+          <div><small>PRODUCCIÓN TOTAL</small><strong id="empireIncome">0 US/h</strong></div>
+          <button id="empireCollectButton" type="button">COBRAR INGRESOS <span id="empirePending">0 US</span></button>
         </div>
-        <p class="business-intro">Estas son las primeras empresas que proponemos para ÍMPETU US. Sus precios e ingresos son valores de diseño y podremos ajustarlos antes de activar la economía real.</p>
-        <div class="business-grid">
-          <article class="business-card">
-            <div class="business-art cafe-art"><span>☕</span><i></i><i></i><i></i></div>
-            <div class="business-info"><span class="business-type">COMERCIO</span><h3>Cafetería urbana</h3><p>Un pequeño local para comenzar a generar capital.</p><div class="business-numbers"><span>PRECIO<strong>300 US</strong></span><span>INGRESO PROPUESTO<strong>15 US/h</strong></span></div><button class="business-detail" data-business="Cafetería urbana">VER PROPUESTA ↗</button></div>
-          </article>
-          <article class="business-card">
-            <div class="business-art workshop-art"><span>⚙</span><i></i><i></i><i></i></div>
-            <div class="business-info"><span class="business-type">SERVICIOS</span><h3>Taller mecánico</h3><p>Un negocio de mayor inversión y rendimiento.</p><div class="business-numbers"><span>PRECIO<strong>450 US</strong></span><span>INGRESO PROPUESTO<strong>24 US/h</strong></span></div><button class="business-detail" data-business="Taller mecánico">VER PROPUESTA ↗</button></div>
-          </article>
-          <article class="business-card">
-            <div class="business-art digital-art"><span>◇</span><i></i><i></i><i></i></div>
-            <div class="business-info"><span class="business-type">TECNOLOGÍA</span><h3>Agencia digital</h3><p>Una empresa moderna para escalar tu imperio.</p><div class="business-numbers"><span>PRECIO<strong>600 US</strong></span><span>INGRESO PROPUESTO<strong>32 US/h</strong></span></div><button class="business-detail" data-business="Agencia digital">VER PROPUESTA ↗</button></div>
-          </article>
-        </div>
-        <p class="business-footnote">MODO DE DISEÑO: todavía no se realizan compras ni se generan monedas. Primero definiremos las reglas y conectaremos el servidor seguro.</p>
+        <div class="empire-section-title"><div><small>ELIGE TU PRÓXIMA INVERSIÓN</small><h3>Oportunidades de negocio</h3></div><span>12 EMPRESAS</span></div>
+        <div class="business-grid empire-grid" id="businessGrid"><article class="business-card empire-card" data-empire-card="foodcart">
+<div class="business-art empire-art food-art"><span>🥙</span><i></i><i></i><i></i><small class="empire-art-label">ÍMPETU</small></div>
+<div class="business-info"><span class="business-type">GASTRONOMÍA</span><h3>Puesto gastronómico</h3><p>Un local callejero para dar el primer paso.</p><div class="business-numbers"><span>INVERSIÓN<strong>180 US</strong></span><span>INGRESO BASE<strong>8 US/h</strong></span></div><div class="empire-card-state" data-empire-state="foodcart">DISPONIBLE</div><button class="business-detail" data-empire-action="buy" data-empire-id="foodcart">ADQUIRIR NEGOCIO ↗</button></div></article>
+<article class="business-card empire-card" data-empire-card="delivery">
+<div class="business-art empire-art delivery-art"><span>🛵</span><i></i><i></i><i></i><small class="empire-art-label">ÍMPETU</small></div>
+<div class="business-info"><span class="business-type">LOGÍSTICA</span><h3>Mensajería express</h3><p>Repartos rápidos por toda la ciudad.</p><div class="business-numbers"><span>INVERSIÓN<strong>250 US</strong></span><span>INGRESO BASE<strong>10 US/h</strong></span></div><div class="empire-card-state" data-empire-state="delivery">DISPONIBLE</div><button class="business-detail" data-empire-action="buy" data-empire-id="delivery">ADQUIRIR NEGOCIO ↗</button></div></article>
+<article class="business-card empire-card" data-empire-card="cafe">
+<div class="business-art empire-art cafe-art"><span>☕</span><i></i><i></i><i></i><small class="empire-art-label">ÍMPETU</small></div>
+<div class="business-info"><span class="business-type">COMERCIO</span><h3>Cafetería urbana</h3><p>Un punto de encuentro con clientes frecuentes.</p><div class="business-numbers"><span>INVERSIÓN<strong>300 US</strong></span><span>INGRESO BASE<strong>15 US/h</strong></span></div><div class="empire-card-state" data-empire-state="cafe">DISPONIBLE</div><button class="business-detail" data-empire-action="buy" data-empire-id="cafe">ADQUIRIR NEGOCIO ↗</button></div></article>
+<article class="business-card empire-card" data-empire-card="garage">
+<div class="business-art empire-art garage-art"><span>⚙️</span><i></i><i></i><i></i><small class="empire-art-label">ÍMPETU</small></div>
+<div class="business-info"><span class="business-type">SERVICIOS</span><h3>Taller mecánico</h3><p>Reparaciones y mantenimiento especializado.</p><div class="business-numbers"><span>INVERSIÓN<strong>450 US</strong></span><span>INGRESO BASE<strong>24 US/h</strong></span></div><div class="empire-card-state" data-empire-state="garage">DISPONIBLE</div><button class="business-detail" data-empire-action="buy" data-empire-id="garage">ADQUIRIR NEGOCIO ↗</button></div></article>
+<article class="business-card empire-card" data-empire-card="studio">
+<div class="business-art empire-art studio-art"><span>◇</span><i></i><i></i><i></i><small class="empire-art-label">ÍMPETU</small></div>
+<div class="business-info"><span class="business-type">TECNOLOGÍA</span><h3>Agencia digital</h3><p>Campañas, diseño y presencia online.</p><div class="business-numbers"><span>INVERSIÓN<strong>600 US</strong></span><span>INGRESO BASE<strong>32 US/h</strong></span></div><div class="empire-card-state" data-empire-state="studio">DISPONIBLE</div><button class="business-detail" data-empire-action="buy" data-empire-id="studio">ADQUIRIR NEGOCIO ↗</button></div></article>
+<article class="business-card empire-card" data-empire-card="gym">
+<div class="business-art empire-art gym-art"><span>🏋️</span><i></i><i></i><i></i><small class="empire-art-label">ÍMPETU</small></div>
+<div class="business-info"><span class="business-type">BIENESTAR</span><h3>Gimnasio premium</h3><p>Entrenamiento y membresías exclusivas.</p><div class="business-numbers"><span>INVERSIÓN<strong>800 US</strong></span><span>INGRESO BASE<strong>42 US/h</strong></span></div><div class="empire-card-state" data-empire-state="gym">DISPONIBLE</div><button class="business-detail" data-empire-action="buy" data-empire-id="gym">ADQUIRIR NEGOCIO ↗</button></div></article>
+<article class="business-card empire-card" data-empire-card="fashion">
+<div class="business-art empire-art fashion-art"><span>👟</span><i></i><i></i><i></i><small class="empire-art-label">ÍMPETU</small></div>
+<div class="business-info"><span class="business-type">MODA</span><h3>Marca de moda</h3><p>Una marca propia con tienda y colecciones.</p><div class="business-numbers"><span>INVERSIÓN<strong>1000 US</strong></span><span>INGRESO BASE<strong>55 US/h</strong></span></div><div class="empire-card-state" data-empire-state="fashion">DISPONIBLE</div><button class="business-detail" data-empire-action="buy" data-empire-id="fashion">ADQUIRIR NEGOCIO ↗</button></div></article>
+<article class="business-card empire-card" data-empire-card="restaurant">
+<div class="business-art empire-art restaurant-art"><span>🍽️</span><i></i><i></i><i></i><small class="empire-art-label">ÍMPETU</small></div>
+<div class="business-info"><span class="business-type">GASTRONOMÍA</span><h3>Restaurante de lujo</h3><p>Alta cocina para clientes exigentes.</p><div class="business-numbers"><span>INVERSIÓN<strong>1300 US</strong></span><span>INGRESO BASE<strong>70 US/h</strong></span></div><div class="empire-card-state" data-empire-state="restaurant">DISPONIBLE</div><button class="business-detail" data-empire-action="buy" data-empire-id="restaurant">ADQUIRIR NEGOCIO ↗</button></div></article>
+<article class="business-card empire-card" data-empire-card="realty">
+<div class="business-art empire-art realty-art"><span>🏙️</span><i></i><i></i><i></i><small class="empire-art-label">ÍMPETU</small></div>
+<div class="business-info"><span class="business-type">INMOBILIARIO</span><h3>Inmobiliaria</h3><p>Gestiona alquileres y propiedades.</p><div class="business-numbers"><span>INVERSIÓN<strong>1700 US</strong></span><span>INGRESO BASE<strong>90 US/h</strong></span></div><div class="empire-card-state" data-empire-state="realty">DISPONIBLE</div><button class="business-detail" data-empire-action="buy" data-empire-id="realty">ADQUIRIR NEGOCIO ↗</button></div></article>
+<article class="business-card empire-card" data-empire-card="tech">
+<div class="business-art empire-art tech-art"><span>🧬</span><i></i><i></i><i></i><small class="empire-art-label">ÍMPETU</small></div>
+<div class="business-info"><span class="business-type">INNOVACIÓN</span><h3>Laboratorio tecnológico</h3><p>Desarrolla productos y soluciones digitales.</p><div class="business-numbers"><span>INVERSIÓN<strong>2200 US</strong></span><span>INGRESO BASE<strong>115 US/h</strong></span></div><div class="empire-card-state" data-empire-state="tech">DISPONIBLE</div><button class="business-detail" data-empire-action="buy" data-empire-id="tech">ADQUIRIR NEGOCIO ↗</button></div></article>
+<article class="business-card empire-card" data-empire-card="hotel">
+<div class="business-art empire-art hotel-art"><span>🏨</span><i></i><i></i><i></i><small class="empire-art-label">ÍMPETU</small></div>
+<div class="business-info"><span class="business-type">TURISMO</span><h3>Hotel boutique</h3><p>Hospedaje exclusivo en una ubicación estratégica.</p><div class="business-numbers"><span>INVERSIÓN<strong>2800 US</strong></span><span>INGRESO BASE<strong>145 US/h</strong></span></div><div class="empire-card-state" data-empire-state="hotel">DISPONIBLE</div><button class="business-detail" data-empire-action="buy" data-empire-id="hotel">ADQUIRIR NEGOCIO ↗</button></div></article>
+<article class="business-card empire-card" data-empire-card="tower">
+<div class="business-art empire-art tower-art"><span>🏢</span><i></i><i></i><i></i><small class="empire-art-label">ÍMPETU</small></div>
+<div class="business-info"><span class="business-type">GRAN EMPRESA</span><h3>Torre corporativa</h3><p>El símbolo de un imperio empresarial.</p><div class="business-numbers"><span>INVERSIÓN<strong>3500 US</strong></span><span>INGRESO BASE<strong>180 US/h</strong></span></div><div class="empire-card-state" data-empire-state="tower">DISPONIBLE</div><button class="business-detail" data-empire-action="buy" data-empire-id="tower">ADQUIRIR NEGOCIO ↗</button></div></article></div>
+        <p class="business-footnote">ECONOMÍA DE DEMOSTRACIÓN: las compras, mejoras e ingresos solo modifican el saldo local de este navegador. No son dinero real, no se transfieren y no se pueden retirar.</p>
         <button class="back-home" data-action="inicio">← VOLVER AL CENTRO DE OPERACIONES</button>
       </section>
-
       <section class="section-block energy-view panel" id="energyView" hidden>
         <div class="section-heading">
           <div><p class="eyebrow">GESTIÓN DE RECURSOS</p><h2>Centro de energía</h2></div>
