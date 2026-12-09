@@ -563,3 +563,10 @@ h1 span{color:var(--gold2);text-shadow:0 0 24px #e5b84f35}
 
 /* Saldo único de ÍMPETU US */
 .balance-separation.single-balance{grid-template-columns:1fr}
+
+/* Navegación inferior con siete pestañas */
+.bottom-nav{gap:2px;padding-left:8px;padding-right:8px}
+.nav-item{flex:1;min-width:0}
+.nav-item small{font-size:6.5px;letter-spacing:.45px}
+@media(max-width:380px){.nav-item span{font-size:16px}.nav-item small{font-size:5.5px;letter-spacing:.2px}}
+.withdrawals-view .balance-separation{margin-top:16px}
