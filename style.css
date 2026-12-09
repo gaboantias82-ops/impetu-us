@@ -834,3 +834,38 @@ h1 span{color:var(--gold2);text-shadow:0 0 24px #e5b84f35}
 @media(max-width:420px){.daily-work-card{align-items:flex-start;flex-direction:column}.daily-work-card button{width:100%}.work-badges{gap:4px}.work-badge{padding:7px 2px}.work-badge small{font-size:5px}}
 
 .work-badges{grid-template-columns:repeat(4,minmax(0,1fr))}
+
+
+/* IMPERIO: distrito empresarial animado */
+.empire-overview{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px;padding:13px;margin:15px 0 22px;border:1px solid #80649f;border-radius:14px;background:linear-gradient(130deg,#32294d,#1c2037 60%,#352a48);box-shadow:inset 0 1px #ffffff18,0 10px 24px #05061066;position:relative;overflow:hidden}
+.empire-overview:after{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(110deg,transparent 35%,#ffffff0b 50%,transparent 65%);background-size:220% 100%;animation:empireShine 7s linear infinite}
+.empire-overview>div{position:relative;z-index:1;display:flex;flex-direction:column;gap:5px;min-width:0}
+.empire-overview small,.empire-section-title small{font-size:7px;letter-spacing:1px;color:#c6b4e3}
+.empire-overview strong{font:800 13px Manrope;color:#ffe5a0;white-space:nowrap}
+#empireCollectButton{grid-column:1/-1;position:relative;z-index:1;border:1px solid #e5c274;border-radius:9px;padding:11px;background:linear-gradient(100deg,#7852a5,#4e3a73 55%,#9a7136);color:#fff3d1;font-size:9px;font-weight:900;letter-spacing:.8px;cursor:pointer;display:flex;justify-content:center;gap:12px}
+#empireCollectButton span{color:#ffe39a}
+.empire-section-title{display:flex;align-items:end;justify-content:space-between;gap:10px;margin:4px 0 12px}
+.empire-section-title h3{font:800 15px Manrope;margin:4px 0 0;color:#fff4df}
+.empire-section-title>span{font-size:8px;color:#d9bdff;letter-spacing:1px}
+.empire-grid{grid-template-columns:repeat(3,minmax(0,1fr))}
+.empire-card{position:relative;animation:empireCardIn .55s both;animation-delay:calc(var(--card-index,0)*55ms)}
+.empire-card:nth-child(3n+2){--card-index:1}.empire-card:nth-child(3n){--card-index:2}
+.empire-art{isolation:isolate}
+.empire-art:after{content:"";position:absolute;inset:0;background:linear-gradient(115deg,transparent 20%,#ffffff17 48%,transparent 70%);transform:translateX(-130%);animation:empireArtSweep 6s ease-in-out infinite}
+.empire-art span{animation:empireIconFloat 3.2s ease-in-out infinite;filter:drop-shadow(0 5px 9px #0009)}
+.empire-art i{animation:empirePillarGlow 3s ease-in-out infinite alternate}
+.empire-art i:nth-of-type(2){animation-delay:.45s}.empire-art i:nth-of-type(3){animation-delay:.9s}
+.empire-art-label{position:absolute;right:7px;top:7px;font-size:6px;letter-spacing:2px;color:#ffe6ad;opacity:.7}
+.empire-card.owned{border-color:#d5b36a;box-shadow:0 8px 0 #111323,0 0 22px #e5b84f22,inset 0 1px #fff2}
+.empire-card.owned .empire-art{filter:saturate(1.25)}
+.empire-card-state{margin-top:10px;padding:6px 7px;border:1px solid #71618c;border-radius:6px;color:#cdbbe9;background:#a879ff12;font-size:7px;font-weight:800;letter-spacing:.7px;text-align:center}
+.empire-card.owned .empire-card-state{border-color:#b89b5d;color:#ffe39a;background:#e5b84f14}
+.empire-card .business-detail{min-height:34px}
+.empire-card .business-detail:disabled{opacity:.55;cursor:not-allowed;filter:grayscale(.4)}
+@keyframes empireShine{0%,55%{background-position:130% 0}85%,100%{background-position:-130% 0}}
+@keyframes empireCardIn{from{opacity:0;transform:translateY(18px) scale(.97)}to{opacity:1;transform:translateY(0) scale(1)}}
+@keyframes empireIconFloat{0%,100%{transform:translateY(-3px) rotate(-4deg)}50%{transform:translateY(-10px) rotate(4deg)}}
+@keyframes empirePillarGlow{from{filter:brightness(.8);transform:scaleY(.9)}to{filter:brightness(1.25);transform:scaleY(1.06)}}
+@keyframes empireArtSweep{0%,65%,100%{transform:translateX(-130%)}82%{transform:translateX(130%)}}
+@media(max-width:600px){.empire-overview{grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;padding:10px}.empire-overview strong{font-size:10px}.empire-grid{grid-template-columns:1fr}.empire-card{display:grid;grid-template-columns:105px minmax(0,1fr)}.empire-card .business-art{height:100%;min-height:218px}.empire-card .business-info{padding:11px}.empire-card .business-info p{min-height:0}.empire-card .business-detail{margin-top:8px}}
+@media(prefers-reduced-motion:reduce){.empire-overview:after,.empire-art:after,.empire-art span,.empire-art i,.empire-card{animation:none!important;transition:none!important}}
