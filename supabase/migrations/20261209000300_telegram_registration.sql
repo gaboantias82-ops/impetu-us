@@ -89,7 +89,7 @@ declare
   v_inserted integer;
   v_balance numeric;
 begin
-  if coalesce(trim(p_telegram_id),'') = '' or p_auth_user_id is null then
+  if p_telegram_id is null or p_telegram_id <= 0 or p_auth_user_id is null then
     raise exception 'Telegram identity and Supabase auth identity are required';
   end if;
 
