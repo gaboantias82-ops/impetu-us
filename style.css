@@ -638,3 +638,37 @@ h1 span{color:var(--gold2);text-shadow:0 0 24px #e5b84f35}
 @keyframes workOrbitPulse{0%,100%{transform:scale(1);box-shadow:0 0 0 5px #d9ad5810,0 0 18px #d9ad5830}50%{transform:scale(1.06);box-shadow:0 0 0 8px #d9ad5808,0 0 25px #d9ad5860}}
 @keyframes workFlowMove{from{background-position:100% 0}to{background-position:-100% 0}}
 @media(prefers-reduced-motion:reduce){.work-card,.work-symbol,.work-preview,.work-preview-orbit,.work-flow i{animation:none}}
+
+/* Simulador práctico de jornadas · ÍMPETU US */
+.work-task-picker{display:grid;gap:7px;margin:13px 0}
+.work-task-choice{display:flex;align-items:center;gap:9px;width:100%;padding:10px;border:1px solid #5f5279;border-radius:9px;background:linear-gradient(110deg,#302b49,#24243b);color:#e9e1f2;text-align:left;font:600 9px "DM Sans";cursor:pointer}
+.work-task-choice>span{display:grid;place-items:center;width:25px;height:25px;border-radius:7px;background:#a879ff22;color:#e9c77e;font:800 9px Manrope}
+.work-task-choice>b{margin-left:auto;color:#d9b66e;font-size:7px;white-space:nowrap}
+.work-task-choice.selected{border-color:#e5c27b;background:linear-gradient(110deg,#4a3b54,#34304a);box-shadow:0 0 0 1px #e5c27b25}
+.work-live-scene{position:relative;display:flex;align-items:center;gap:12px;min-height:78px;margin:13px 0;padding:13px;border:1px solid #75618e;border-radius:12px;overflow:hidden;background:radial-gradient(ellipse at 10% 50%,#a879ff22,transparent 55%),linear-gradient(120deg,#28253e,#1a2030)}
+.work-scene-icon{width:43px;height:43px;display:grid;place-items:center;border:1px solid #c6a35e;border-radius:12px;color:#ffe39a;font-size:22px;background:linear-gradient(145deg,#70538d,#302d4b);box-shadow:0 0 18px #a879ff33}
+.work-scene-copy{display:grid;gap:5px;min-width:0}
+.work-scene-copy strong{font:800 8px Manrope;letter-spacing:.8px;color:#f4d993}
+.work-scene-copy span{font-size:8px;line-height:1.45;color:#bdb6cc}
+.work-scene-progress{position:absolute;left:0;right:0;bottom:0;height:3px;background:#ffffff12}
+.work-scene-progress i{display:block;width:0;height:100%;background:linear-gradient(90deg,#a879ff,#e5b84f);box-shadow:0 0 12px #e5b84f;transition:width .35s linear}
+.work-run-meta{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin:12px 0}
+.work-run-meta span{display:grid;gap:5px;padding:9px 6px;border:1px solid #514967;border-radius:8px;background:#ffffff05;color:#aaa3bb;font-size:6px;letter-spacing:.5px}
+.work-run-meta b{color:#f1d99e;font-size:9px;letter-spacing:0}
+.work-run-actions{display:grid;grid-template-columns:1fr auto;gap:8px}
+.work-run-actions .work-button{margin:0;min-height:40px}
+.work-button:disabled{opacity:.48;cursor:not-allowed;filter:grayscale(.35)}
+.work-reset-button{padding:9px;border:1px solid #625775;border-radius:8px;background:#ffffff08;color:#c7bfd5;font:700 7px "DM Sans";cursor:pointer}
+.work-test-log{margin:15px 0;padding:14px;border:1px solid #66557e;border-radius:12px;background:linear-gradient(145deg,#302d48,#20243a)}
+.work-test-log-head{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.work-test-log-head small{font-size:7px;letter-spacing:1px;color:#d8b66b}
+.work-test-log-head h3{margin:4px 0 0;color:#fff0d0;font:800 13px Manrope}
+.work-test-log-head>span{font-size:6px;color:#d9c28d;letter-spacing:.5px}
+.work-test-log-body{margin-top:12px;color:#aaa4b8;font-size:8px;line-height:1.5}
+.work-log-entry{display:flex;align-items:center;gap:8px;padding:9px 0;border-top:1px solid #ffffff12}
+.work-log-entry>span{color:#a9dfbb;font-size:13px}
+.work-log-entry>div{display:grid;gap:3px;flex:1;min-width:0}
+.work-log-entry strong{color:#eee3cb;font-size:8px}
+.work-log-entry small{color:#9e98ae;font-size:7px}
+.work-log-entry>b{color:#e9c779;font:800 9px Manrope;white-space:nowrap}
+@media(max-width:380px){.work-run-actions{grid-template-columns:1fr}.work-reset-button{min-height:34px}}
