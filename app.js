@@ -96,7 +96,7 @@
     byId("workSceneStatus").textContent="RETO ARCADE PREPARADO";
     byId("workSceneDetail").textContent="Cada nivel activa un minijuego distinto.";
     byId("workSceneProgress").style.width="0%";
-    byId("arcadeMessage").textContent="PULSA INICIAR PARA ACTIVAR EL RETO";
+    byId("arcadeMessage").textContent="PREPARA TU ESTRATEGIA";
     gameMode=job==="Trabajo básico"?"basic":job==="Trabajo profesional"?"pro":"expert";renderReadyGame();
     byId("arcadeScore").textContent="0 / "+(job==="Trabajo básico"?6:job==="Trabajo profesional"?4:3)+" OBJETIVOS";
     byId("arcadeTimer").textContent=job==="Trabajo básico"?"15":job==="Trabajo profesional"?"20":"25";
@@ -184,6 +184,7 @@
     updateGameProgress();renderDemo();
     workInterval=setInterval(()=>{
       remaining--;byId("arcadeTimer").textContent=String(remaining);
+      byId("arcadeProgress").style.width=((1-remaining/(gameMode==="basic"?15:gameMode==="pro"?20:25))*100)+"%";
       if(remaining<=0)finishArcade(false);
     },1000);
   });
