@@ -43,6 +43,7 @@
       item.classList.toggle("active", key === action || (action === "negocios" && key === "negocios"));
     });
     const view=views[action];
+    if(action==="negocios")renderDemo();
     if(view) view.scrollIntoView({behavior:"smooth",block:"start"});
     else if(action==="inicio") window.scrollTo({top:0,behavior:"smooth"});
     const messages={
