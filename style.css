@@ -559,3 +559,7 @@ h1 span{color:var(--gold2);text-shadow:0 0 24px #e5b84f35}
 .funded-mission-category,.tournament-category{border-color:#98774c}
 .funded-mission-category .mission-category-head>span,.tournament-category .mission-category-head>span{font-size:7px;color:#f1d28b;letter-spacing:.5px}
 @media(max-width:540px){.balance-separation{grid-template-columns:1fr}.economy-rule-grid{grid-template-columns:1fr}.balance-separation strong{font-size:15px}}
+
+
+/* Saldo único de ÍMPETU US */
+.balance-separation.single-balance{grid-template-columns:1fr}
