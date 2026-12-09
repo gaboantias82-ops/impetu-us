@@ -27,6 +27,7 @@
     negocios: document.getElementById("businessView"),
     energia: document.getElementById("energyView"),
     misiones: document.getElementById("missionsView"),
+    recompensas: document.getElementById("rewardsView"),
     mercado: document.getElementById("marketView"),
     perfil: document.getElementById("profileView"),
     tareas: document.getElementById("tasksView")
@@ -49,6 +50,7 @@
       negocios:"Tu Imperio: catálogo de negocios.",
       energia:"Centro de Energía.",
       misiones:"Centro de Misiones.",
+      recompensas:"Centro de recompensas y economía.",
       mercado:"Mercado de jugadores.",
       perfil:"Tu perfil de jugador.",
       tareas:"Tareas y anuncios: vitrina de demostración."
@@ -59,6 +61,7 @@
   document.querySelectorAll("[data-work]").forEach(button=>button.addEventListener("click",()=>notify(button.dataset.work+": jornada de demostración. Aún no se consume energía ni se entregan monedas.")));
   document.querySelectorAll("[data-business]").forEach(button=>button.addEventListener("click",()=>notify(button.dataset.business+": propuesta en revisión. Aún no se realizan compras.")));
   document.querySelectorAll("[data-mission]").forEach(button=>button.addEventListener("click",()=>notify(button.dataset.mission+": misión de demostración. Todavía no se registra progreso ni se entregan premios.")));
+  document.querySelectorAll("[data-reward]").forEach(button=>button.addEventListener("click",()=>notify("Esta campaña solo podrá activarse cuando su presupuesto esté confirmado y reservado.")));
   document.getElementById("profileButton").addEventListener("click",()=>navigate("perfil"));
   // La pestaña activa y el contenido se actualizan juntos para mantener cada sección independiente.
 })();
