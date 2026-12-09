@@ -137,7 +137,11 @@
     byId("workEnergyCost").textContent=config.energy+" puntos";
     byId("workReward").textContent="+"+config.reward+" US";
     byId("workPreviewFoot").textContent="Minijuego de prueba local. Los US son ficticios y no representan dinero real ni retirables.";
-    preview.hidden=false;renderDemo();preview.scrollIntoView({behavior:"smooth",block:"nearest"});
+    preview.hidden=false;
+    const selectedCard=document.querySelector('.work-card [data-work="'+job+'"]')?.closest(".work-card");
+    if(selectedCard)selectedCard.before(preview);
+    renderDemo();
+    preview.scrollIntoView({behavior:"smooth",block:"start"});
   }
   document.querySelectorAll("[data-work]").forEach(button=>button.addEventListener("click",()=>selectJob(button.dataset.work)));
   byId("workTaskPicker")?.addEventListener("click",event=>{
