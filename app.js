@@ -67,15 +67,27 @@
     "Trabajo experto": {energy:30,reward:90,icon:"♛",tasks:["Planificar expansión empresarial","Optimizar operaciones del imperio","Evaluar oportunidades de mercado"]}
   };
   const demoKey="impetu_work_demo_v1";
-  let demo={balance:500,energy:100,completed:[],history:[]};
+  let demo={balance:500,energy:100,completed:[],history:[],xp:0,streak:0,bestStreak:0,badges:[],lastWorkDate:"",dailyDate:"",dailyDone:false};
   try { const saved=JSON.parse(localStorage.getItem(demoKey)||"null"); if(saved && typeof saved.balance==="number" && typeof saved.energy==="number"){demo={...demo,...saved};} } catch(_){}
-  let selectedJob=null, selectedTask=null, running=false, remaining=15, workInterval=null, targetTimeout=null, hits=0;
+  let selectedJob=null, selectedTask=null, running=false, remaining=15, workInterval=null, targetTimeout=null, hits=0, gameErrors=0, gameStartedAt=0;
   const byId=id=>document.getElementById(id);
   function saveDemo(){try{localStorage.setItem(demoKey,JSON.stringify(demo));}catch(_){}}
   function renderDemo(){
     if(byId("balance")) byId("balance").textContent=String(demo.balance);
     if(byId("workEnergyValue")) byId("workEnergyValue").textContent=String(demo.energy);
     if(byId("workCompletedCount")) byId("workCompletedCount").textContent=demo.completed.length+" COMPLETADAS";
+    const level=Math.floor((demo.xp||0)/100)+1, levelXp=(demo.xp||0)%100;
+    if(byId("workLevelValue"))byId("workLevelValue").textContent="NIVEL "+level;
+    if(byId("workXpValue"))byId("workXpValue").textContent=(demo.xp||0)+" XP";
+    if(byId("workXpProgress"))byId("workXpProgress").style.width=levelXp+"%";
+    if(byId("workXpNext"))byId("workXpNext").textContent=levelXp+"/100 XP PARA EL SIGUIENTE NIVEL";
+    if(byId("workStreakValue"))byId("workStreakValue").textContent=(demo.streak||0)+" 🔥";
+    if(byId("workBestStreak"))byId("workBestStreak").textContent="RÉCORD "+(demo.bestStreak||0);
+    const daily=getDailyTask();
+    if(byId("dailyWorkTask"))byId("dailyWorkTask").textContent=daily;
+    if(byId("dailyWorkStatus"))byId("dailyWorkStatus").textContent=demo.dailyDone?"DESAFÍO COMPLETADO · +25 XP":"COMPLETA ESTA ACTIVIDAD PARA GANAR +25 XP";
+    if(byId("dailyWorkButton")){byId("dailyWorkButton").disabled=!!demo.dailyDone;byId("dailyWorkButton").textContent=demo.dailyDone?"COMPLETADO ✓":"JUGAR DESAFÍO ↗";}
+    if(byId("workBadges"))byId("workBadges").innerHTML=badgeCatalog.map(b=>'<span class="work-badge '+((demo.badges||[]).includes(b.id)?"earned":"")+'"><b>'+b.icon+'</b><small>'+b.name+'</small></span>').join("");
     if(byId("workTestLogBody")) byId("workTestLogBody").innerHTML=demo.history.length?demo.history.slice().reverse().slice(0,6).map(x=>'<div class="work-log-entry"><span>✓</span><div><strong>'+escapeText(x.task)+'</strong><small>'+escapeText(x.job)+' · '+escapeText(x.when)+'</small></div><b>+'+x.reward+' US</b></div>').join(""):"Aún no has completado ninguna jornada de prueba.";
     document.querySelectorAll(".work-card").forEach(card=>{const button=card.querySelector("[data-work]");if(button)button.disabled=running;});
     const start=byId("startWorkButton"); if(start){start.disabled=running||!selectedTask||!selectedJob||demo.energy<workCatalog[selectedJob].energy;start.textContent=running?"RETO EN CURSO…":(!selectedTask?"ELIGE UNA ACTIVIDAD":(demo.energy<workCatalog[selectedJob].energy?"ENERGÍA INSUFICIENTE":"INICIAR MINIJUEGO ↗"));}
@@ -83,6 +95,27 @@
     if(byId("arcadeEnergy")) byId("arcadeEnergy").textContent=selectedJob?workCatalog[selectedJob].energy:"—";
     if(byId("arcadeReward")) byId("arcadeReward").textContent=selectedJob?"+"+workCatalog[selectedJob].reward+" US":"—";
   }
+  const badgeCatalog=[
+    {id:"first",icon:"🏅",name:"Primera victoria"},
+    {id:"five",icon:"⚒️",name:"Constancia"},
+    {id:"streak3",icon:"🔥",name:"En racha"},
+    {id:"precision",icon:"🎯",name:"Precisión"},
+    {id:"daily",icon:"🌟",name:"Desafío diario"}
+  ];
+  function localDateKey(date=new Date()){return date.getFullYear()+"-"+String(date.getMonth()+1).padStart(2,"0")+"-"+String(date.getDate()).padStart(2,"0");}
+  function getDailyTask(){
+    const all=Object.values(workCatalog).flatMap(v=>v.tasks);
+    const day=Math.floor(new Date(new Date().getFullYear(),new Date().getMonth(),new Date().getDate()).getTime()/86400000);
+    return all[((day%all.length)+all.length)%all.length];
+  }
+  function syncDaily(){
+    const today=localDateKey();
+    if(demo.dailyDate!==today){demo.dailyDate=today;demo.dailyDone=false;saveDemo();}
+  }
+  function awardBadge(id){
+    if(!demo.badges.includes(id)){demo.badges.push(id);const b=badgeCatalog.find(x=>x.id===id);if(b)notify("¡Nueva insignia desbloqueada: "+b.name+"!");}
+  }
+  syncDaily();
   function escapeText(value){return String(value).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
   function selectJob(job){
     if(running)return;
@@ -230,29 +263,45 @@
     renderGame();
   }
   function gamePenalty(seconds,message){
-    remaining=Math.max(1,remaining-seconds);
+    gameErrors++;remaining=Math.max(1,remaining-seconds);
     byId("arcadeMessage").textContent=message+" · -"+seconds+" s";
   }
   function finishArcade(success){
     clearInterval(workInterval);clearTimeout(targetTimeout);workInterval=null;targetTimeout=null;running=false;
     if(success){
-      const config=workCatalog[selectedJob];demo.energy=Math.max(0,demo.energy-config.energy);demo.balance+=config.reward;
-      const record={job:selectedJob,task:selectedTask,reward:config.reward,when:new Date().toLocaleString("es-ES")};
-      demo.completed.push(record);demo.history.push(record);saveDemo();
-      byId("arcadeMessage").textContent="¡RETO SUPERADO! +"+config.reward+" US";
-      byId("workPreviewFoot").textContent="¡Victoria! Se añadieron "+config.reward+" US ficticios al saldo local. No son dinero real ni se pueden retirar.";
-      notify("¡Reto superado! +"+config.reward+" US de prueba. Tu saldo ahora es "+demo.balance+" US.");
+      const config=workCatalog[selectedJob];
+      const elapsed=Math.max(1,Math.round((Date.now()-gameStartedAt)/1000));
+      const accuracy=Math.max(0,Math.round(100*gameTotal/(gameTotal+gameErrors)));
+      const speedBonus=remaining>=Math.ceil(gameTimers[gameMode]*0.5)?10:0;
+      const xpEarned=(gameMode==="basic"?20:gameMode==="pro"?35:50)+Math.round(accuracy/10)+speedBonus;
+      const today=localDateKey(),yesterday=localDateKey(new Date(Date.now()-86400000));
+      demo.streak=demo.lastWorkDate===yesterday?(demo.streak||0)+1:demo.lastWorkDate===today?(demo.streak||1):1;
+      demo.lastWorkDate=today;demo.bestStreak=Math.max(demo.bestStreak||0,demo.streak);
+      demo.xp=(demo.xp||0)+xpEarned;
+      demo.energy=Math.max(0,demo.energy-config.energy);demo.balance+=config.reward;
+      const dailyBonus=selectedTask===getDailyTask()&&!demo.dailyDone;
+      if(dailyBonus){demo.dailyDone=true;demo.xp+=25;awardBadge("daily");}
+      const record={job:selectedJob,task:selectedTask,reward:config.reward,xp:xpEarned+(dailyBonus?25:0),accuracy,elapsed,errors:gameErrors,score:Math.max(0,Math.round(accuracy*0.8+Math.max(0,remaining)*2)),when:new Date().toLocaleString("es-ES")};
+      demo.completed.push(record);demo.history.push(record);
+      if(demo.completed.length>=1)awardBadge("first");
+      if(demo.completed.length>=5)awardBadge("five");
+      if(demo.streak>=3)awardBadge("streak3");
+      if(accuracy>=90)awardBadge("precision");
+      saveDemo();
+      byId("arcadeMessage").textContent="¡RETO SUPERADO! +"+config.reward+" US · +"+record.xp+" XP";
+      byId("workPreviewFoot").textContent="RESULTADO · "+record.score+" PUNTOS · "+accuracy+"% PRECISIÓN · "+elapsed+" s · "+gameErrors+" ERRORES · +"+record.xp+" XP"+(dailyBonus?" · BONO DIARIO +25 XP":"")+". US de demostración local, no dinero real ni retirables.";
+      notify("¡Victoria! +"+config.reward+" US de prueba y +"+record.xp+" XP. Racha: "+demo.streak+".");
     }else{
       byId("arcadeMessage").textContent="TIEMPO AGOTADO · INTÉNTALO OTRA VEZ";
-      byId("workPreviewFoot").textContent="Prueba fallida: no se descontó energía y no se añadieron US. Puedes volver a intentarlo.";
-      notify("Se acabó el tiempo. No se añadieron US y conservas tu energía.");
+      byId("workPreviewFoot").textContent="RETO NO SUPERADO · "+gameErrors+" errores · "+Math.max(0,Math.round((Date.now()-gameStartedAt)/1000))+" s. No se descontó energía ni se añadieron recompensas.";
+      notify("Se acabó el tiempo. No se añadieron US ni XP y conservas tu energía.");
     }
     renderDemo();
   }
   byId("startWorkButton")?.addEventListener("click",()=>{
     if(running||!selectedJob||!selectedTask)return;
     const config=workCatalog[selectedJob];if(demo.energy<config.energy){notify("No tienes energía suficiente para este reto.");return;}
-    running=true;remaining=gameTimers[gameMode];initGame();
+    syncDaily();gameErrors=0;gameStartedAt=Date.now();running=true;const level=Math.floor((demo.xp||0)/100)+1;remaining=Math.max(12,gameTimers[gameMode]-Math.min(8,level-1));initGame();
     byId("arcadeMessage").textContent="¡A JUGAR! COMPLETA EL OBJETIVO";
     renderDemo();
     workInterval=setInterval(()=>{
@@ -326,9 +375,19 @@
       renderGame();
     }
   });
+  byId("dailyWorkButton")?.addEventListener("click",()=>{
+    if(demo.dailyDone){notify("Ya completaste el desafío de hoy.");return;}
+    const task=getDailyTask();
+    const job=Object.keys(workCatalog).find(key=>workCatalog[key].tasks.includes(task));
+    navigate("trabajar");selectJob(job);
+    const index=workCatalog[job].tasks.indexOf(task);
+    const choice=byId("workTaskPicker")?.querySelector('[data-task-index="'+index+'"]');
+    if(choice)choice.click();
+    notify("Desafío diario seleccionado: "+task);
+  });
   byId("resetWorkButton")?.addEventListener("click",()=>{
     if(running){clearInterval(workInterval);clearTimeout(targetTimeout);workInterval=null;targetTimeout=null;running=false;}
-    demo={balance:500,energy:100,completed:[],history:[]};saveDemo();selectedJob=null;selectedTask=null;
+    demo={balance:500,energy:100,completed:[],history:[],xp:0,streak:0,bestStreak:0,badges:[],lastWorkDate:"",dailyDate:localDateKey(),dailyDone:false};saveDemo();selectedJob=null;selectedTask=null;
     document.querySelectorAll(".work-card").forEach(card=>card.classList.remove("is-selected"));
     byId("workPreview").hidden=true;notify("Prueba reiniciada. Saldo y energía de demostración restaurados.");renderDemo();
   });
