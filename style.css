@@ -329,3 +329,208 @@ body{background:radial-gradient(ellipse at 12% 18%,#12343a45,transparent 30%),ra
 .task-referral-rules>div{display:grid;grid-template-columns:88px minmax(0,1fr);align-items:center;gap:8px;padding:8px 0;border-top:1px solid #ffffff0c}.task-referral-rules>div>b{width:max-content;padding:4px 6px;border:1px solid;border-radius:5px;font-size:6px;letter-spacing:.5px}.task-referral-rules .pending{color:#e4c27e;border-color:#80663d}.task-referral-rules .review{color:#9bd8c8;border-color:#527b70}.task-referral-rules .approved{color:#9ee0a9;border-color:#4f8059}.task-referral-rules .rejected{color:#e59a91;border-color:#86534c}
 .task-referral-bottom{position:relative;display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-top:12px}.task-referral-bottom>div{padding:11px;border:1px solid #414a45;border-radius:9px;background:#65d9d008}.task-referral-bottom p{margin:5px 0 0}.task-referral-note{position:relative;margin:13px 0 0;padding-top:11px;border-top:1px solid #ffffff15;color:#c4ad7e;font-size:7px;line-height:1.65;letter-spacing:.2px}
 @media(max-width:540px){.task-referral-block{padding:14px}.task-referral-heading h3{font-size:15px}.task-referral-tag{font-size:5px;padding:4px}.task-referral-stats{gap:5px}.task-referral-stats>div{padding:9px 6px}.task-referral-stats small{font-size:5px}.task-referral-stats span{font-size:6px}.task-referral-rules>div{grid-template-columns:78px minmax(0,1fr)}.task-referral-bottom{grid-template-columns:1fr}}
+
+
+/* IDENTIDAD VISUAL FUTURISTA ÍMPETU US · oro, violeta y grafito */
+:root{
+  --bg:#111321;
+  --panel:#1b1d31;
+  --panel2:#24243b;
+  --line:#46405f;
+  --gold:#e5b84f;
+  --gold2:#ffe39a;
+  --text:#fbf7ee;
+  --muted:#b1aec4;
+  --violet:#a879ff;
+  --violet2:#d0a8ff;
+  --cyan:#75e5e8;
+}
+html{background:#111321}
+body{
+  background:
+    radial-gradient(ellipse at 8% 8%,rgba(132,82,218,.22),transparent 32%),
+    radial-gradient(ellipse at 92% 18%,rgba(226,174,65,.16),transparent 30%),
+    radial-gradient(ellipse at 50% 90%,rgba(81,74,151,.18),transparent 38%),
+    linear-gradient(145deg,#151629,#111321 58%,#1a1730);
+}
+.topbar{border-bottom-color:#76649a55}
+.brand-mark{
+  border-color:var(--gold);color:#fff0bd;
+  background:linear-gradient(145deg,#7452a6,#34274f 55%,#a87936);
+  box-shadow:inset 0 0 18px #ffe39a38,0 0 18px #a879ff28,0 5px 15px #0006;
+}
+.brand-name b{color:var(--gold2);text-shadow:0 0 13px #e5b84f55}
+.brand-name small{color:#b9a8dc}
+.avatar,.player-avatar{
+  border-color:#a879ff;background:linear-gradient(145deg,#59417f,#25253c 60%,#72512c);
+  color:var(--gold2);box-shadow:0 0 16px #a879ff25,inset 0 1px #ffffff25;
+}
+.welcome:before{
+  content:"";position:absolute;inset:12px -22px 0;pointer-events:none;
+  background:linear-gradient(110deg,transparent 12%,#a879ff0b 48%,#e5b84f0c 78%,transparent);
+  clip-path:polygon(0 20%,100% 0,100% 85%,0 100%);
+}
+.eyebrow{color:var(--gold2);text-shadow:0 0 12px #e5b84f35}
+h1 span{color:var(--gold2);text-shadow:0 0 24px #e5b84f35}
+.hero-symbol{
+  border-color:#b58cff70;
+  background:radial-gradient(circle,#a879ff18,transparent 68%);
+  box-shadow:0 0 28px #a879ff24,inset 0 0 25px #e5b84f12;
+}
+.hero-symbol:before,.hero-symbol:after{border-color:#c5a1ff55}
+.hero-symbol span{color:#f0ce7c55;text-shadow:0 0 32px #b98aff45}
+.hero-symbol i{background:var(--violet2);box-shadow:0 0 18px var(--violet2),0 0 30px #a879ff}
+.panel{
+  background:linear-gradient(145deg,rgba(42,39,67,.96),rgba(25,28,47,.98) 58%,rgba(34,30,54,.96));
+  border-color:#66568788;
+  box-shadow:0 16px 38px #07081355,inset 0 1px #ffffff12;
+}
+.player-card{border-color:#b28a4d88}
+.level-pill,.phase-tag{
+  border-color:#b18a50;color:var(--gold2);
+  background:linear-gradient(110deg,#e5b84f16,#a879ff12);
+  box-shadow:inset 0 0 12px #e5b84f0d;
+}
+.level-track{background:#39364e}
+.level-track span{background:linear-gradient(90deg,#9865e8,#d2a0ff 35%,#d9a743 72%,#ffe5a0);box-shadow:0 0 12px #d8a8ff55}
+.stats-grid{border-top-color:#6c5b8b}
+.stat{border-left-color:#62547e}
+.stat-icon{color:#c4b3e5}
+.stat-icon.gold{color:var(--gold2)}
+.stat em{color:var(--gold2)}
+.goal-card,.energy-main,.work-status{
+  border-color:#a7834f;
+  background:
+    radial-gradient(ellipse at 100% 0%,#a879ff25,transparent 50%),
+    linear-gradient(115deg,#45334f,#29253c 58%,#302b3d);
+  box-shadow:0 12px 28px #08081255,inset 0 1px #ffe4a01b;
+}
+.goal-emblem,.work-energy-icon,.reserve-symbol{
+  border-color:#e1b85e;color:#fff0bd;
+  background:linear-gradient(145deg,#9366bf,#4b376d 52%,#9a7136);
+  box-shadow:0 5px 0 #302342,0 9px 18px #0005,0 0 18px #b58cff30;
+}
+.goal-copy p:last-child{color:#d0c5dc}
+.goal-tag{color:#f0ce7ca8}
+.section-heading h2{color:#fff9ed}
+.action-card{
+  border-color:#5c5078;
+  background:
+    radial-gradient(ellipse at 100% 0%,#a879ff20,transparent 52%),
+    linear-gradient(145deg,#30304c,#20243a 62%,#29253e);
+  box-shadow:0 7px 0 #111323,0 13px 24px #07081266,inset 0 1px #ffffff13;
+}
+.action-card.featured{
+  border-color:#c19a55;
+  background:
+    radial-gradient(ellipse at 100% 0%,#a879ff28,transparent 50%),
+    linear-gradient(145deg,#57452f,#37304b 58%,#29243c);
+}
+.action-card:hover{border-color:#d9b66c;box-shadow:0 11px 0 #111323,0 20px 30px #08081277,0 0 22px #a879ff20}
+.action-icon{color:var(--gold2);text-shadow:0 0 14px #e5b84f55}
+.action-card b,.mission-count{color:var(--gold2)}
+.mission-panel{background:linear-gradient(145deg,#292b46,#1b2036)}
+.mission-row{border-top-color:#514968}
+.mission-number{color:var(--violet2)}
+.mission-status{border-color:#665b80;color:#c6b9dc;background:#a879ff10}
+.notice{color:#b4b0c5}
+.notice span{color:var(--gold2)}
+.bottom-nav{
+  background:rgba(23,23,43,.94);
+  border-top:1px solid #76649a88;
+  box-shadow:0 -10px 30px #090a1755;
+}
+.nav-item{color:#a39bb9}
+.nav-item.active{color:var(--gold2);text-shadow:0 0 14px #e5b84f45}
+.toast{
+  background:linear-gradient(120deg,#37304e,#28263c);
+  border-color:#b18a50;color:#fff0c9;
+  box-shadow:0 10px 30px #0009,0 0 20px #a879ff22;
+}
+.business-card,.work-card{
+  border-color:#5e5279;
+  background:linear-gradient(145deg,#30304b,#20243a 65%,#29243e);
+  box-shadow:0 8px 0 #111323,0 14px 24px #07081266,inset 0 1px #ffffff10;
+}
+.business-art{
+  background:
+    radial-gradient(ellipse at 50% 100%,#e5b84f55,transparent 62%),
+    radial-gradient(ellipse at 85% 10%,#a879ff40,transparent 48%),
+    linear-gradient(145deg,#43345b,#22243a);
+}
+.business-art:before{border-color:#e5b84f88;box-shadow:0 0 25px #a879ff35}
+.business-art i,.mini-city i{
+  background:linear-gradient(90deg,#7652a4,#e5b84f 48%,#fff0ae);
+  border-color:#ffe39a;
+  box-shadow:5px 5px 0 #28203d,0 0 13px #e5b84f22;
+}
+.workshop-art{background:radial-gradient(ellipse at 50% 100%,#b88b4e66,transparent 65%),linear-gradient(145deg,#49364c,#25243b)}
+.digital-art{background:radial-gradient(ellipse at 50% 100%,#a879ff66,transparent 65%),linear-gradient(145deg,#303c58,#24243d)}
+.business-type,.business-numbers strong,.work-reward strong{color:var(--gold2)}
+.business-detail,.work-button{
+  border-color:#c49a50;
+  background:linear-gradient(100deg,#8b60c4,#614783 48%,#9a7136);
+  color:#fff4d4;
+  box-shadow:0 4px 12px #08081255,inset 0 1px #ffffff30;
+}
+.energy-orb{
+  border-color:#e4c06c;
+  background:radial-gradient(circle at 35% 28%,#a879ff,#5a3c83 42%,#28213f 76%);
+  box-shadow:0 0 0 7px #a879ff16,0 0 32px #a879ff44,inset 0 0 24px #ffe39a30;
+}
+.energy-track{background:#3a3650}
+.energy-track span{background:linear-gradient(90deg,#9360d4,#b98cff 38%,#d9a743 76%,#ffe39a);box-shadow:0 0 15px #a879ff88}
+.energy-pack{
+  border-color:#75608f;
+  background:linear-gradient(145deg,#3a3152,#25243b);
+  box-shadow:inset 0 1px #ffffff12;
+}
+.energy-pack strong{color:var(--gold2)}
+.profile-hero,.profile-xp-card,.profile-metric-card,.profile-stat-tile,.profile-badge,.profile-details{
+  border-color:#65557f!important;
+  background:linear-gradient(145deg,#34304f,#22243b 70%,#2d2944)!important;
+  box-shadow:0 9px 22px #08081244,inset 0 1px #ffffff10;
+}
+.profile-avatar-glow{background:#a879ff55!important;filter:blur(22px)}
+.profile-big-avatar,.profile-photo{border-color:#d7ad61!important;box-shadow:0 0 24px #a879ff35}
+.profile-level-orb{background:linear-gradient(145deg,#a879ff,#5e4389 55%,#b1853c)!important;border-color:#f4d58a!important;box-shadow:0 0 22px #a879ff55,0 6px 0 #332346!important}
+.profile-xp-track{background:#3c3652!important}
+.profile-xp-track i{background:linear-gradient(90deg,#a879ff,#d3a4ff,#e5b84f)!important}
+.profile-metric-card strong,.profile-stat-tile strong,.profile-badge strong{color:#fff1cf}
+.profile-section-title h3{color:#fff7e8}
+.profile-badge span,.profile-stat-tile>span,.metric-3d-icon{color:var(--gold2)!important;text-shadow:0 0 14px #e5b84f55}
+.market-banner,.empty-market,.futuristic-subpanel,.ads-hero,.task-referral-block,.ad-safety-note{
+  border-color:#766091!important;
+  background:
+    radial-gradient(ellipse at 100% 0%,#a879ff22,transparent 48%),
+    linear-gradient(145deg,#34304f,#20243a 68%,#29243e)!important;
+  box-shadow:0 12px 28px #08081255,inset 0 1px #ffffff12;
+}
+.ads-orb,.holo-icon,.task-referral-icon{color:var(--gold2)!important;text-shadow:0 0 20px #a879ff66,0 0 12px #e5b84f55}
+.sponsor-task{
+  border-color:#5e5279!important;
+  background:linear-gradient(145deg,#30304b,#22243a)!important;
+}
+.sponsor-mark{background:linear-gradient(145deg,#9a6bd0,#514078 60%,#a47a3d)!important;color:#fff1c7!important}
+.task-referral-code,.task-referral-stats>div{
+  border-color:#75608f!important;
+  background:linear-gradient(145deg,#403452,#28243d)!important;
+}
+.task-referral-code strong,.task-referral-stats b{color:var(--gold2)!important}
+.task-referral-steps i{background:linear-gradient(145deg,#a879ff,#5c427f 60%,#a47a3d)!important;color:#fff1cb!important}
+.task-referral-rules>div,.task-referral-bottom>div{border-color:#5d5277!important}
+.back-home{
+  border-color:#76618f;
+  background:linear-gradient(100deg,#302b48,#25253d);
+  color:#d7cce9;
+}
+::selection{background:#a879ff66;color:#fff}
+@media(max-width:600px){
+  .panel{border-radius:16px}
+  .welcome{background:linear-gradient(100deg,#a879ff08,transparent 65%)}
+  .business-card{background:linear-gradient(145deg,#30304b,#22243a)}
+}
+@media(prefers-reduced-motion:no-preference){
+  .brand-mark{animation:brandGlow 5s ease-in-out infinite}
+  @keyframes brandGlow{0%,100%{box-shadow:inset 0 0 18px #ffe39a38,0 0 14px #a879ff20,0 5px 15px #0006}50%{box-shadow:inset 0 0 22px #ffe39a50,0 0 24px #a879ff45,0 5px 18px #0007}}
+}
