@@ -30,6 +30,7 @@
   };
   const homeItems = [...document.querySelectorAll("[data-home-content]")];
   function navigate(action) {
+    if (!Object.prototype.hasOwnProperty.call(views, action)) { notify("Esta sección se habilitará en una próxima fase."); return; }
     homeItems.forEach(el => el.hidden = action !== "inicio");
     Object.entries(views).forEach(([key,view]) => { if(view) view.hidden = key !== action; });
     document.querySelectorAll(".nav-item").forEach(item => {
