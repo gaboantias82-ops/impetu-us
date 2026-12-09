@@ -56,6 +56,9 @@ begin
   end if;
 end $$;
 
+create unique index if not exists players_telegram_id_uidx
+  on public.players(telegram_id);
+
 create unique index if not exists players_auth_user_id_uidx
   on public.players(auth_user_id)
   where auth_user_id is not null;
