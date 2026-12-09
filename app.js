@@ -69,7 +69,7 @@
   const demoKey="impetu_work_demo_v1";
   let demo={balance:500,energy:100,completed:[],history:[]};
   try { const saved=JSON.parse(localStorage.getItem(demoKey)||"null"); if(saved && typeof saved.balance==="number" && typeof saved.energy==="number"){demo={...demo,...saved};} } catch(_){}
-  let selectedJob=null, selectedTask=null, running=false, remaining=20, workInterval=null;
+  let selectedJob=null, selectedTask=null, running=false, remaining=15, workInterval=null, targetTimeout=null, hits=0;
   const byId=id=>document.getElementById(id);
   function saveDemo(){try{localStorage.setItem(demoKey,JSON.stringify(demo));}catch(_){}}
   function renderDemo(){
@@ -79,7 +79,9 @@
     if(byId("workTestLogBody")) byId("workTestLogBody").innerHTML=demo.history.length?demo.history.slice().reverse().slice(0,6).map(x=>'<div class="work-log-entry"><span>✓</span><div><strong>'+escapeText(x.task)+'</strong><small>'+escapeText(x.job)+' · '+escapeText(x.when)+'</small></div><b>+'+x.reward+' US</b></div>').join(""):"Aún no has completado ninguna jornada de prueba.";
     document.querySelectorAll(".work-card").forEach(card=>{const button=card.querySelector("[data-work]");if(button)button.disabled=running;});
     const start=byId("startWorkButton"); if(start){start.disabled=running||!selectedTask||!selectedJob||demo.energy<workCatalog[selectedJob].energy;start.textContent=running?"JORNADA EN CURSO…":(!selectedTask?"ELIGE UNA ACTIVIDAD":(demo.energy<workCatalog[selectedJob].energy?"ENERGÍA INSUFICIENTE":"INICIAR JORNADA · 20 SEGUNDOS"));}
-    if(byId("workTimer")) byId("workTimer").textContent=running?remaining+" s":"20 s";
+    if(byId("workTimer")) byId("workTimer").textContent=running?remaining+" s":"15 s";
+    if(byId("arcadeEnergy")) byId("arcadeEnergy").textContent=selectedJob?workCatalog[selectedJob].energy:"—";
+    if(byId("arcadeReward")) byId("arcadeReward").textContent=selectedJob?"+"+workCatalog[selectedJob].reward+" US":"—";
   }
   function escapeText(value){return String(value).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
   function selectJob(job){
@@ -91,9 +93,14 @@
     byId("workPreviewText").textContent="Selecciona una actividad concreta. Después podrás iniciar una jornada de prueba y observar su progreso.";
     byId("workTaskPicker").innerHTML=config.tasks.map((task,i)=>'<button type="button" class="work-task-choice" data-task-index="'+i+'"><span>0'+(i+1)+'</span>'+escapeText(task)+'<b>SELECCIONAR ↗</b></button>').join("");
     byId("workSceneIcon").textContent=config.icon;
-    byId("workSceneStatus").textContent="ESPERANDO ACTIVIDAD";
-    byId("workSceneDetail").textContent="Elige una de las tareas para preparar tu jornada.";
+    byId("workSceneStatus").textContent="RETO ARCADE PREPARADO";
+    byId("workSceneDetail").textContent="Captura 6 núcleos de energía para completar el trabajo.";
     byId("workSceneProgress").style.width="0%";
+    byId("arcadeMessage").textContent="PULSA INICIAR PARA ACTIVAR EL RETO";
+    byId("arcadeTarget").hidden=true;
+    byId("arcadeScore").textContent="0 / 6 OBJETIVOS";
+    byId("arcadeTimer").textContent="15";
+    byId("arcadeProgress").style.width="0%";
     byId("workEnergyCost").textContent=config.energy+" puntos";
     byId("workReward").textContent="+"+config.reward+" US";
     byId("workPreviewFoot").textContent="Simulación acelerada: 20 segundos representan una jornada de ejemplo. Los US son ficticios y locales; no son retirables.";
@@ -120,16 +127,61 @@
     notify("Jornada completada: +"+config.reward+" US de prueba. Energía restante: "+demo.energy+".");
     renderDemo();
   }
+  function spawnTarget(){
+    if(!running)return;
+    const target=byId("arcadeTarget"),arena=byId("arcadeArena");
+    const maxX=Math.max(8,arena.clientWidth-62),maxY=Math.max(8,arena.clientHeight-62);
+    target.style.left=(8+Math.random()*Math.max(0,maxX-8))+"px";
+    target.style.top=(8+Math.random()*Math.max(0,maxY-8))+"px";
+    target.hidden=false;target.classList.remove("target-pop");void target.offsetWidth;target.classList.add("target-pop");
+    clearTimeout(targetTimeout);targetTimeout=setTimeout(()=>{if(running){target.hidden=true;spawnTarget();}},1050);
+  }
+  function finishArcade(success){
+    clearInterval(workInterval);clearTimeout(targetTimeout);workInterval=null;targetTimeout=null;running=false;byId("arcadeTarget").hidden=true;
+    if(success){
+      const config=workCatalog[selectedJob];demo.energy=Math.max(0,demo.energy-config.energy);demo.balance+=config.reward;
+      const record={job:selectedJob,task:selectedTask,reward:config.reward,when:new Date().toLocaleString("es-ES")};
+      demo.completed.push(record);demo.history.push(record);saveDemo();
+      byId("arcadeMessage").textContent="¡RETO SUPERADO! +"+config.reward+" US";
+      byId("workSceneStatus").textContent="OBJETIVO COMPLETADO";
+      byId("workSceneDetail").textContent="Has capturado los 6 núcleos. Tu saldo de prueba ha aumentado.";
+      byId("workPreviewFoot").textContent="¡Victoria! Se añadieron "+config.reward+" US ficticios al saldo local. No son dinero real ni se pueden retirar.";
+      notify("¡Reto superado! +"+config.reward+" US de prueba. Tu saldo ahora es "+demo.balance+" US.");
+    }else{
+      byId("arcadeMessage").textContent="TIEMPO AGOTADO · INTÉNTALO OTRA VEZ";
+      byId("workSceneStatus").textContent="RETO NO COMPLETADO";
+      byId("workSceneDetail").textContent="Conseguiste "+hits+" de 6 núcleos. No se otorgó recompensa ni se consumió energía.";
+      byId("workPreviewFoot").textContent="Prueba fallida: no se descontó energía y no se añadieron US. Puedes volver a intentarlo.";
+      notify("Se acabó el tiempo. No se añadieron US y conservas tu energía.");
+    }
+    renderDemo();
+  }
   byId("startWorkButton")?.addEventListener("click",()=>{
     if(running||!selectedJob||!selectedTask)return;
-    const config=workCatalog[selectedJob];if(demo.energy<config.energy){notify("No tienes energía suficiente para esta prueba.");return;}
-    running=true;remaining=20;byId("workSceneStatus").textContent="JORNADA EN PROGRESO";
-    byId("workSceneDetail").textContent="Trabajando: "+selectedTask+". Observa cómo avanza la jornada.";
-    byId("workSceneProgress").style.width="0%";renderDemo();
-    workInterval=setInterval(()=>{remaining--;byId("workTimer").textContent=remaining+" s";byId("workSceneProgress").style.width=((20-remaining)/20*100)+"%";if(remaining<=0)finishWork();},1000);
+    const config=workCatalog[selectedJob];if(demo.energy<config.energy){notify("No tienes energía suficiente para este reto.");return;}
+    running=true;remaining=15;hits=0;
+    byId("arcadeMessage").textContent="¡CAPTURA LOS NÚCLEOS!";
+    byId("arcadeScore").textContent="0 / 6 OBJETIVOS";
+    byId("workSceneStatus").textContent="RETO EN CURSO";
+    byId("workSceneDetail").textContent="Toca los núcleos brillantes antes de que desaparezcan.";
+    byId("arcadeTarget").hidden=true;renderDemo();spawnTarget();
+    workInterval=setInterval(()=>{
+      remaining--;byId("arcadeTimer").textContent=String(remaining);
+      byId("arcadeProgress").style.width=((15-remaining)/15*100)+"%";
+      if(remaining<=0)finishArcade(false);
+    },1000);
+  });
+  byId("arcadeTarget")?.addEventListener("click",()=>{
+    if(!running)return;
+    hits++;byId("arcadeScore").textContent=hits+" / 6 OBJETIVOS";
+    byId("arcadeTarget").hidden=true;clearTimeout(targetTimeout);
+    if(tg&&tg.HapticFeedback)tg.HapticFeedback.impactOccurred("medium");
+    if(hits>=6){finishArcade(true);return;}
+    byId("arcadeMessage").textContent=["¡BUEN DISPARO!","NÚCLEO CAPTURADO","¡SIGUE ASÍ!","PRECISIÓN TOTAL"][Math.floor(Math.random()*4)];
+    spawnTarget();
   });
   byId("resetWorkButton")?.addEventListener("click",()=>{
-    if(running){clearInterval(workInterval);workInterval=null;running=false;}
+    if(running){clearInterval(workInterval);clearTimeout(targetTimeout);workInterval=null;targetTimeout=null;running=false;}
     demo={balance:500,energy:100,completed:[],history:[]};saveDemo();selectedJob=null;selectedTask=null;
     document.querySelectorAll(".work-card").forEach(card=>card.classList.remove("is-selected"));
     byId("workPreview").hidden=true;notify("Prueba reiniciada. Saldo y energía de demostración restaurados.");renderDemo();
