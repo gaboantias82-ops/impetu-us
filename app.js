@@ -92,10 +92,6 @@
     byId("workPreviewTitle").textContent=job;
     byId("workPreviewText").textContent="Selecciona una actividad concreta. Después podrás iniciar una jornada de prueba y observar su progreso.";
     byId("workTaskPicker").innerHTML=config.tasks.map((task,i)=>'<button type="button" class="work-task-choice" data-task-index="'+i+'"><span>0'+(i+1)+'</span>'+escapeText(task)+'<b>SELECCIONAR ↗</b></button>').join("");
-    byId("workSceneIcon").textContent=config.icon;
-    byId("workSceneStatus").textContent="RETO ARCADE PREPARADO";
-    byId("workSceneDetail").textContent="Cada nivel activa un minijuego distinto.";
-    byId("workSceneProgress").style.width="0%";
     byId("arcadeMessage").textContent="PREPARA TU ESTRATEGIA";
     gameMode=job==="Trabajo básico"?"basic":job==="Trabajo profesional"?"pro":"expert";renderReadyGame();
     byId("arcadeScore").textContent="0 / "+(job==="Trabajo básico"?6:job==="Trabajo profesional"?4:3)+" OBJETIVOS";
@@ -111,8 +107,6 @@
     const choice=event.target.closest("[data-task-index]");if(!choice||running||!selectedJob)return;
     selectedTask=workCatalog[selectedJob].tasks[Number(choice.dataset.taskIndex)];
     byId("workTaskPicker").querySelectorAll("button").forEach(b=>b.classList.toggle("selected",b===choice));
-    byId("workSceneStatus").textContent="ACTIVIDAD SELECCIONADA";
-    byId("workSceneDetail").textContent=selectedTask+" · Listo para comenzar.";
     renderDemo();
   });
   function finishWork(){
@@ -120,9 +114,6 @@
     const config=workCatalog[selectedJob];demo.energy=Math.max(0,demo.energy-config.energy);demo.balance+=config.reward;
     const record={job:selectedJob,task:selectedTask,reward:config.reward,when:new Date().toLocaleString("es-ES")};
     demo.completed.push(record);demo.history.push(record);saveDemo();
-    byId("workSceneStatus").textContent="JORNADA COMPLETADA";
-    byId("workSceneDetail").textContent="¡Buen trabajo! Has terminado la actividad de prueba.";
-    byId("workSceneProgress").style.width="100%";
     byId("workPreviewFoot").textContent="Resultado local de prueba: +"+config.reward+" US ficticios. No representan dinero real, no se transfieren y no se pueden retirar.";
     notify("Jornada completada: +"+config.reward+" US de prueba. Energía restante: "+demo.energy+".");
     renderDemo();
