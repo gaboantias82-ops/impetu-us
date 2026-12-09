@@ -187,7 +187,17 @@
           <div class="work-preview-head"><span class="work-preview-orbit">⚒</span><div><small>SIMULADOR INTERACTIVO DE JORNADA</small><h3 id="workPreviewTitle">Tu próxima actividad</h3></div><span class="work-preview-tag">MODO PRUEBA</span></div>
           <p id="workPreviewText">Selecciona una jornada para comenzar.</p>
           <div class="work-task-picker" id="workTaskPicker"></div>
-          <div class="work-live-scene" id="workLiveScene"><div class="work-scene-icon" id="workSceneIcon">⌁</div><div class="work-scene-copy"><strong id="workSceneStatus">PREPARADO PARA TRABAJAR</strong><span id="workSceneDetail">Elige una actividad para ver cómo funciona.</span></div><div class="work-scene-progress"><i id="workSceneProgress"></i></div></div>
+          <div class="work-arcade" id="workArcade">
+            <div class="arcade-top"><span>SIMULACIÓN NEURAL</span><b id="arcadeScore">0 / 6 OBJETIVOS</b></div>
+            <div class="arcade-arena" id="arcadeArena">
+              <div class="arena-grid"></div><div class="arena-core"><span>Í</span><small>SISTEMA ÍMPETU</small></div>
+              <button class="arcade-target" id="arcadeTarget" type="button" aria-label="Capturar objetivo" hidden><span>✦</span></button>
+              <div class="arcade-message" id="arcadeMessage">PULSA INICIAR PARA ACTIVAR EL RETO</div>
+            </div>
+            <div class="arcade-hud"><span>TIEMPO <b id="arcadeTimer">15</b>s</span><span>ENERGÍA <b id="arcadeEnergy">—</b></span><span>PREMIO <b id="arcadeReward">—</b></span></div>
+            <div class="arcade-progress"><i id="arcadeProgress"></i></div>
+            <p class="arcade-instruction">Toca los núcleos luminosos cuando aparezcan. Consigue 6 antes de que termine el tiempo.</p>
+          </div>
           <div class="work-run-meta"><span>TIEMPO DE PRUEBA <b id="workTimer">20 s</b></span><span>ENERGÍA <b id="workEnergyCost">—</b></span><span>RECOMPENSA <b id="workReward">—</b></span></div>
           <div class="work-run-actions"><button class="work-button" id="startWorkButton" disabled>ELIGE UNA ACTIVIDAD</button><button class="work-reset-button" id="resetWorkButton" type="button">REINICIAR PRUEBA</button></div>
           <div class="work-preview-foot" id="workPreviewFoot">Modo de prueba local: los US y la energía son datos de demostración de este navegador. No representan dinero ni se pueden retirar.</div>
