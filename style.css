@@ -152,3 +152,42 @@ h1 span{color:var(--gold2)}
 .energy-footnote{font-size:9px;line-height:1.6;color:var(--muted);margin:11px 0 0}
 .energy-action .action-icon{color:#f3cf7c;text-shadow:0 0 12px #d9ad5860}
 @media(max-width:430px){.energy-main{gap:12px;padding:13px}.energy-orb{flex-basis:94px;width:94px;height:94px}.energy-orb strong{font-size:27px}.energy-label{font-size:7px}.energy-reserve{align-items:flex-start}.reserve-tag{font-size:6px;margin-top:2px}}
+
+
+/* Centro de trabajo: jornadas propuestas, sin pagos ni recompensas activas */
+.work-view{padding:19px;margin-top:30px;scroll-margin-top:18px}
+.work-view[hidden]{display:none}
+.work-intro{font-size:11px;line-height:1.65;color:var(--muted);margin:-3px 0 16px}
+.work-status{display:flex;align-items:center;gap:12px;padding:13px 15px;border:1px solid #5c492d;border-radius:12px;background:linear-gradient(110deg,#302719,#171a20);margin-bottom:15px}
+.work-energy-icon{width:38px;height:38px;flex:0 0 38px;border:1px solid #98743e;border-radius:10px;display:grid;place-items:center;color:var(--gold2);font-size:18px;background:#d9ad5814}
+.work-status>div:nth-child(2){flex:1;display:grid;gap:3px}
+.work-status small{font-size:7px;letter-spacing:1px;color:var(--muted)}
+.work-status strong{font:800 18px Manrope;color:var(--gold2)}
+.work-status em{font:600 9px "DM Sans";font-style:normal;color:var(--muted)}
+.work-status>span{font-size:7px;letter-spacing:.7px;color:#b69a6b;white-space:nowrap}
+.work-options{display:grid;gap:11px}
+.work-card{position:relative;overflow:hidden;padding:16px;border:1px solid var(--line);border-radius:13px;background:linear-gradient(145deg,#1b2029,#10141b);box-shadow:0 7px 0 #080a0f,0 13px 22px #0004}
+.work-card:after{content:"";position:absolute;width:125px;height:125px;right:-55px;top:-65px;border:1px solid #d9ad5818;border-radius:50%;box-shadow:0 0 0 12px #d9ad5808,0 0 0 25px #d9ad5805;pointer-events:none}
+.work-card-top{display:flex;justify-content:space-between;align-items:center}
+.work-symbol{width:34px;height:34px;display:grid;place-items:center;border:1px solid #725a35;border-radius:9px;background:#d9ad5810;color:var(--gold2);font-size:17px}
+.work-level{font-size:7px;letter-spacing:1px;color:var(--gold)}
+.work-card h3{font:700 16px Manrope;margin:12px 0 5px}
+.work-card>p{font-size:10px;line-height:1.5;color:var(--muted);margin:0 0 13px;max-width:440px}
+.work-reward{display:flex;align-items:end;justify-content:space-between;padding:11px 0;border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+.work-reward small{font-size:7px;letter-spacing:1px;color:var(--muted)}
+.work-reward strong{font:800 23px Manrope;color:var(--gold2)}
+.work-reward em{font:700 9px "DM Sans";font-style:normal;color:var(--gold)}
+.work-cost{display:flex;justify-content:space-between;gap:8px;margin-top:12px;font-size:8px;letter-spacing:.6px;color:var(--muted)}
+.work-cost b{font-size:9px;color:#f0d69e}
+.work-duration{font-size:9px;color:var(--muted);margin-top:9px}
+.work-duration span{color:var(--gold);margin-right:4px}
+.work-button{width:100%;margin-top:14px;padding:11px;border:1px solid #80633a;border-radius:8px;background:linear-gradient(100deg,#49351c,#292116);color:var(--gold2);font-size:8px;font-weight:800;letter-spacing:1px;cursor:pointer}
+.work-pro{border-color:#65502f;background:linear-gradient(145deg,#242319,#11151c)}
+.work-pro .work-symbol{background:#d9ad581c}
+.work-expert{border-color:#80613a;background:linear-gradient(145deg,#302719,#11151c)}
+.work-expert .work-symbol{box-shadow:0 0 16px #d9ad5820}
+.work-note{display:flex;align-items:flex-start;gap:9px;margin:15px 1px;color:#a99a7d;font-size:9px;line-height:1.6}
+.work-note span{color:var(--gold);font-size:13px}
+.work-note p{margin:0}
+@media(min-width:620px){.work-options{grid-template-columns:repeat(3,minmax(0,1fr))}.work-card{padding:13px}.work-card h3{font-size:14px}.work-cost{font-size:7px}.work-button{font-size:7px}}
+@media(max-width:420px){.work-status{gap:9px;padding:11px}.work-status>span{font-size:6px}.work-card{padding:14px}}
