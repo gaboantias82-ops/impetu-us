@@ -109,3 +109,46 @@ h1 span{color:var(--gold2)}
 .business-footnote{font-size:9px;line-height:1.6;color:#a99a7d;margin:14px 0}
 .back-home{width:100%;padding:11px;border:1px solid var(--line);border-radius:8px;background:#ffffff06;color:var(--muted);font-size:8px;font-weight:700;letter-spacing:1px;cursor:pointer}
 @media(max-width:600px){.business-grid{grid-template-columns:1fr}.business-card{display:grid;grid-template-columns:105px minmax(0,1fr)}.business-art{height:100%;min-height:205px}.business-info p{min-height:0}.business-info{padding:11px}}
+
+
+/* Centro de energía: maqueta visual del sistema híbrido */
+.energy-view{padding:19px;margin-top:30px;scroll-margin-top:18px}
+.energy-view[hidden]{display:none}
+.energy-intro{font-size:11px;line-height:1.65;color:var(--muted);margin:-3px 0 17px}
+.energy-main{display:flex;align-items:center;gap:20px;padding:17px;border:1px solid #5c492d;border-radius:14px;background:linear-gradient(120deg,#302719,#171a20)}
+.energy-orb{flex:0 0 118px;width:118px;height:118px;border-radius:50%;display:flex;flex-direction:column;align-items:center;justify-content:center;border:1px solid #b58a49;background:radial-gradient(circle at 50% 40%,#6c512b,#211b13 68%);box-shadow:0 0 0 7px #d9ad580d,0 0 28px #d9ad5820,inset 0 0 22px #d9ad5825}
+.energy-orb span{font-size:18px;color:var(--gold2);text-shadow:0 0 12px #f2d18c}
+.energy-orb strong{font:800 32px Manrope;color:#fff0ce;line-height:1.15}
+.energy-orb small{font-size:7px;letter-spacing:1px;color:var(--gold2);margin-top:4px}
+.energy-details{flex:1;min-width:0}
+.energy-label{display:flex;justify-content:space-between;gap:8px;font-size:8px;letter-spacing:1px;color:#b6ad9b}
+.energy-label strong{font-size:10px;color:var(--gold2);white-space:nowrap}
+.energy-track{height:9px;border-radius:20px;background:#282d34;margin:11px 0 10px;overflow:hidden;border:1px solid #ffffff0b}
+.energy-track span{display:block;width:100%;height:100%;border-radius:20px;background:linear-gradient(90deg,#9c7135,#f5d58f);box-shadow:0 0 13px #d9ad5870}
+.energy-details p{font-size:10px;line-height:1.6;color:var(--muted);margin:0 0 9px}
+.energy-details p b{color:var(--gold2)}
+.energy-demo{font-size:7px;letter-spacing:.8px;color:#a99470}
+.energy-reserve{display:flex;align-items:center;gap:12px;padding:14px;margin-top:12px;border:1px solid var(--line);border-radius:12px;background:#ffffff04}
+.reserve-symbol{width:37px;height:37px;flex:0 0 37px;border:1px solid #725a35;border-radius:10px;display:grid;place-items:center;color:var(--gold2);background:#d9ad5810}
+.energy-reserve>div:nth-child(2){flex:1;min-width:0}
+.energy-reserve small{display:block;font-size:7px;letter-spacing:1.2px;color:var(--muted);margin-bottom:4px}
+.energy-reserve strong{font:700 15px Manrope;color:var(--gold2)}
+.energy-reserve p{font-size:9px;line-height:1.45;color:var(--muted);margin:4px 0 0}
+.reserve-tag{font-size:7px;letter-spacing:.7px;color:var(--gold);white-space:nowrap}
+.energy-rules{margin-top:20px}
+.energy-rules h3,.energy-packs h3{font:700 14px Manrope;margin:0 0 10px}
+.energy-rules>div{display:flex;gap:11px;align-items:flex-start;padding:10px 0;border-top:1px solid var(--line)}
+.energy-rules>div>span{color:var(--gold);font-size:15px;width:18px;text-align:center}
+.energy-rules p{display:grid;gap:3px;margin:0}
+.energy-rules b{font-size:10px}
+.energy-rules small{font-size:9px;line-height:1.5;color:var(--muted)}
+.energy-packs{margin-top:18px;padding-top:16px;border-top:1px solid var(--line)}
+.energy-packs .eyebrow{margin-bottom:5px}
+.energy-pack-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.energy-pack{display:grid;justify-items:center;gap:4px;padding:12px 5px;border:1px solid #5d4a2e;border-radius:10px;background:linear-gradient(145deg,#282218,#151820)}
+.energy-pack strong{font:800 21px Manrope;color:var(--gold2)}
+.energy-pack small{font-size:7px;letter-spacing:1px;color:var(--muted)}
+.energy-pack span{font-size:7px;color:#b89a67;margin-top:3px}
+.energy-footnote{font-size:9px;line-height:1.6;color:var(--muted);margin:11px 0 0}
+.energy-action .action-icon{color:#f3cf7c;text-shadow:0 0 12px #d9ad5860}
+@media(max-width:430px){.energy-main{gap:12px;padding:13px}.energy-orb{flex-basis:94px;width:94px;height:94px}.energy-orb strong{font-size:27px}.energy-label{font-size:7px}.energy-reserve{align-items:flex-start}.reserve-tag{font-size:6px;margin-top:2px}}
