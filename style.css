@@ -191,3 +191,36 @@ h1 span{color:var(--gold2)}
 .work-note p{margin:0}
 @media(min-width:620px){.work-options{grid-template-columns:repeat(3,minmax(0,1fr))}.work-card{padding:13px}.work-card h3{font-size:14px}.work-cost{font-size:7px}.work-button{font-size:7px}}
 @media(max-width:420px){.work-status{gap:9px;padding:11px}.work-status>span{font-size:6px}.work-card{padding:14px}}
+
+/* Misiones: panel independiente */
+.missions-view,.market-view,.profile-view{padding:19px;margin-top:30px;scroll-margin-top:18px}
+.missions-view[hidden],.market-view[hidden],.profile-view[hidden]{display:none}
+.missions-intro,.tab-intro{font-size:11px;line-height:1.65;color:var(--muted);margin:-3px 0 17px}
+.mission-category{margin-top:18px;padding:14px;border:1px solid var(--line);border-radius:13px;background:#ffffff03}
+.mission-category-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px}
+.mission-category-head .eyebrow{font-size:7px;margin-bottom:4px}
+.mission-category-head h3{font:700 15px Manrope;margin:0}
+.mission-category-head>span{font-size:8px;color:var(--gold);border:1px solid #665333;padding:5px 7px;border-radius:6px}
+.mission-task{display:grid;grid-template-columns:34px minmax(0,1fr) auto;gap:10px;align-items:center;padding:13px 0;border-top:1px solid var(--line)}
+.mission-task-icon{width:32px;height:32px;border:1px solid #725a35;border-radius:9px;display:grid;place-items:center;color:var(--gold2);background:#d9ad5810}
+.mission-task-info{min-width:0}.mission-task-info strong{font-size:10px}.mission-task-info p{font-size:9px;color:var(--muted);margin:3px 0 7px}.mission-task-info small{font-size:7px;color:var(--muted)}
+.mission-progress{height:4px;background:#292f39;border-radius:8px;overflow:hidden;margin-bottom:5px}.mission-progress i{display:block;height:100%;background:var(--gold)}
+.mission-prize{font-size:9px;font-weight:800;color:var(--gold2);text-align:right;white-space:nowrap}.mission-prize strong{display:block;font-size:7px;color:#a8b1bd;margin-top:4px}
+.mission-task button{grid-column:2/4;justify-self:end;border:1px solid #705833;border-radius:6px;background:#d9ad5810;color:var(--gold2);font-size:7px;font-weight:800;letter-spacing:.8px;padding:7px 11px;cursor:pointer}
+.special-mission{border-color:#6b5431;background:linear-gradient(145deg,#30271955,#ffffff02)}
+.missions-footnote,.profile-footnote{font-size:9px;line-height:1.6;color:#a99a7d;margin:15px 1px}
+.market-banner{display:flex;align-items:center;gap:15px;padding:18px;border:1px solid #6b5431;border-radius:13px;background:linear-gradient(115deg,#302719,#171a20)}
+.market-banner>span{font-size:32px;color:var(--gold2)}.market-banner div{display:grid;gap:5px}.market-banner small{font-size:7px;letter-spacing:1.2px;color:var(--gold)}.market-banner strong{font:700 15px Manrope}.market-banner p{font-size:9px;color:var(--muted);margin:0;line-height:1.5}
+.market-stats,.profile-metrics{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:14px 0}
+.market-stats>div,.profile-metrics>div{padding:12px 8px;border:1px solid var(--line);border-radius:9px;background:#ffffff04;display:grid;gap:6px}
+.market-stats small,.profile-metrics small{font-size:7px;letter-spacing:.7px;color:var(--muted)}
+.market-stats strong,.profile-metrics strong{font:800 16px Manrope;color:var(--gold2)}.profile-metrics em{font:600 8px "DM Sans";font-style:normal}
+.empty-market{padding:28px 15px;text-align:center;border:1px dashed #45404a;border-radius:12px;margin:15px 0}
+.empty-market>span{font-size:27px;color:var(--gold)}.empty-market h3{font:700 15px Manrope;margin:8px 0}.empty-market p{font-size:10px;line-height:1.6;color:var(--muted);max-width:330px;margin:0 auto}
+.profile-hero{display:flex;align-items:center;gap:14px;padding:18px;border:1px solid #6b5431;border-radius:13px;background:linear-gradient(115deg,#302719,#171a20)}
+.profile-big-avatar{width:58px;height:58px;border:1px solid #b58a49;border-radius:17px;display:grid;place-items:center;background:linear-gradient(145deg,#80602f,#302416);font:800 25px Manrope;color:var(--gold2)}
+.profile-hero small{font-size:7px;letter-spacing:1px;color:var(--gold)}.profile-hero h3{font:700 17px Manrope;margin:5px 0}.profile-hero span{font-size:8px;color:var(--muted);letter-spacing:.8px}
+.profile-details{border:1px solid var(--line);border-radius:11px;padding:0 13px}
+.profile-details>div{display:flex;justify-content:space-between;gap:10px;padding:12px 0;border-bottom:1px solid var(--line);font-size:9px}
+.profile-details>div:last-child{border:0}.profile-details span{color:var(--muted)}.profile-details b{text-align:right;color:#e5d4b4}
+@media(max-width:420px){.mission-category{padding:11px}.mission-task{grid-template-columns:30px minmax(0,1fr) auto;gap:7px}.mission-task-icon{width:29px;height:29px}.mission-prize{font-size:8px}.market-stats small,.profile-metrics small{font-size:6px}.profile-details>div{font-size:8px}}
