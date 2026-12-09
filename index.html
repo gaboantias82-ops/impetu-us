@@ -146,19 +146,14 @@
           <span class="phase-tag">PROPUESTA</span>
         </div>
         <p class="work-intro">Trabaja tantas veces como quieras: no habrá un límite diario fijo. Cada jornada suma US a tu único saldo. La energía disponible y el tiempo de actividad regulan el ritmo. Los US podrán convertirse a USDT cuando el respaldo esté verificado y los retiros estén habilitados.</p>
+        <div class="daily-work-card">
+          <div><small>DESAFÍO DIARIO · RENUEVA CADA DÍA</small><h3 id="dailyWorkTask">Cargando desafío…</h3><p id="dailyWorkStatus">Completa esta actividad para ganar +25 XP.</p></div>
+          <button id="dailyWorkButton" type="button">JUGAR DESAFÍO ↗</button>
+        </div>
         <div class="work-status">
           <div class="work-energy-icon">⚡</div>
           <div><small>ENERGÍA GRATUITA DISPONIBLE</small><strong><span id="workEnergyValue">100</span> <em>/ 100</em></strong></div>
           <span>RECARGA +10 / H</span>
-        </div>
-        <div class="work-progress-panel">
-          <div class="work-progress-top"><div><small>PROGRESO DEL OPERADOR</small><strong id="workLevelValue">NIVEL 1</strong></div><b id="workXpValue">0 XP</b></div>
-          <div class="work-xp-track"><i id="workXpProgress"></i></div><small id="workXpNext">0/100 XP PARA EL SIGUIENTE NIVEL</small>
-          <div class="work-streak-row"><span>🔥 RACHA ACTUAL <b id="workStreakValue">0 🔥</b></span><span id="workBestStreak">RÉCORD 0</span><span id="workBestScore">RÉCORD 0 PTS</span></div>
-        </div>
-        <div class="daily-work-card">
-          <div><small>DESAFÍO DIARIO · RENUEVA CADA DÍA</small><h3 id="dailyWorkTask">Cargando desafío…</h3><p id="dailyWorkStatus">Completa esta actividad para ganar +25 XP.</p></div>
-          <button id="dailyWorkButton" type="button">JUGAR DESAFÍO ↗</button>
         </div>
         <div class="work-options">
           <article class="work-card work-basic">
@@ -191,6 +186,11 @@
             <div class="work-duration"><span>◷</span> Duración estimada: 30 minutos</div>
             <button class="work-button" data-work="Trabajo experto">SELECCIONAR JORNADA ↗</button>
           </article>
+        </div>
+        <div class="work-progress-panel">
+          <div class="work-progress-top"><div><small>PROGRESO DEL OPERADOR</small><strong id="workLevelValue">NIVEL 1</strong></div><b id="workXpValue">0 XP</b></div>
+          <div class="work-xp-track"><i id="workXpProgress"></i></div><small id="workXpNext">0/100 XP PARA EL SIGUIENTE NIVEL</small>
+          <div class="work-streak-row"><span>🔥 RACHA ACTUAL <b id="workStreakValue">0 🔥</b></span><span id="workBestStreak">RÉCORD 0</span><span id="workBestScore">RÉCORD 0 PTS</span></div>
         </div>
         <div class="work-badges-panel"><div><small>COLECCIÓN DEL OPERADOR</small><strong>Insignias de mérito</strong></div><div class="work-badges" id="workBadges"></div></div>
         <div class="work-preview" id="workPreview" hidden aria-live="polite">
