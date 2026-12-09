@@ -73,6 +73,7 @@
   const byId=id=>document.getElementById(id);
   function saveDemo(){try{localStorage.setItem(demoKey,JSON.stringify(demo));}catch(_){}}
   function renderDemo(){
+    syncDaily();
     if(byId("balance")) byId("balance").textContent=String(demo.balance);
     if(byId("workEnergyValue")) byId("workEnergyValue").textContent=String(demo.energy);
     if(byId("workCompletedCount")) byId("workCompletedCount").textContent=demo.completed.length+" COMPLETADAS";
@@ -88,7 +89,7 @@
     if(byId("dailyWorkStatus"))byId("dailyWorkStatus").textContent=demo.dailyDone?"DESAFÍO COMPLETADO · +25 XP":"COMPLETA ESTA ACTIVIDAD PARA GANAR +25 XP";
     if(byId("dailyWorkButton")){byId("dailyWorkButton").disabled=!!demo.dailyDone;byId("dailyWorkButton").textContent=demo.dailyDone?"COMPLETADO ✓":"JUGAR DESAFÍO ↗";}
     if(byId("workBadges"))byId("workBadges").innerHTML=badgeCatalog.map(b=>'<span class="work-badge '+((demo.badges||[]).includes(b.id)?"earned":"")+'"><b>'+b.icon+'</b><small>'+b.name+'</small></span>').join("");
-    if(byId("workTestLogBody")) byId("workTestLogBody").innerHTML=demo.history.length?demo.history.slice().reverse().slice(0,6).map(x=>'<div class="work-log-entry"><span>✓</span><div><strong>'+escapeText(x.task)+'</strong><small>'+escapeText(x.job)+' · '+escapeText(x.when)+'</small></div><b>+'+x.reward+' US</b></div>').join(""):"Aún no has completado ninguna jornada de prueba.";
+    if(byId("workTestLogBody")) byId("workTestLogBody").innerHTML=demo.history.length?demo.history.slice().reverse().slice(0,6).map(x=>'<div class="work-log-entry"><span>✓</span><div><strong>'+escapeText(x.task)+'</strong><small>'+escapeText(x.job)+' · '+escapeText(x.when)+' · '+(x.accuracy??"—")+'% precisión · '+(x.elapsed??"—")+' s · +'+(x.xp??0)+' XP</small></div><b>+'+x.reward+' US</b></div>').join(""):"Aún no has completado ninguna jornada de prueba.";
     document.querySelectorAll(".work-card").forEach(card=>{const button=card.querySelector("[data-work]");if(button)button.disabled=running;});
     const start=byId("startWorkButton"); if(start){start.disabled=running||!selectedTask||!selectedJob||demo.energy<workCatalog[selectedJob].energy;start.textContent=running?"RETO EN CURSO…":(!selectedTask?"ELIGE UNA ACTIVIDAD":(demo.energy<workCatalog[selectedJob].energy?"ENERGÍA INSUFICIENTE":"INICIAR MINIJUEGO ↗"));}
     if(byId("workTimer")) byId("workTimer").textContent=running?remaining+" s":(gameTimers[gameMode]||20)+" s";
