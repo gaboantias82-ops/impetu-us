@@ -81,7 +81,7 @@
 
 
       <section class="section-block business-view panel" id="businessView" hidden>
-        <div class="section-heading"><div><p class="eyebrow">CONSTRUYE TU IMPERIO</p><h2>Distrito empresarial</h2></div><span class="phase-tag">MODO DEMO</span></div>
+        <div class="section-heading"><div><p class="eyebrow">CONSTRUYE TU IMPERIO</p><h2>Distrito empresarial</h2></div><span class="phase-tag">ECONOMÍA DEL JUEGO</span></div>
         <p class="business-intro">Empieza desde cero, adquiere empresas y mejora sus niveles. Tus compras, ingresos y recompensas se validan y guardan en tu cuenta de Ímpetu US.</p>
         <div class="empire-future-hero">
           <div class="empire-future-copy">
@@ -139,7 +139,7 @@
           </div>
         </section>
         <section class="empire-missions panel">
-          <div class="empire-subhead"><div><p class="eyebrow">OBJETIVOS DE EXPANSIÓN</p><h3>Misiones empresariales</h3><p>Completa hitos para ganar recompensas de demostración.</p></div><span class="phase-tag">PROGRESO LOCAL</span></div>
+          <div class="empire-subhead"><div><p class="eyebrow">OBJETIVOS DE EXPANSIÓN</p><h3>Misiones empresariales</h3><p>Completa hitos para ganar recompensas dentro del juego.</p></div><span class="phase-tag">PROGRESO DE CUENTA</span></div>
           <div class="empire-mission-list">
             <article class="empire-mission" data-empire-mission="first"><span>01</span><div><b>Primer paso empresarial</b><small>Adquiere tu primer negocio.</small><div class="mission-track"><i id="missionFirstProgress"></i></div></div><strong>+80 US</strong><button data-claim-mission="first">RECLAMAR</button></article>
             <article class="empire-mission" data-empire-mission="district"><span>02</span><div><b>Expande el distrito</b><small>Adquiere 3 negocios diferentes.</small><div class="mission-track"><i id="missionDistrictProgress"></i></div></div><strong>+180 US</strong><button data-claim-mission="district">RECLAMAR</button></article>
@@ -147,8 +147,8 @@
           </div>
         </section>
         <div class="empire-social-grid">
-          <section class="empire-alliance panel"><p class="eyebrow">RED DE EMPRESARIOS</p><h3>Alianzas empresariales</h3><p>Prepara tu insignia de alianza. La conexión entre jugadores se activará cuando exista el sistema de cuentas y servidor.</p><div class="alliance-emblem">✦</div><strong id="allianceStatus">SIN ALIANZA</strong><button id="allianceCreate">CREAR ALIANZA DE PRUEBA</button><small>Modo local de demostración · No conecta jugadores reales.</small></section>
-          <section class="empire-event panel"><p class="eyebrow">EVENTO DE EXPANSIÓN</p><h3>Operación Ciudad Futuro</h3><span class="event-countdown">EVENTO DE DEMOSTRACIÓN</span><p>Adquiere al menos 2 negocios y reclama un impulso de capital para tu próxima expansión.</p><div class="event-progress"><i id="eventProgress"></i></div><b id="eventProgressText">0 / 2 negocios</b><button id="eventClaim">RECLAMAR +120 US</button><small id="eventStatus">Recompensa de prueba · Una vez por perfil local.</small></section>
+          <section class="empire-alliance panel"><p class="eyebrow">RED DE EMPRESARIOS</p><h3>Alianzas empresariales</h3><p>Crea una alianza, invita jugadores y construye tu red empresarial desde la comunidad.</p><div class="alliance-emblem">✦</div><strong id="allianceStatus">SIN ALIANZA</strong><button id="allianceCreate">GESTIONAR ALIANZAS</button><small>Alianzas conectadas a cuentas verificadas de Telegram.</small></section>
+          <section class="empire-event panel"><p class="eyebrow">EVENTO DE EXPANSIÓN</p><h3>Operación Ciudad Futuro</h3><span class="event-countdown">EVENTO DE EXPANSIÓN</span><p>Adquiere al menos 2 negocios y reclama un impulso de capital para tu próxima expansión.</p><div class="event-progress"><i id="eventProgress"></i></div><b id="eventProgressText">0 / 2 negocios</b><button id="eventClaim">RECLAMAR +120 US</button><small id="eventStatus">Recompensa única por cuenta.</small></section>
         </div>
         <div class="empire-overview">
           <div><small>CAPITAL DISPONIBLE</small><strong><span id="empireBalance">500</span> US</strong></div>
@@ -193,7 +193,7 @@
 <article class="business-card empire-card" data-empire-card="tower">
 <div class="business-art empire-art tower-art"><span>🏢</span><i></i><i></i><i></i><small class="empire-art-label">ÍMPETU</small></div>
 <div class="business-info"><span class="business-type">GRAN EMPRESA</span><h3>Torre corporativa</h3><p>El símbolo de un imperio empresarial.</p><div class="business-numbers"><span>INVERSIÓN<strong>3500 US</strong></span><span>INGRESO BASE<strong>180 US/h</strong></span></div><div class="empire-card-state" data-empire-state="tower">DISPONIBLE</div><button class="business-detail" data-empire-action="buy" data-empire-id="tower">ADQUIRIR NEGOCIO ↗</button></div></article></div>
-        <p class="business-footnote">ECONOMÍA DE DEMOSTRACIÓN: las compras, mejoras e ingresos solo modifican el saldo local de este navegador. No son dinero real, no se transfieren y no se pueden retirar.</p>
+        <p class="business-footnote">Las monedas US son unidades internas de progreso. No representan efectivo ni se pueden retirar como dinero.</p>
         <button class="back-home" data-action="inicio">← VOLVER AL CENTRO DE OPERACIONES</button>
       </section>
       <section class="section-block energy-view panel" id="energyView" hidden>
@@ -208,13 +208,13 @@
             <div class="energy-label"><span>RESERVA GRATUITA</span><strong>100 / 100</strong></div>
             <div class="energy-track"><span></span></div>
             <p>Recuperación automática propuesta: <b>+10 puntos por hora</b>, hasta alcanzar el máximo.</p>
-            <span class="energy-demo">EJEMPLO VISUAL · SIN DATOS REALES AÚN</span>
+            <span class="energy-demo">ENERGÍA DE TU CUENTA</span>
           </div>
         </div>
         <div class="energy-reserve">
           <div class="reserve-symbol">✦</div>
           <div><small>RESERVA DE RECARGA</small><strong>0 puntos</strong><p>Las recargas opcionales se guardarán por separado para no desperdiciarlas.</p></div>
-          <span class="reserve-tag">PRÓXIMAMENTE</span>
+          <span class="reserve-tag">RECARGAS NO DISPONIBLES</span>
         </div>
         <div class="energy-rules">
           <h3>Cómo funcionará</h3>
@@ -225,7 +225,7 @@
         <div class="energy-packs">
           <div><p class="eyebrow">RECARGAS OPCIONALES</p><h3>Potencia extra</h3></div>
           <div class="energy-pack-grid">
-            <div class="energy-pack"><strong>+50</strong><small>ENERGÍA</small><span>Próximamente</span></div>
+            <div class="energy-pack"><strong>+50</strong><small>ENERGÍA</small><span>No disponible</span></div>
             <div class="energy-pack"><strong>+150</strong><small>ENERGÍA</small><span>Próximamente</span></div>
             <div class="energy-pack"><strong>+300</strong><small>ENERGÍA</small><span>Próximamente</span></div>
           </div>
@@ -288,7 +288,7 @@
         </div>
         <div class="work-badges-panel"><div><small>COLECCIÓN DEL OPERADOR</small><strong>Insignias de mérito</strong></div><div class="work-badges" id="workBadges"></div></div>
         <div class="work-preview" id="workPreview" hidden aria-live="polite">
-          <div class="work-preview-head"><span class="work-preview-orbit">⚒</span><div><small>SIMULADOR INTERACTIVO DE JORNADA</small><h3 id="workPreviewTitle">Tu próxima actividad</h3></div><span class="work-preview-tag">MODO PRUEBA</span></div>
+          <div class="work-preview-head"><span class="work-preview-orbit">⚒</span><div><small>SIMULADOR INTERACTIVO DE JORNADA</small><h3 id="workPreviewTitle">Tu próxima actividad</h3></div><span class="work-preview-tag">JORNADA ÍMPETU</span></div>
           <p id="workPreviewText">Selecciona una jornada para comenzar.</p>
           <div class="work-task-picker" id="workTaskPicker"></div>
           <div class="work-arcade" id="workArcade">
@@ -302,12 +302,12 @@
             <div class="arcade-progress"><i id="arcadeProgress"></i></div>
             <p class="arcade-instruction">Cada nivel tiene un desafío distinto. Completa el objetivo antes de que el tiempo llegue a cero.</p>
           </div>
-          <div class="work-run-meta"><span>TIEMPO DE PRUEBA <b id="workTimer">20 s</b></span><span>ENERGÍA <b id="workEnergyCost">—</b></span><span>RECOMPENSA <b id="workReward">—</b></span></div>
-          <div class="work-run-actions"><button class="work-button" id="startWorkButton" disabled>ELIGE UNA ACTIVIDAD</button><button class="work-reset-button" id="resetWorkButton" type="button">REINICIAR PRUEBA</button></div>
-          <div class="work-preview-foot" id="workPreviewFoot">Modo de prueba local: los US y la energía son datos de demostración de este navegador. No representan dinero ni se pueden retirar.</div>
+          <div class="work-run-meta"><span>DURACIÓN <b id="workTimer">20 s</b></span><span>ENERGÍA <b id="workEnergyCost">—</b></span><span>RECOMPENSA <b id="workReward">—</b></span></div>
+          <div class="work-run-actions"><button class="work-button" id="startWorkButton" disabled>ELIGE UNA ACTIVIDAD</button><button class="work-reset-button" id="resetWorkButton" type="button">REINICIAR JORNADA</button></div>
+          <div class="work-preview-foot" id="workPreviewFoot">Las jornadas se validan en tu cuenta. Los US son puntos internos del juego y no equivalen a dinero retirable.</div>
         </div>
-        <div class="work-test-log" id="workTestLog"><div class="work-test-log-head"><div><small>CONTROL DE CALIDAD</small><h3>Registro de tus jornadas</h3></div><span id="workCompletedCount">0 COMPLETADAS</span></div><div class="work-test-log-body" id="workTestLogBody">Aún no has completado ninguna jornada de prueba.</div></div>
-        <div class="work-note"><span>ⓘ</span><p>Modo arcade de prueba: superar el reto añade US ficticios al saldo local y consume energía de prueba. No son fondos reales ni retirables; el servidor seguro validará las jornadas en una fase posterior.</p></div>
+        <div class="work-test-log" id="workTestLog"><div class="work-test-log-head"><div><small>CONTROL DE CALIDAD</small><h3>Registro de tus jornadas</h3></div><span id="workCompletedCount">0 COMPLETADAS</span></div><div class="work-test-log-body" id="workTestLogBody">Aún no has completado ninguna jornada.</div></div>
+        <div class="work-note"><span>ⓘ</span><p>Cada jornada válida se registra en tu cuenta y actualiza tu energía y progreso. Los US son puntos internos del juego, no efectivo.</p></div>
         <button class="back-home" data-action="inicio">← VOLVER AL CENTRO DE OPERACIONES</button>
       </section>
 
@@ -327,21 +327,21 @@
         <p class="missions-footnote" id="missionNote">El progreso se consulta desde tu cuenta.</p>
         <div class="mission-category funded-mission-category">
           <div class="mission-category-head"><div><p class="eyebrow">PRÓXIMAMENTE</p><h3>Retos diarios, semanales y patrocinados</h3></div><span>NO ACTIVADOS</span></div>
-          <p class="missions-intro">Se habilitarán cuando sus condiciones, validación y presupuesto estén conectados al servidor. No mostramos botones de reclamo para objetivos que todavía no registran progreso.</p>
+          <p class="missions-intro">Los nuevos retos se incorporarán cuando sus reglas y recompensas estén configuradas y verificadas en el servidor.</p>
         </div>
         <button class="back-home" data-action="inicio">← VOLVER AL INICIO</button>
       </section>
 
-      <div class="notice" data-home-content><span>ⓘ</span><p>Esta es una versión visual de demostración. Las monedas, progresos y premios reales se activarán al conectar el servidor seguro del juego.</p></div>
+      <div class="notice" data-home-content><span>ⓘ</span><p>Tu progreso se sincroniza con tu cuenta. Las monedas US son puntos internos del juego y no representan dinero en efectivo.</p></div>
 
       <section class="section-block rewards-view panel" id="rewardsView" hidden>
-        <div class="section-heading"><div><p class="eyebrow">PREMIOS Y LOGROS</p><h2>Centro de recompensas</h2></div><span class="phase-tag">EN DESARROLLO</span></div>
+        <div class="section-heading"><div><p class="eyebrow">PREMIOS Y LOGROS</p><h2>Centro de recompensas</h2></div><span class="phase-tag">LOGROS Y RECOMPENSAS</span></div>
         <p class="tab-intro">Aquí encontrarás los premios, logros y reconocimientos de ÍMPETU US. Las recompensas financiadas se publicarán únicamente cuando sus fondos estén confirmados y reservados.</p>
-        <div class="withdrawal-preview"><div><span class="holo-icon">✧</span><div><small>RECOMPENSAS</small><h3>Tu progreso, tus logros</h3><p>Consulta tus objetivos y participa en eventos cuando estén disponibles. Esta versión es una demostración y todavía no entrega premios reales.</p></div></div><div class="withdrawal-status">PREMIOS CANJEABLES NO ACTIVADOS</div></div>
+        <div class="withdrawal-preview"><div><span class="holo-icon">✧</span><div><small>RECOMPENSAS</small><h3>Tu progreso, tus logros</h3><p>Tus logros y avances se registran en el juego. Las recompensas canjeables se anunciarán cuando cuenten con fondos confirmados.</p></div></div><div class="withdrawal-status">RECOMPENSAS CANJEABLES EN PREPARACIÓN</div></div>
         <button class="back-home" data-action="inicio">← VOLVER AL INICIO</button>
       </section>
       <section class="section-block withdrawals-view panel" id="withdrawalsView" hidden>
-        <div class="section-heading"><div><p class="eyebrow">ECONOMÍA · CONVERSIÓN Y TESORERÍA</p><h2>Retiros y cofres</h2></div><span class="phase-tag">SISTEMA EN PREPARACIÓN</span></div>
+        <div class="section-heading"><div><p class="eyebrow">ECONOMÍA · CONVERSIÓN Y TESORERÍA</p><h2>Retiros y cofres</h2></div><span class="phase-tag">TESORERÍA EN CONFIGURACIÓN</span></div>
         <p class="tab-intro">ÍMPETU US mantiene dos conceptos separados: las monedas US para progresar dentro del juego y el módulo de conversión/retiros, que se habilitará cuando la tesorería y las verificaciones estén operativas.</p>
         <div class="balance-separation">
           <article><small>MONEDA DEL JUEGO</small><strong>US · saldo interno</strong><p>Se utiliza para inversiones, mejoras y progreso dentro de ÍMPETU US.</p><span>ECONOMÍA INTERNA DEL JUEGO</span></article>
@@ -378,8 +378,8 @@
       </section>
       
       <section class="section-block market-view panel" id="marketView" hidden>
-        <div class="section-heading"><div><p class="eyebrow">CENTRO COMERCIAL · ÍMPETU</p><h2>Mercado Ímpetu</h2></div><span class="phase-tag">MERCADO · DEMO LOCAL</span></div>
-        <p class="tab-intro">Colecciona, evoluciona y comercia artículos. Esta versión es una simulación local: todavía no conecta jugadores ni mueve dinero real.</p>
+        <div class="section-heading"><div><p class="eyebrow">CENTRO COMERCIAL · ÍMPETU</p><h2>Mercado Ímpetu</h2></div><span class="phase-tag">MERCADO DE JUGADORES</span></div>
+        <p class="tab-intro">Colecciona, evoluciona y comercia artículos. Las compras y publicaciones entre jugadores se registran en tu cuenta mediante el servidor.</p>
         <div id="marketMount"></div>
         <button class="back-home" data-action="inicio">← VOLVER AL INICIO</button>
       </section>
@@ -427,7 +427,7 @@
       </section>
 
       <section class="section-block futuristic-view panel" id="tasksView" hidden>
-        <div class="section-heading"><div><p class="eyebrow">CENTRO DE OPORTUNIDADES</p><h2>Actividades y comunidad</h2></div><span class="phase-tag">VITRINA DEMO</span></div>
+        <div class="section-heading"><div><p class="eyebrow">CENTRO DE OPORTUNIDADES</p><h2>Actividades y comunidad</h2></div><span class="phase-tag">COMUNIDAD Y REFERIDOS</span></div>
         <div class="ads-hero holo-panel" hidden>
           <span class="ads-orb">◈</span><p class="eyebrow">CONTENIDO PATROCINADO</p>
           <h3>Misiones de marcas<br><b>en un solo lugar.</b></h3>
@@ -442,7 +442,7 @@
         </div>
         <div class="futuristic-subpanel"><span class="holo-icon">⚖</span><div><strong>Reglas claras</strong><p>Las recompensas, límites diarios, verificación y privacidad se definirán antes de activar campañas. Ninguna tarea de esta maqueta genera dinero ni monedas.</p></div></div>
         <div class="task-referral-block holo-panel">
-          <div class="task-referral-heading"><span class="task-referral-icon">♧</span><div><small>CRECE CON TU COMUNIDAD</small><h3>Sistema de referidos</h3></div><span class="task-referral-tag">AL FINAL · DEMO</span></div>
+          <div class="task-referral-heading"><span class="task-referral-icon">♧</span><div><small>CRECE CON TU COMUNIDAD</small><h3>Sistema de referidos</h3></div><span class="task-referral-tag">PROGRAMA DE REFERIDOS</span></div>
           <p class="task-referral-lead">Invita personas reales a ÍMPETU US y consulta el recorrido de cada invitación, desde el registro hasta la validación de una posible recompensa.</p>
           <div class="task-referral-code"><small>TU ENLACE PERSONAL</small><strong>SE GENERARÁ AL ACTIVAR TU CUENTA</strong><span>También tendrás un código corto para compartir.</span></div>
           <div class="task-referral-stats">
@@ -466,7 +466,7 @@
             <div><strong>Recompensas transparentes</strong><p>Mostraremos por separado los premios pendientes, aprobados y entregados. El monto, el límite de invitaciones y los requisitos exactos se publicarán antes de activar el programa.</p></div>
             <div><strong>Protección contra trampas</strong><p>No se premiarán cuentas duplicadas, invitaciones propias, bots ni registros falsos. Las decisiones quedarán registradas para evitar pagos repetidos.</p></div>
           </div>
-          <p class="task-referral-note">VERSIÓN DEMO: todavía no se generan enlaces personales ni se acreditan monedas o dinero. El sistema real necesitará validación en el servidor y un historial verificable.</p>
+          <p class="task-referral-note">Los códigos y las invitaciones se validan desde el servidor. Las recompensas se acreditan solo cuando se cumplen las condiciones publicadas.</p>
         </div>
         <button class="back-home" data-action="inicio">← VOLVER AL INICIO</button>
       </section>
