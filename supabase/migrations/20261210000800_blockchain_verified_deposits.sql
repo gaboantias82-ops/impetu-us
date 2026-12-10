@@ -1,5 +1,7 @@
 -- Replace client-supplied verification flags with server-verified chain evidence.
 begin;
+-- Remove the legacy RPC that trusted client-supplied verification booleans.
+drop function if exists public.impetu_review_deposit(uuid,uuid,boolean,boolean,boolean,boolean,integer,text);
 alter table public.deposit_requests add column if not exists verification_evidence jsonb not null default '{}'::jsonb;
 
 create or replace function public.impetu_review_deposit(
