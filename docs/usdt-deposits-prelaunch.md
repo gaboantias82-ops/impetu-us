@@ -21,7 +21,7 @@ USDT deposits are credited to `cash_wallets.available_balance` and `cash_ledger_
 `deposit_intake_enabled=false` and `auto_credit_enabled=false`. Public deposit submissions remain blocked until the receiving addresses are confirmed inside BingX and the complete flow is tested in staging.
 
 ## Verification boundary
-The current review workflow is manual. It requires an authorized reviewer to attest that the TXID exists, the chain is correct, the exact USDT token contract and receiving address match, the amount is correct, and the configured confirmation threshold has been reached. The API does not independently query TRON or BNB Smart Chain. Do not enable automatic credit until a trusted chain indexer/provider performs these checks server-side and is covered by replay, reorg, and duplicate-event tests.
+The current review workflow is manual. The 20 TRC20 / 15 BEP20 confirmation values are provisional defaults, not universal finality guarantees; tune them to the selected blockchain data provider and operational risk policy. It requires an authorized reviewer to attest that the TXID exists, the chain is correct, the exact USDT token contract and receiving address match, the amount is correct, and the configured confirmation threshold has been reached. The API does not independently query TRON or BNB Smart Chain. Do not enable automatic credit until a trusted chain indexer/provider performs these checks server-side and is covered by replay, reorg, and duplicate-event tests.
 
 ## Before launch
 1. Confirm both receiving addresses and network labels in BingX.
