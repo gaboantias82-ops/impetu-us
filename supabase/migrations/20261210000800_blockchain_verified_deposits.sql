@@ -41,10 +41,17 @@ begin
  if not found then raise exception 'Configuración de tesorería no disponible'; end if;
  v_min_confirmations:=case when v_req.network='TRC20' then v_cfg.min_trc20_confirmations else v_cfg.min_bep20_confirmations end;
  if p_confirmations is null or p_confirmations<v_min_confirmations then raise exception 'Confirmaciones insuficientes'; end if;
- if p_verification_source not in('trongrid_solidified_trc20','bsc_json_rpc_receipt') then raise exception 'Fuente blockchain no autorizada'; end if;
+ if p_verification_source is null
+   or (v_req.network='TRC20' and p_verification_source<>'trongrid_solidified_trc20')
+   or (v_req.network='BEP20' and p_verification_source<>'bsc_json_rpc_receipt') then
+   raise exception 'Fuente blockchain no autorizada para esta red';
+ end if;
  if coalesce((p_verification_evidence->>'verified')::boolean,false) is not true
    or p_verification_evidence->>'txHash'<>v_req.tx_hash
    or p_verification_evidence->>'network'<>case when v_req.network='TRC20' then 'TRC20' else 'BEP20' end
+   or lower(p_verification_evidence->>'recipient')<>lower(case when v_req.network='TRC20' then v_cfg.trc20_address else v_cfg.bep20_address end)
+   or lower(p_verification_evidence->>'tokenContract')<>lower(case when v_req.network='TRC20' then 'TR7NHqjeKQxGTCi8q8ZY4pL8otSzgjLj6t' else '0x55d398326f99059fF775485246999027B3197955' end)
+   or (p_verification_evidence->>'amount')::numeric<>v_req.amount_usdt
    or (p_verification_evidence->>'confirmations')::integer<p_confirmations then
    raise exception 'Evidencia blockchain incompleta o inconsistente';
  end if;
