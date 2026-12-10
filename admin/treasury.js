@@ -17,7 +17,8 @@ async function load(){
  if(busy)return; busy=true; setMessage("actionMsg","Actualizando…");
  try{
   const [summary,queue,payouts]=await Promise.all([call("treasury_summary"),call("deposit_queue"),call("payout_queue")]);
-  $("pendingCount").textContent=summary.data.pendingDeposits;\n  $("openPayouts").textContent=summary.data.openPayouts;
+  $("pendingCount").textContent=summary.data.pendingDeposits;
+  $("openPayouts").textContent=summary.data.openPayouts;
   $("available").textContent=money(summary.data.playerAvailableUsdt);
   $("pendingBalance").textContent=money(summary.data.playerPendingUsdt);
   const host=$("queue"); host.replaceChildren();
