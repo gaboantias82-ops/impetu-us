@@ -61,14 +61,20 @@
       if (fallback) fallback.style.visibility = "hidden";
     }
     window.IMPETU_ACCOUNT = {
-      playerId: result.player_id,
-      displayName: name,
-      balanceUS: result.balance_us,
-      isNewPlayer: result.is_new_player,
-      welcomeCreditUS: result.welcome_credit_us,
-      authenticated: true,
+      playerId: result.player_id, displayName: name, balanceUS: result.balance_us,
+      isNewPlayer: result.is_new_player, welcomeCreditUS: result.welcome_credit_us, authenticated: true,
+    };
+    window.IMPETU_API = async (action, payload = {}, requestId = null) => {
+      const { data: sessionData, error: sessionError } = await supabase.auth.getSession();
+      const accessToken = sessionData?.session?.access_token;
+      if (sessionError || !accessToken) throw new Error("La sesión no está activa. Reabre Ímpetu US desde Telegram.");
+      const response = await fetch(config.gameApiUrl, {method:"POST",headers:{"Content-Type":"application/json","apikey":config.anonKey,"Authorization":`Bearer ${accessToken}`},body:JSON.stringify({action,payload,requestId})});
+      const body = await response.json();
+      if (!response.ok || !body.ok) throw new Error(body.error || "No se pudo completar la operación.");
+      return body.data;
     };
     setStatus("CUENTA VERIFICADA");
+    window.dispatchEvent(new Event("impetu:account-ready"));
     if (telegram.HapticFeedback) telegram.HapticFeedback.notificationOccurred("success");
   };
 
