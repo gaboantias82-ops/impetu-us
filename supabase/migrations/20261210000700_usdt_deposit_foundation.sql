@@ -32,6 +32,7 @@ revoke all on public.treasury_config from anon, authenticated;
 grant select, insert, update, delete on public.treasury_config to service_role;
 
 alter table public.deposit_requests
+  add column if not exists admin_note text,
   add column if not exists verified_confirmations integer not null default 0,
   add column if not exists verified_at timestamptz,
   add column if not exists verification_source text,
