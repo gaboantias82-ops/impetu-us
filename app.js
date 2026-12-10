@@ -99,7 +99,7 @@
       recompensas:"Centro de recompensas y economía.",
       mercado:"Mercado de jugadores.",
       perfil:"Tu perfil de jugador.",
-      tareas:"Tareas y anuncios: vitrina de demostración.",
+      tareas:"Centro de oportunidades y referidos.",
       patrocinadores:"Centro de patrocinadores: integraciones pendientes de aprobación.",
       comunidad:"Comunidad global conectada al servidor.",
       retiros:"Consulta las condiciones previstas. Los pagos siguen desactivados."
@@ -418,7 +418,7 @@
     const code=byId("referralCode");if(code)code.textContent=communityData.referral_code||"—";
     const stats=byId("referralStats");if(stats)stats.textContent=(communityData.referral_count||0)+" invitados · "+(communityData.qualified_referrals||0)+" cualificados";
     const alliance=byId("allianceSummary"),a=communityData.alliance;
-    if(alliance){alliance.textContent=a&&a.id?"ALIANZA: "+a.name+" · "+a.members+" miembros · INVITACIÓN "+a.invite_code:"Todavía no perteneces a una alianza.";}
+    if(alliance){alliance.textContent=a&&a.id?"ALIANZA: "+a.name+" · "+a.members+" miembros · INVITACIÓN "+a.invite_code:"Todavía no perteneces a una alianza.";} const empireAlliance=byId("allianceStatus");if(empireAlliance)empireAlliance.textContent=a&&a.id?a.name+" · "+a.members+" MIEMBROS":"SIN ALIANZA";
     if(byId("leaveAlliance"))byId("leaveAlliance").hidden=!(a&&a.id&&a.role!=="leader");
     if(byId("disbandAlliance"))byId("disbandAlliance").hidden=!(a&&a.id&&a.role==="leader");
     const select=byId("marketItemSelect");
@@ -522,7 +522,7 @@
     const config=workCatalog[job],preview=byId("workPreview");
     document.querySelectorAll(".work-card").forEach(card=>card.classList.toggle("is-selected",card.querySelector("[data-work]")?.dataset.work===job));
     byId("workPreviewTitle").textContent=job;
-    byId("workPreviewText").textContent="Selecciona una actividad concreta. Después podrás iniciar una jornada de prueba y observar su progreso.";
+    byId("workPreviewText").textContent="Selecciona una actividad y completa el desafío para registrar tu progreso.";
     byId("workTaskPicker").innerHTML=config.tasks.map((task,i)=>'<button type="button" class="work-task-choice" data-task-index="'+i+'"><span>0'+(i+1)+'</span>'+escapeText(task)+'<b>SELECCIONAR ↗</b></button>').join("");
     byId("arcadeMessage").textContent="PREPARA TU ESTRATEGIA";
     gameMode=job==="Trabajo básico"?"basic":job==="Trabajo profesional"?"pro":"expert";gameId=gameByTask[config.tasks[0]];renderReadyGame();
@@ -556,7 +556,7 @@
     const record={job:selectedJob,task:selectedTask,reward:config.reward,when:new Date().toLocaleString("es-ES")};
     demo.completed.push(record);demo.history.push(record);saveDemo();
     byId("workPreviewFoot").textContent="Resultado: +"+config.reward+" US en la billetera del juego. No representan dinero real ni son retirables.";
-    notify("Jornada completada: +"+config.reward+" US de prueba. Energía restante: "+demo.energy+".");
+    notify("Jornada completada: +"+config.reward+" US. Energía restante: "+demo.energy+".");
     renderDemo();
   }
 
@@ -815,7 +815,7 @@
     if(window.IMPETU_WORK_CHALLENGE){const challenge=window.IMPETU_WORK_CHALLENGE;window.IMPETU_WORK_CHALLENGE=null;runEconomyAction("work_cancel",{challenge_id:challenge});}
     demo={...demo,completed:[],history:[],xp:0,streak:0,bestStreak:0,bestScore:0,badges:[],lastWorkDate:"",dailyDate:localDateKey(),dailyDone:false};saveDemo();selectedJob=null;selectedTask=null;
     document.querySelectorAll(".work-card").forEach(card=>card.classList.remove("is-selected"));
-    byId("workPreview").hidden=true;notify("Prueba reiniciada. Saldo y energía de demostración restaurados.");renderDemo();
+    byId("workPreview").hidden=true;notify("Vista de jornada reiniciada. Tu saldo y energía de cuenta no se modificaron.");renderDemo();
   });
   renderDemo();
   renderMissions();
@@ -834,7 +834,7 @@
     byId("empireCollectButton")?.addEventListener("click",async()=>{
     const result=await runEconomyAction("business_collect");if(result)notify("Has cobrado "+result.amount+" US de tus empresas.");
   });
-  document.querySelectorAll("[data-mission]").forEach(button=>button.addEventListener("click",()=>notify(button.dataset.mission+": misión de demostración. Todavía no se registra progreso ni se entregan premios.")));
+  document.querySelectorAll("[data-mission]").forEach(button=>button.addEventListener("click",()=>notify(button.dataset.mission+": este objetivo aún no tiene validación activa.")));
   document.querySelectorAll("[data-reward]").forEach(button=>button.addEventListener("click",()=>notify("Esta campaña solo podrá activarse cuando su presupuesto esté confirmado y reservado.")));
   byId("profileRefresh")?.addEventListener("click",()=>refreshProfile(true));
   // La pestaña activa y el contenido se actualizan juntos para mantener cada sección independiente.
