@@ -2,6 +2,13 @@
 -- Additive and server-only. Does not create cash value or enable withdrawals.
 begin;
 
+alter table public.ledger_entries drop constraint if exists ledger_entries_entry_type_check;
+alter table public.ledger_entries add constraint ledger_entries_entry_type_check
+check (entry_type = any (array[
+ 'welcome_bonus','mission_reward','deposit','withdrawal','purchase','admin_adjustment',
+ 'work_reward','business_income','event_reward','market_purchase','market_trade','referral_reward'
+]::text[]));
+
 create table if not exists public.player_referral_codes (
   player_id uuid primary key references public.players(id) on delete restrict,
   code text not null unique,
