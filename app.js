@@ -687,8 +687,9 @@
       const rewardResult=await runEconomyAction("work_complete",{job:selectedJob,task:selectedTask,xp_bonus:xpEarned+(dailyBonus?25:0),challenge_id:window.IMPETU_WORK_CHALLENGE});
       if(!rewardResult){
         const failedChallenge=window.IMPETU_WORK_CHALLENGE;window.IMPETU_WORK_CHALLENGE=null;
-        if(failedChallenge)await runEconomyAction("work_cancel",{challenge_id:failedChallenge});
-        byId("arcadeMessage").textContent="RETO SUPERADO, PERO LA RECOMPENSA NO SE ACREDITÓ. LA SESIÓN SE CERRÓ; PUEDES INTENTARLO DE NUEVO.";
+        const cancelResult=failedChallenge?await runEconomyAction("work_cancel",{challenge_id:failedChallenge}):null;
+        const sessionMessage=cancelResult?"LA SESIÓN SE CERRÓ.":"LA SESIÓN SE LIBERARÁ AUTOMÁTICAMENTE EN UNOS MINUTOS.";
+        byId("arcadeMessage").textContent="RETO SUPERADO, PERO LA RECOMPENSA NO SE ACREDITÓ. "+sessionMessage+" PUEDES INTENTARLO DE NUEVO.";
         byId("workPreviewFoot").textContent="No se acreditó ninguna recompensa. Tu saldo y XP siguen siendo los confirmados por el servidor.";
         renderDemo();return;
       }
