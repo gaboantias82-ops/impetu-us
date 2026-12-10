@@ -5,8 +5,9 @@ begin;
 alter table public.ledger_entries drop constraint if exists ledger_entries_entry_type_check;
 alter table public.ledger_entries add constraint ledger_entries_entry_type_check
 check (entry_type = any (array[
- 'welcome_bonus','mission_reward','deposit','withdrawal','purchase','admin_adjustment',
- 'work_reward','business_income','event_reward','market_purchase','market_trade','referral_reward'
+ 'welcome_bonus','welcome_credit','mission_reward','deposit','withdrawal','purchase','admin_adjustment',
+ 'work_reward','business_income','event_reward','market_purchase','market_trade','referral_reward',
+ 'withdrawal_hold','withdrawal_release','withdrawal_paid','campaign_reward','migration_adjustment'
 ]::text[]));
 
 create table if not exists public.player_referral_codes (
@@ -78,7 +79,7 @@ create or replace function public.impetu_social_action(
 language plpgsql security definer set search_path=public,pg_temp as $$
 declare
   v_code text; v_referrer uuid; v_alliance public.player_alliances%rowtype;
-  v_listing public.player_market_listings%rowtype; v_state jsonb; v_inventory jsonb;
+  v_listing public.player_market_listings%rowtype; v_state public.game_states%rowtype; v_inventory jsonb;
   v_item text; v_qty integer; v_price bigint; v_fee bigint; v_net bigint;
   v_balance bigint; v_seller_balance bigint; v_count integer; v_name text;
   v_slug text; v_invite text; v_rows jsonb;
@@ -133,7 +134,15 @@ begin
     return jsonb_build_object('ok',true,'alliance_id',v_alliance.id,'name',v_alliance.name);
   elsif p_action='alliance_leave' then
     delete from public.player_alliance_members where player_id=p_player_id and role<>'leader';
-    if not found then raise exception 'El líder debe transferir el liderazgo antes de salir'; end if;
+    if not found then raise exception 'El líder debe cerrar la alianza o transferir el liderazgo antes de salir'; end if;
+    return jsonb_build_object('ok',true);
+  elsif p_action='alliance_disband' then
+    update public.player_alliances a set status='closed'
+      where a.id=(select alliance_id from public.player_alliance_members where player_id=p_player_id and role='leader')
+        and a.leader_player_id=p_player_id and a.status='active'
+      returning a.* into v_alliance;
+    if not found then raise exception 'Solo el líder puede cerrar su alianza'; end if;
+    delete from public.player_alliance_members where alliance_id=v_alliance.id;
     return jsonb_build_object('ok',true);
   elsif p_action='market_list' then
     v_item:=coalesce(p_payload->>'item_id','');
@@ -152,6 +161,7 @@ begin
     select * into v_listing from public.player_market_listings where id=(p_payload->>'listing_id')::uuid and seller_player_id=p_player_id and status='active' for update;
     if not found then raise exception 'Publicación no disponible'; end if;
     select * into v_state from public.game_states where player_id=p_player_id for update;
+    if not found then raise exception 'No se encontró tu inventario'; end if;
     v_inventory:=coalesce(v_state.state_data->'marketInventory','{}'::jsonb);
     v_inventory:=jsonb_set(v_inventory,array[v_listing.item_id],to_jsonb(coalesce((v_inventory->>v_listing.item_id)::integer,0)+1),true);
     update public.game_states set state_data=jsonb_set(state_data,'{marketInventory}',v_inventory,true),updated_at=now() where player_id=p_player_id;
@@ -161,13 +171,16 @@ begin
     select * into v_listing from public.player_market_listings where id=(p_payload->>'listing_id')::uuid and status='active' for update;
     if not found then raise exception 'La publicación ya no está disponible'; end if;
     if v_listing.seller_player_id=p_player_id then raise exception 'No puedes comprar tu propia publicación'; end if;
-    v_price:=v_listing.price_us; v_fee:=ceil(v_price*0.05)::bigint; v_net:=v_price-v_fee;
-    select balance_us into v_balance from public.wallets where player_id=p_player_id for update;
+    v_price:=v_listing.price_us; v_fee:=floor(v_price*0.05)::bigint; v_net:=v_price-v_fee;
+    perform 1 from public.wallets where player_id in (p_player_id,v_listing.seller_player_id) order by player_id for update;
+    select balance_us into v_balance from public.wallets where player_id=p_player_id;
     if v_balance is null or v_balance<v_price then raise exception 'Saldo insuficiente'; end if;
+    select balance_us into v_seller_balance from public.wallets where player_id=v_listing.seller_player_id;
+    if v_seller_balance is null then raise exception 'Billetera del vendedor no disponible'; end if;
     update public.wallets set balance_us=balance_us-v_price,updated_at=now() where player_id=p_player_id returning balance_us into v_balance;
     update public.wallets set balance_us=balance_us+v_net,updated_at=now() where player_id=v_listing.seller_player_id returning balance_us into v_seller_balance;
-    if v_seller_balance is null then raise exception 'Billetera del vendedor no disponible'; end if;
     select * into v_state from public.game_states where player_id=p_player_id for update;
+    if not found then raise exception 'No se encontró tu inventario'; end if;
     v_inventory:=coalesce(v_state.state_data->'marketInventory','{}'::jsonb);
     v_inventory:=jsonb_set(v_inventory,array[v_listing.item_id],to_jsonb(coalesce((v_inventory->>v_listing.item_id)::integer,0)+1),true);
     update public.game_states set state_data=jsonb_set(state_data,'{marketInventory}',v_inventory,true),updated_at=now() where player_id=p_player_id;
@@ -196,12 +209,14 @@ create or replace function public.impetu_qualify_referral()
 returns trigger language plpgsql security definer set search_path=public,pg_temp as $$
 declare v_ref public.player_referrals%rowtype; v_ref_balance bigint; v_player_balance bigint;
 begin
-  if new.amount_us<=0 or new.entry_type='referral_reward' then return new; end if;
+  if new.amount_us<=0 or new.entry_type not in ('work_reward','business_income','mission_reward','event_reward') then return new; end if;
   select * into v_ref from public.player_referrals where referred_player_id=new.player_id and status='pending' for update;
   if not found then return new; end if;
   update public.player_referrals set status='qualified',qualified_at=now() where id=v_ref.id;
   update public.wallets set balance_us=balance_us+100,updated_at=now() where player_id=v_ref.referrer_player_id returning balance_us into v_ref_balance;
+  if v_ref_balance is null then raise exception 'No se encontró la billetera del referente'; end if;
   update public.wallets set balance_us=balance_us+100,updated_at=now() where player_id=v_ref.referred_player_id returning balance_us into v_player_balance;
+  if v_player_balance is null then raise exception 'No se encontró la billetera del jugador referido'; end if;
   insert into public.ledger_entries(player_id,entry_type,amount_us,balance_after,description,idempotency_key,metadata)
   values(v_ref.referrer_player_id,'referral_reward',100,v_ref_balance,'Bono por referido cualificado','referral-referrer-'||v_ref.id,jsonb_build_object('referral_id',v_ref.id));
   insert into public.ledger_entries(player_id,entry_type,amount_us,balance_after,description,idempotency_key,metadata)
