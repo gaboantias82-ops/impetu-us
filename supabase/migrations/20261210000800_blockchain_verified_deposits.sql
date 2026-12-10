@@ -51,8 +51,10 @@ begin
  if coalesce((p_verification_evidence->>'verified')::boolean,false) is not true
    or (p_verification_evidence->>'txHash') is distinct from v_req.tx_hash
    or (p_verification_evidence->>'network') is distinct from case when v_req.network='TRC20' then 'TRC20' else 'BEP20' end
-   or lower(p_verification_evidence->>'recipient') is distinct from lower(case when v_req.network='TRC20' then v_cfg.trc20_address else v_cfg.bep20_address end)
-   or lower(p_verification_evidence->>'tokenContract') is distinct from lower(case when v_req.network='TRC20' then 'TR7NHqjeKQxGTCi8q8ZY4pL8otSzgjLj6t' else '0x55d398326f99059fF775485246999027B3197955' end)
+   or (v_req.network='TRC20' and (p_verification_evidence->>'recipient') is distinct from v_cfg.trc20_address)
+   or (v_req.network='BEP20' and lower(p_verification_evidence->>'recipient') is distinct from lower(v_cfg.bep20_address))
+   or (v_req.network='TRC20' and (p_verification_evidence->>'tokenContract') is distinct from 'TR7NHqjeKQxGTCi8q8ZY4pL8otSzgjLj6t')
+   or (v_req.network='BEP20' and lower(p_verification_evidence->>'tokenContract') is distinct from lower('0x55d398326f99059fF775485246999027B3197955'))
    or coalesce((p_verification_evidence->>'amount')::numeric,-1)<>v_req.amount_usdt
    or coalesce((p_verification_evidence->>'confirmations')::integer,-1)<p_confirmations then
    raise exception 'Evidencia blockchain incompleta o inconsistente';
