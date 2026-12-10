@@ -74,7 +74,7 @@
           <button class="action-card" data-action="mercado"><span class="action-icon">⇄</span><span class="action-title">Mercado</span><span class="action-desc">Intercambia con jugadores</span><b>EXPLORAR ↗</b></button>
           <button class="action-card" data-action="comunidad"><span class="action-icon">♛</span><span class="action-title">Comunidad</span><span class="action-desc">Referidos, alianzas y ranking global</span><b>ENTRAR ↗</b></button>
           <button class="action-card" data-action="recompensas"><span class="action-icon">✧</span><span class="action-title">Recompensas</span><span class="action-desc">Consulta premios y logros</span><b>DESCUBRIR ↗</b></button>
-          <button class="action-card" data-action="patrocinadores"><span class="action-icon">◈</span><span class="action-title">Patrocinadores</span><span class="action-desc">Ofertas y oportunidades verificadas</span><b>EXPLORAR ↗</b></button>
+          
           <button class="action-card energy-action" data-action="energia"><span class="action-icon">⚡</span><span class="action-title">Energía</span><span class="action-desc">Administra tu energía diaria</span><b>VER ENERGÍA ↗</b></button>
         </div>
       </section>
@@ -341,11 +341,22 @@
         <button class="back-home" data-action="inicio">← VOLVER AL INICIO</button>
       </section>
       <section class="section-block withdrawals-view panel" id="withdrawalsView" hidden>
-        <div class="section-heading"><div><p class="eyebrow">ECONOMÍA INTERNA · ÍMPETU</p><h2>Retiros y cofres</h2></div><span class="phase-tag">COFRES EN PREPARACIÓN</span></div>
-        <p class="tab-intro">Los US son monedas virtuales exclusivas de ÍMPETU US. No son dinero, no representan un depósito ni pueden convertirse a USDT o retirarse. Úsalas para invertir, mejorar tu imperio y progresar dentro del juego.</p>
-        <div class="balance-separation single-balance">
-          <article><small>MONEDA DEL JUEGO</small><strong>US · saldo interno</strong><p>Las monedas se utilizan únicamente para las funciones, mejoras, inversiones y recompensas disponibles dentro de ÍMPETU US.</p><span>SIN VALOR DE RETIRO EN DINERO REAL</span></article>
+        <div class="section-heading"><div><p class="eyebrow">ECONOMÍA · CONVERSIÓN Y TESORERÍA</p><h2>Retiros y cofres</h2></div><span class="phase-tag">SISTEMA EN PREPARACIÓN</span></div>
+        <p class="tab-intro">ÍMPETU US mantiene dos conceptos separados: las monedas US para progresar dentro del juego y el módulo de conversión/retiros, que se habilitará cuando la tesorería y las verificaciones estén operativas.</p>
+        <div class="balance-separation">
+          <article><small>MONEDA DEL JUEGO</small><strong>US · saldo interno</strong><p>Se utiliza para inversiones, mejoras y progreso dentro de ÍMPETU US.</p><span>ECONOMÍA INTERNA DEL JUEGO</span></article>
+          <article><small>CONVERSIÓN DE REFERENCIA</small><strong>1.000 US = 1 USDT</strong><p>Conversión prevista sobre saldo elegible. Retiro mínimo: 10 USDT brutos.</p><span>NO ACTIVADO TODAVÍA</span></article>
         </div>
+        <div class="withdrawal-preview">
+          <div><span class="holo-icon">⇧</span><div><small>RETIROS EN USDT</small><h3>Redes disponibles previstas</h3><p>El jugador podrá elegir una red para recibir su retiro en su propia dirección de billetera:</p><p><b>USDT · BEP20 (BNB Smart Chain)</b><br><b>USDT · TRC20 (TRON)</b></p></div></div>
+          <div class="withdrawal-status">PAGOS NO ACTIVADOS · VERIFICACIÓN PENDIENTE</div>
+        </div>
+        <div class="chest-disclosure withdrawal-fee-disclosure">
+          <strong>Reglas de retiro acordadas</strong>
+          <p><b>10 % de desbloqueo</b> sobre el monto solicitado + <b>20 % de mantenimiento</b> sobre el monto solicitado. Descuento total: 30 %; el jugador recibe el 70 % neto. Ejemplo: retiro bruto de 10 USDT → 1 USDT de desbloqueo + 2 USDT de mantenimiento → 7 USDT netos. El mínimo de solicitud es 10 USDT brutos.</p>
+          <p>Las dos deducciones porcentuales sustituyen los antiguos importes fijos de 1 y 2 USDT. No se aplica un reparto adicional del 50 % de beneficios.</p>
+        </div>
+        <p class="missions-footnote">El módulo es informativo por ahora: no acepta solicitudes ni envía criptomonedas. Antes de activarlo se conectará la tesorería, se validarán saldo y dirección, se verificará la red seleccionada y se registrará cada operación con comprobante/TXID.</p>
         <div class="chest-store">
           <div class="chest-store-heading"><div><small>TIENDA DE COFRES · 10 NIVELES</small><h3>Abre tu próximo impulso</h3><p>Cada cofre entrega una cantidad aleatoria de US dentro del rango publicado. El resultado se mostrará antes de confirmar y quedará registrado en tu historial.</p></div><span class="chest-emblem">✦</span></div>
           <div class="chest-disclosure"><strong>Probabilidad, transparencia y límite diario</strong><p>Todos los valores enteros dentro del rango de cada cofre tendrán la misma probabilidad. Cada jugador podrá comprar como máximo 3 unidades de cada nivel de cofre al día (hasta 30 cofres diarios si compra los 10 niveles). El límite se reinicia cada día. La recompensa es aleatoria y no garantiza recuperar el precio ni obtener ganancias. Los cofres y sus pagos todavía no están habilitados.</p></div>
@@ -415,7 +426,7 @@
         <button class="back-home" data-action="inicio">← VOLVER AL INICIO</button>
       </section>
 
-      <section class="section-block futuristic-view panel" id="tasksView" hidden>
+      <section class="section-block futuristic-view panel" id="tasksView" hidden aria-hidden="true">
         <div class="section-heading"><div><p class="eyebrow">CENTRO DE OPORTUNIDADES</p><h2>Tareas y anuncios</h2></div><span class="phase-tag">VITRINA DEMO</span></div>
         <div class="ads-hero holo-panel">
           <span class="ads-orb">◈</span><p class="eyebrow">CONTENIDO PATROCINADO</p>
@@ -460,7 +471,7 @@
         <button class="back-home" data-action="inicio">← VOLVER AL INICIO</button>
       </section>
 
-      <section class="section-block sponsor-center-view panel" id="sponsorsView" hidden>
+      <section class="section-block sponsor-center-view panel" id="sponsorsView" hidden aria-hidden="true">
         <div class="section-heading"><div><p class="eyebrow">CENTRO DE OPORTUNIDADES</p><h2>Patrocinadores</h2></div><span class="phase-tag">EN PREPARACIÓN</span></div>
         <p class="tab-intro">Aquí aparecerán campañas reales de empresas colaboradoras. Solo se habilitarán ofertas cuando el proveedor haya aprobado la cuenta, el seguimiento y las condiciones de recompensa.</p>
         <div class="sponsor-wallet-grid">
@@ -484,7 +495,7 @@
       <button class="nav-item" data-action="trabajar"><span>⚒</span><small>TRABAJO</small></button>
       <button class="nav-item" data-action="negocios"><span>▥</span><small>IMPERIO</small></button>
       <button class="nav-item" data-action="mercado"><span>⇄</span><small>MERCADO</small></button>
-      <button class="nav-item" data-action="patrocinadores"><span>◈</span><small>PATROCINIOS</small></button>
+      
       <button class="nav-item" data-action="retiros"><span>⇧</span><small>RETIROS</small></button>
     </nav>
   </div>
