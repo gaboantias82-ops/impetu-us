@@ -101,3 +101,13 @@ Estado: **PRELANZAMIENTO — NO PUBLICAR A PRODUCCIÓN TODAVÍA**
 - No hay administradores registrados en `admin_users`, no existe `treasury_config` y no está desplegada la Edge Function `deposit-api`.
 - No considerar el preview anterior como versión final: el último despliegue de auditoría encontrado corresponde al commit `0fe12092f6d194de9078fcf0a4540c816adaa7fe`, no al commit de referencia de este checkpoint.
 - Siguiente paso: consolidar las ramas/features aprobadas sin sobrescribir la auditoría, desplegar un preview del commit consolidado y ejecutar pruebas funcionales completas antes de producción.
+
+
+## Trabajo en curso — tesorería y conversión (2026-12-10)
+- Se corrigió en `index.html` la regla informativa de retiro: desbloqueo separado equivalente al 10% del importe bruto solicitado; mantenimiento del 20% sigue aplicado al bruto. Ejemplos: 10 USDT → 1 USDT aparte; 100 USDT → 10 USDT aparte.
+- Se reemplazaron los mensajes absolutos que describían US como puntos sin valor retirable por un texto condicionado: el saldo US podrá ser elegible para conversión a USDT cuando el sistema esté habilitado y se cumplan sus reglas. Esto no activa conversión ni promete pago automático.
+- Esta corrección está guardada en la rama de auditoría, commit `a4f3953d62318ffe659610aea871d01e2cad8d10`. No se ha validado todavía en preview.
+- **Blockchain y panel privado siguen pendientes de implementación y pruebas.** La rama `feat/usdt-deposits-prelaunch` contiene una base de intake y migración, pero el endpoint todavía acepta verificaciones manuales booleanas y no consulta TRON/BSC; no debe acreditar fondos. En Supabase siguen sin existir `treasury_config` ni `admin_users` poblado, y no está desplegada `deposit-api`.
+- Para completar el verificador: validar TX en exploradores/RPC de cada red, chain/token contract exacto, dirección receptora, evento Transfer, importe y decimales por red, éxito/finalidad, confirmaciones, duplicados e idempotencia; mantener el crédito automático apagado hasta pruebas.
+- Referencias de contratos a validar antes de fijarlos: TRON USDT TRC20 y BNB Smart Chain BEP20. BingX admite BEP20 según su documentación, pero el contrato/token que efectivamente se envía debe confirmarse para evitar acreditar tokens homónimos o incompatibles. La dirección receptora BEP20 del proyecto no es el contrato del token.
+- No incrementar el checkpoint a IMPETU-002 hasta completar y probar el verificador, el panel y las correcciones de interfaz en preview. No activar depósitos ni pagos reales.
