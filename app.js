@@ -225,6 +225,7 @@
     }
   }
   function setProfileStatus(value){const el=byId("profileSyncState");if(el)el.textContent=value;}
+  setInterval(async()=>{if(!serverReady||!views.perfil||views.perfil.hidden||profileBusy||serverActionBusy)return;try{const state=await window.IMPETU_API("load");applyServerState(state);if(profileData)profileData.energy=Number(state.energy??profileData.energy);renderProfile();}catch(error){console.warn("No se pudo actualizar la energía del perfil:",error);}},60000);
   async function runEconomyAction(action,payload={}){if(!serverReady||!window.IMPETU_API){notify("Verifica tu cuenta de Telegram para usar la billetera.");return null;}if(serverActionBusy){notify("Espera a que termine la operación anterior.");return null;}serverActionBusy=true;try{const data=await window.IMPETU_API(action,payload,crypto.randomUUID());applyServerState(data);saveDemo();renderProfile();if(views.perfil&&!views.perfil.hidden)refreshProfile(true);return data;}catch(error){notify(error.message||"No se pudo completar la operación.");return null;}finally{serverActionBusy=false;}}
   window.addEventListener("impetu:account-ready",async()=>{try{const data=await window.IMPETU_API("load");serverReady=true;applyServerState(data);renderDemo();renderProfile();loadCommunity();refreshProfile(true);notify("Billetera sincronizada con el servidor.");}catch(error){console.error("Ímpetu wallet sync:",error);notify("No se pudo sincronizar la billetera. Reintenta abrir el juego.");}});
   // MERCADO ÍMPETU · catálogo, colección, evolución y comercio de demostración local.
