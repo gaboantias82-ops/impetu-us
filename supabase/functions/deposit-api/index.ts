@@ -46,11 +46,18 @@ Deno.serve(async (req) => {
           db.from("deposit_requests").select("id", { count: "exact", head: true }).eq("status", "pending"),
           db.from("cash_payout_requests").select("id", { count: "exact", head: true }).in("status", ["requested", "under_review", "approved", "processing"]),
           db.from("cash_wallets").select("available_balance,pending_balance").eq("asset_code", "USDT"),
+          db.from("treasury_config").select("deposit_intake_enabled,auto_credit_enabled,min_trc20_confirmations,min_bep20_confirmations,trc20_address,bep20_address").eq("id", true).single(),
         ]);
-        if (pending.error || payouts.error || wallets.error) return reply({ error: "No se pudo cargar el resumen de tesorería." }, 500);
+        if (pending.error || payouts.error || wallets.error || !cfg.data) return reply({ error: "No se pudo cargar el resumen de tesorería." }, 500);
         const available = (wallets.data || []).reduce((n, w) => n + Number(w.available_balance || 0), 0);
         const pendingBalance = (wallets.data || []).reduce((n, w) => n + Number(w.pending_balance || 0), 0);
-        return reply({ ok: true, data: { pendingDeposits: pending.count || 0, openPayouts: payouts.count || 0, playerAvailableUsdt: available, playerPendingUsdt: pendingBalance } });
+        return reply({ ok: true, data: {
+          pendingDeposits: pending.count || 0, openPayouts: payouts.count || 0,
+          playerAvailableUsdt: available, playerPendingUsdt: pendingBalance,
+          depositIntakeEnabled: cfg.data.deposit_intake_enabled, autoCreditEnabled: cfg.data.auto_credit_enabled,
+          minTrc20Confirmations: cfg.data.min_trc20_confirmations, minBep20Confirmations: cfg.data.min_bep20_confirmations,
+          trc20Address: cfg.data.trc20_address, bep20Address: cfg.data.bep20_address,
+        } });
       }
       if (action === "deposit_queue") {
         const { data, error } = await db.from("deposit_requests")
