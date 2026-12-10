@@ -21,8 +21,8 @@
     "virtualGameWalletUnaffected": true
   },
   "notes": [
-    "Addresses supplied by the project owner; confirm both inside BingX before launch.",
-    "Manual review only in this version. A trusted blockchain data provider and chain/token validation are required before automatic credit can be enabled.",
+    Addresses supplied by the project owner; confirm both inside BingX before launch.",
+    "Confirmation counts are provisional defaults and must be calibrated to the chosen provider and risk policy. Manual review only in this version. A trusted blockchain data provider and chain/token validation are required before automatic credit can be enabled.",
     "No private keys, exchange credentials, or service-role keys belong in this file."
   ]
 }
