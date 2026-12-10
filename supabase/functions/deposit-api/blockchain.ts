@@ -138,9 +138,9 @@ async function verifyTron(input: Input) {
   const events = await eventsResponse.json();
   const record = (events.data || []).find((item: any) =>
     String(item.transaction_id).toLowerCase() === input.txHash.toLowerCase() &&
-    String(item.contract_address || item.caller_contract_address).toLowerCase() === contract.toLowerCase() &&
+    String(item.contract_address || item.caller_contract_address) === contract &&
     String(item.event_name) === "Transfer" &&
-    String(item.result?.to || "").toLowerCase() === input.recipient.toLowerCase()
+    String(item.result?.to || "") === input.recipient
   );
   if (!record) return fail("No existe evento Transfer del contrato USDT esperado hacia la dirección receptora");
   const amount = parseUnits(String(record.result?.value), 6);
