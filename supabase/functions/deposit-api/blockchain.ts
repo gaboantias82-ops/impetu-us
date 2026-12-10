@@ -14,6 +14,19 @@ type Input = {
 };
 const fail = (reason: string): VerificationResult => ({ verified: false, reason });
 
+function decodeAbiString(value: string): string {
+  const hex = value.toLowerCase().replace(/^0x/, "");
+  if (hex.length < 128) throw new Error("Metadatos BEP20 incompletos");
+  const offset = Number(BigInt("0x" + hex.slice(0, 64)));
+  if (!Number.isSafeInteger(offset) || offset < 0) throw new Error("Metadatos BEP20 no válidos");
+  const lengthStart = offset * 2;
+  const length = Number(BigInt("0x" + hex.slice(lengthStart, lengthStart + 64)));
+  const dataStart = lengthStart + 64;
+  if (!Number.isSafeInteger(length) || length < 0 || dataStart + length * 2 > hex.length) throw new Error("Metadatos BEP20 truncados");
+  const bytes = new Uint8Array(length);
+  for (let i = 0; i < length; i++) bytes[i] = parseInt(hex.slice(dataStart + i * 2, dataStart + i * 2 + 2), 16);
+  return new TextDecoder().decode(bytes);
+}
 function topicAddress(value: unknown) {
   const h = typeof value === "string" ? value.toLowerCase().replace(/^0x/, "") : "";
   return h.length === 64 ? "0x" + h.slice(24) : "";
@@ -53,6 +66,13 @@ async function verifyBsc(input: Input) {
   }
   const chainId = await bscRpc(rpcUrl, "eth_chainId", []);
   if (BigInt(chainId) !== 56n) return fail("El RPC no corresponde a BNB Smart Chain mainnet");
+  const [symbolHex, decimalsHex] = await Promise.all([
+    bscRpc(rpcUrl, "eth_call", [{ to: contract, data: "0x95d89b41" }, "latest"]),
+    bscRpc(rpcUrl, "eth_call", [{ to: contract, data: "0x313ce567" }, "latest"]),
+  ]);
+  if (decodeAbiString(String(symbolHex)).toUpperCase() !== "USDT" || BigInt(decimalsHex) !== 18n) {
+    return fail("El contrato BEP20 no coincide con USDT de 18 decimales");
+  }
   const [tx, receipt, latestHex] = await Promise.all([
     bscRpc(rpcUrl, "eth_getTransactionByHash", [input.txHash]),
     bscRpc(rpcUrl, "eth_getTransactionReceipt", [input.txHash]),
