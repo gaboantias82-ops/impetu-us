@@ -27,6 +27,35 @@ function decodeAbiString(value: string): string {
   for (let i = 0; i < length; i++) bytes[i] = parseInt(hex.slice(dataStart + i * 2, dataStart + i * 2 + 2), 16);
   return new TextDecoder().decode(bytes);
 }
+async function tronAddressHex(address: string): Promise<string> {
+  const candidate = address.startsWith("0x") ? address.slice(2) : address;
+  if (/^41[0-9a-f]{40}$/i.test(candidate)) return candidate.slice(2).toLowerCase();
+  if (/^[0-9a-f]{40}$/i.test(candidate)) return candidate.toLowerCase();
+  const alphabet = "123456789ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz";
+  let number = 0n;
+  for (const char of address) {
+    const digit = alphabet.indexOf(char);
+    if (digit < 0) throw new Error("Dirección TRON no válida");
+    number = number * 58n + BigInt(digit);
+  }
+  let hex = number.toString(16);
+  if (hex.length % 2) hex = "0" + hex;
+  hex = hex.padStart(50, "0");
+  const bytes = new Uint8Array(hex.match(/.{2}/g)!.map((part) => parseInt(part, 16)));
+  if (bytes.length !== 25) throw new Error("Longitud de dirección TRON no válida");
+  const payload = bytes.slice(0, 21);
+  const first = new Uint8Array(await crypto.subtle.digest("SHA-256", payload));
+  const second = new Uint8Array(await crypto.subtle.digest("SHA-256", first));
+  for (let i = 0; i < 4; i++) if (second[i] !== bytes[21 + i]) throw new Error("Checksum de dirección TRON no válido");
+  if (payload[0] !== 0x41) throw new Error("Prefijo de red TRON no válido");
+  return Array.from(payload.slice(1)).map((part) => part.toString(16).padStart(2, "0")).join("");
+}
+async function tronAddressMatches(a: unknown, b: string): Promise<boolean> {
+  if (typeof a !== "string") return false;
+  if (a === b) return true;
+  try { return await tronAddressHex(a) === await tronAddressHex(b); }
+  catch { return false; }
+}
 function topicAddress(value: unknown) {
   const h = typeof value === "string" ? value.toLowerCase().replace(/^0x/, "") : "";
   return h.length === 64 ? "0x" + h.slice(24) : "";
@@ -136,12 +165,16 @@ async function verifyTron(input: Input) {
   const eventsResponse = await fetch(eventsUrl, { headers });
   if (!eventsResponse.ok) return fail("No se pudieron consultar los eventos de la transacción en TRONGrid");
   const events = await eventsResponse.json();
-  const record = (events.data || []).find((item: any) =>
-    String(item.transaction_id).toLowerCase() === input.txHash.toLowerCase() &&
-    String(item.contract_address || item.caller_contract_address) === contract &&
-    String(item.event_name) === "Transfer" &&
-    String(item.result?.to || "") === input.recipient
-  );
+  let record: any = null;
+  for (const item of (events.data || [])) {
+    if (String(item.transaction_id).toLowerCase() !== input.txHash.toLowerCase() ||
+      String(item.event_name) !== "Transfer") continue;
+    if (await tronAddressMatches(item.contract_address || item.caller_contract_address, contract) &&
+      await tronAddressMatches(item.result?.to, input.recipient)) {
+      record = item;
+      break;
+    }
+  }
   if (!record) return fail("No existe evento Transfer del contrato USDT esperado hacia la dirección receptora");
   const amount = parseUnits(String(record.result?.value), 6);
   if (!amountMatches(amount, input.amount)) return fail("El importe recibido no coincide con la solicitud");
