@@ -145,6 +145,7 @@ Deno.serve(async (req) => {
       token_hash: link.properties.hashed_token,
       player_id: registration.player_id,
       display_name: displayName,
+      telegram_id: telegramIdText,
       balance_us: Number(registration.balance_us ?? 0),
       is_new_player: Boolean(registration.is_new_player),
       welcome_credit_us: registration.is_new_player ? 500 : 0,
