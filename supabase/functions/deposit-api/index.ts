@@ -42,7 +42,7 @@ Deno.serve(async (req) => {
         return reply({ error: "Solo tesorería autorizada puede acceder." }, 403);
       }
       if (action === "treasury_summary") {
-        const [pending, payouts, wallets] = await Promise.all([
+        const [pending, payouts, wallets, cfg] = await Promise.all([
           db.from("deposit_requests").select("id", { count: "exact", head: true }).eq("status", "pending"),
           db.from("cash_payout_requests").select("id", { count: "exact", head: true }).in("status", ["requested", "under_review", "approved", "processing"]),
           db.from("cash_wallets").select("available_balance,pending_balance").eq("asset_code", "USDT"),
