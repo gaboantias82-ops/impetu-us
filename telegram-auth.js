@@ -33,8 +33,7 @@
     if (!response.ok) throw new Error(result.error || "No se pudo verificar Telegram.");
 
     const { error: sessionError } = await supabase.auth.verifyOtp({
-      email: result.email,
-      token: result.token_hash,
+      token_hash: result.token_hash,
       type: "magiclink",
     });
     if (sessionError) throw new Error(sessionError.message);
