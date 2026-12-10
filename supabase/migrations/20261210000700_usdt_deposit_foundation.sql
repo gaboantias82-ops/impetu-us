@@ -1,5 +1,6 @@
 -- ÍMPETU US: USDT deposit intake foundation (prelaunch only).
--- This migration is stored in GitHub and is NOT applied to Supabase.
+-- Compatible with the live legacy schema and the repository's clean-install schema.
+-- Source only: do not apply until staging validation is complete.
 begin;
 
 create table if not exists public.treasury_config (
@@ -31,15 +32,50 @@ alter table public.treasury_config enable row level security;
 revoke all on public.treasury_config from anon, authenticated;
 grant select, insert, update, delete on public.treasury_config to service_role;
 
+-- Normalize both known deposit_requests layouts without dropping legacy columns.
 alter table public.deposit_requests
+  add column if not exists amount_usdt numeric(20,8),
+  add column if not exists tx_hash text,
+  add column if not exists credited_amount_usdt numeric(20,8),
   add column if not exists admin_note text,
   add column if not exists verified_confirmations integer not null default 0,
   add column if not exists verified_at timestamptz,
   add column if not exists verification_source text,
-  add column if not exists credited_ledger_entry_id bigint references public.ledger_entries(id);
+  add column if not exists credited_ledger_entry_id uuid
+    references public.cash_ledger_entries(id) on delete restrict;
 
-create unique index if not exists deposit_requests_tx_hash_unique
+do $$
+begin
+  if exists (select 1 from information_schema.columns
+    where table_schema='public' and table_name='deposit_requests' and column_name='amount') then
+    execute 'update public.deposit_requests set amount_usdt = amount where amount_usdt is null';
+  end if;
+  if exists (select 1 from information_schema.columns
+    where table_schema='public' and table_name='deposit_requests' and column_name='txid') then
+    execute 'update public.deposit_requests set tx_hash = txid where tx_hash is null';
+  end if;
+  if exists (select 1 from public.deposit_requests where amount_usdt is null or tx_hash is null) then
+    raise exception 'Deposit compatibility failed: amount_usdt/tx_hash contains NULL after legacy backfill';
+  end if;
+end $$;
+
+alter table public.deposit_requests
+  alter column amount_usdt set not null,
+  alter column tx_hash set not null;
+
+create unique index if not exists unique_deposit_tx_hash
   on public.deposit_requests (lower(tx_hash));
+
+-- Real-money USDT belongs in the cash ledger, never the game's virtual US wallet.
+alter table public.cash_ledger_entries
+  drop constraint if exists cash_ledger_entries_entry_type_check;
+alter table public.cash_ledger_entries
+  add constraint cash_ledger_entries_entry_type_check
+  check (entry_type in (
+    'sponsor_pending','sponsor_approved','sponsor_reversed',
+    'payout_hold','payout_release','payout_paid','admin_adjustment',
+    'deposit_received'
+  ));
 
 create or replace function public.impetu_review_deposit(
   p_admin_user_id uuid,
@@ -57,78 +93,98 @@ set search_path = public, pg_temp
 as $$
 declare
   v_req public.deposit_requests%rowtype;
-  v_wallet public.wallets%rowtype;
+  v_wallet public.cash_wallets%rowtype;
   v_cfg public.treasury_config%rowtype;
-  v_credited bigint;
-  v_entry_id bigint;
+  v_ledger_id uuid;
   v_min_confirmations integer;
 begin
-  if not exists (
+  if p_admin_user_id is null or not exists (
     select 1 from public.admin_users
     where user_id = p_admin_user_id and is_active = true
-      and role in ('owner','admin','finance')
+      and role in ('super_admin','admin','finance')
   ) then
     raise exception 'No autorizado para revisar depósitos';
   end if;
 
   select * into v_req from public.deposit_requests
-  where id = p_deposit_id for update;
+    where id = p_deposit_id for update;
   if not found then raise exception 'Solicitud de depósito no encontrada'; end if;
-  if v_req.status <> 'pending' then raise exception 'La solicitud ya fue procesada'; end if;
+  if v_req.status <> 'pending' then
+    raise exception 'La solicitud ya fue procesada o no está pendiente';
+  end if;
 
   if not p_approve then
     update public.deposit_requests
       set status = 'rejected', reviewed_by = p_admin_user_id,
-          reviewed_at = now()
+          reviewed_at = now(), admin_note = left(p_admin_note,1000)
       where id = p_deposit_id;
+    insert into public.admin_audit_logs
+      (actor_user_id,action,target_type,target_id,details)
+    values (p_admin_user_id,'deposit_rejected','deposit',p_deposit_id::text,
+      jsonb_build_object('network',v_req.network,'tx_hash',v_req.tx_hash));
     return jsonb_build_object('status','rejected','deposit_id',p_deposit_id);
   end if;
 
   select * into v_cfg from public.treasury_config where id = true;
+  if not found then raise exception 'Configuración de tesorería no disponible'; end if;
   v_min_confirmations := case when v_req.network = 'TRC20'
     then v_cfg.min_trc20_confirmations else v_cfg.min_bep20_confirmations end;
 
-  if not (p_tx_verified and p_network_verified and p_recipient_verified)
-     or p_confirmations < v_min_confirmations then
+  if p_confirmations is null or p_confirmations < v_min_confirmations
+     or not coalesce(p_tx_verified,false)
+     or not coalesce(p_network_verified,false)
+     or not coalesce(p_recipient_verified,false) then
     raise exception 'Verificación incompleta: TXID, red, destinatario y confirmaciones son obligatorios';
   end if;
+  if v_req.amount_usdt is null or v_req.amount_usdt <= 0 then
+    raise exception 'Importe USDT no válido';
+  end if;
 
-  select * into v_wallet from public.wallets
-    where player_id = v_req.player_id for update;
-  if not found then raise exception 'Billetera del jugador no encontrada'; end if;
+  insert into public.cash_wallets(player_id,asset_code,available_balance,pending_balance)
+    values(v_req.player_id,'USDT',0,0)
+    on conflict(player_id,asset_code) do nothing;
+  select * into v_wallet from public.cash_wallets
+    where player_id = v_req.player_id and asset_code = 'USDT'
+    for update;
+  if not found then raise exception 'No se pudo bloquear la billetera USDT'; end if;
 
-  -- Conversión prevista del juego: 1 USDT = 1,000 US internos.
-  v_credited := floor(v_req.amount_usdt * 1000)::bigint;
-  if v_credited < 1 then raise exception 'Importe demasiado pequeño para acreditar'; end if;
-
-  update public.wallets
-    set balance_us = balance_us + v_credited, updated_at = now()
-    where player_id = v_req.player_id
+  update public.cash_wallets
+    set available_balance = available_balance + v_req.amount_usdt,
+        updated_at = now()
+    where id = v_wallet.id
     returning * into v_wallet;
 
-  insert into public.ledger_entries
-    (player_id, entry_type, amount_us, balance_after, reference_id,
-     description, idempotency_key, metadata)
+  insert into public.cash_ledger_entries
+    (player_id,asset_code,direction,bucket,amount,entry_type,
+     reference_type,reference_id,idempotency_key,description,metadata)
   values
-    (v_req.player_id, 'usdt_deposit', v_credited, v_wallet.balance_us,
-     v_req.id, 'Depósito USDT verificado · ' || v_req.network,
-     'deposit:' || v_req.id::text,
+    (v_req.player_id,'USDT','credit','available',v_req.amount_usdt,
+     'deposit_received','deposit',v_req.id,
+     'usdt-deposit:' || v_req.id::text,
+     'Depósito USDT verificado · ' || v_req.network,
      jsonb_build_object('network',v_req.network,'tx_hash',v_req.tx_hash,
        'amount_usdt',v_req.amount_usdt,'confirmations',p_confirmations))
-  returning id into v_entry_id;
+  returning id into v_ledger_id;
 
   update public.deposit_requests
-    set status = 'approved', credited_us = v_credited,
-        credited_ledger_entry_id = v_entry_id,
+    set status = 'approved', credited_amount_usdt = v_req.amount_usdt,
+        credited_ledger_entry_id = v_ledger_id,
         reviewed_by = p_admin_user_id, reviewed_at = now(),
         verified_confirmations = p_confirmations, verified_at = now(),
-        verification_source = 'admin_verified',
-        admin_note = p_admin_note
+        verification_source = 'manual_admin_review',
+        admin_note = left(p_admin_note,1000)
     where id = p_deposit_id;
 
+  insert into public.admin_audit_logs
+    (actor_user_id,action,target_type,target_id,details)
+  values (p_admin_user_id,'deposit_approved','deposit',p_deposit_id::text,
+    jsonb_build_object('network',v_req.network,'tx_hash',v_req.tx_hash,
+      'amount_usdt',v_req.amount_usdt,'cash_ledger_entry_id',v_ledger_id,
+      'confirmations',p_confirmations));
+
   return jsonb_build_object('status','approved','deposit_id',p_deposit_id,
-    'credited_us',v_credited,'ledger_entry_id',v_entry_id,
-    'balance_us',v_wallet.balance_us);
+    'credited_amount_usdt',v_req.amount_usdt,'cash_ledger_entry_id',v_ledger_id,
+    'available_balance',v_wallet.available_balance);
 end;
 $$;
 
