@@ -32,7 +32,7 @@ begin
    admin_note=left(p_admin_note,1000),verification_source='admin_rejection'
    where id=p_deposit_id;
   insert into public.admin_audit_logs(actor_user_id,action,target_type,target_id,details)
-  values(p_admin_user_id,'deposit_rejected','deposit',p_deposit_id::text,
+  values(p_admin_user_id,'deposit_rejected','deposit',p_deposit_id,
    jsonb_build_object('network',v_req.network,'tx_hash',v_req.tx_hash));
   return jsonb_build_object('status','rejected','deposit_id',p_deposit_id);
  end if;
@@ -78,7 +78,7 @@ begin
   verification_evidence=p_verification_evidence,admin_note=left(p_admin_note,1000)
  where id=p_deposit_id;
  insert into public.admin_audit_logs(actor_user_id,action,target_type,target_id,details)
- values(p_admin_user_id,'deposit_approved','deposit',p_deposit_id::text,
+ values(p_admin_user_id,'deposit_approved','deposit',p_deposit_id,
   jsonb_build_object('network',v_req.network,'tx_hash',v_req.tx_hash,'amount_usdt',v_req.amount_usdt,
    'cash_ledger_entry_id',v_ledger_id,'confirmations',p_confirmations,'verification_source',p_verification_source));
  return jsonb_build_object('status','approved','deposit_id',p_deposit_id,'credited_amount_usdt',v_req.amount_usdt,
