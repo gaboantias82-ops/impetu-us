@@ -155,9 +155,78 @@
     try{localStorage.setItem(demoKey,JSON.stringify(demo));}catch(_){}
     if(serverReady && window.IMPETU_API){clearTimeout(progressTimer);progressTimer=setTimeout(async()=>{try{await window.IMPETU_API("save_progress",{xp:demo.xp||0,streak:demo.streak||0,bestStreak:demo.bestStreak||0,bestScore:demo.bestScore||0,badges:demo.badges||[],completed:(demo.completed||[]).slice(-100),history:(demo.history||[]).slice(-100),lastWorkDate:demo.lastWorkDate||"",dailyDate:demo.dailyDate||"",dailyDone:!!demo.dailyDone,localAlliance:demo.localAlliance||null});}catch(error){console.warn("No se pudo guardar el progreso:",error);}},350);}
   }
-  function applyServerState(data){if(!data)return;demo.balance=Number(data.balance_us??demo.balance);demo.energy=Number(data.energy??demo.energy);if(data.state_data&&typeof data.state_data==="object")Object.assign(demo,data.state_data);demo.marketListings=[];demo.empireOwned=data.state_data?.empireOwned||{};demo.specialOwned=data.state_data?.specialOwned||{};demo.empireMissions=data.state_data?.empireMissions||{};demo.expansionEventClaimed=!!data.state_data?.expansionEventClaimed;demo.empireLastClaim=data.state_data?.empireLastClaim?new Date(data.state_data.empireLastClaim).getTime():Date.now();demo.marketInventory=data.state_data?.marketInventory||{};demo.marketRewards=data.state_data?.marketRewards||{};demo.marketStyle=data.state_data?.marketStyle||"imperial";demo.marketEvolvedItems=data.state_data?.marketEvolvedItems||[];demo.marketEvolvedItems.forEach(item=>{if(item&&item.id&&!marketCatalog.some(existing=>existing.id===item.id))marketCatalog.push(item);});if(Number.isFinite(Number(data.xp)))demo.xp=Number(data.xp);if(Number.isFinite(Number(data.streak)))demo.streak=Number(data.streak);if(Number.isFinite(Number(data.best_streak)))demo.bestStreak=Number(data.best_streak);if(Number.isFinite(Number(data.best_score)))demo.bestScore=Number(data.best_score);if(data.daily_date)demo.dailyDate=String(data.daily_date);if(typeof data.daily_done==="boolean")demo.dailyDone=data.daily_done;if(data.last_work_date)demo.lastWorkDate=String(data.last_work_date);if(data.state_data){demo.completed=Array.isArray(data.state_data.completed)?data.state_data.completed:[];demo.history=Array.isArray(data.state_data.history)?data.state_data.history:[];demo.badges=Array.isArray(data.state_data.badges)?data.state_data.badges:[];}try{localStorage.setItem(demoKey,JSON.stringify(demo));}catch(_){}renderDemo();renderProfile();
-  async function runEconomyAction(action,payload={}){if(!serverReady||!window.IMPETU_API){notify("Verifica tu cuenta de Telegram para usar la billetera.");return null;}if(serverActionBusy){notify("Espera a que termine la operación anterior.");return null;}serverActionBusy=true;try{const data=await window.IMPETU_API(action,payload,crypto.randomUUID());applyServerState(data);saveDemo();renderProfile();return data;}catch(error){notify(error.message||"No se pudo completar la operación.");return null;}finally{serverActionBusy=false;}}
-  window.addEventListener("impetu:account-ready",async()=>{try{const data=await window.IMPETU_API("load");serverReady=true;applyServerState(data);renderDemo();renderProfile();loadCommunity();notify("Billetera sincronizada con el servidor.");}catch(error){console.error("Ímpetu wallet sync:",error);notify("No se pudo sincronizar la billetera. Reintenta abrir el juego.");}});
+  function applyServerState(data){if(!data)return;demo.balance=Number(data.balance_us??demo.balance);demo.energy=Number(data.energy??demo.energy);if(data.state_data&&typeof data.state_data==="object")Object.assign(demo,data.state_data);demo.marketListings=[];demo.empireOwned=data.state_data?.empireOwned||{};demo.specialOwned=data.state_data?.specialOwned||{};demo.empireMissions=data.state_data?.empireMissions||{};demo.expansionEventClaimed=!!data.state_data?.expansionEventClaimed;demo.empireLastClaim=data.state_data?.empireLastClaim?new Date(data.state_data.empireLastClaim).getTime():Date.now();demo.marketInventory=data.state_data?.marketInventory||{};demo.marketRewards=data.state_data?.marketRewards||{};demo.marketStyle=data.state_data?.marketStyle||"imperial";demo.marketEvolvedItems=data.state_data?.marketEvolvedItems||[];demo.marketEvolvedItems.forEach(item=>{if(item&&item.id&&!marketCatalog.some(existing=>existing.id===item.id))marketCatalog.push(item);});if(Number.isFinite(Number(data.xp)))demo.xp=Number(data.xp);if(Number.isFinite(Number(data.streak)))demo.streak=Number(data.streak);if(Number.isFinite(Number(data.best_streak)))demo.bestStreak=Number(data.best_streak);if(Number.isFinite(Number(data.best_score)))demo.bestScore=Number(data.best_score);if(data.daily_date)demo.dailyDate=String(data.daily_date);if(typeof data.daily_done==="boolean")demo.dailyDone=data.daily_done;if(data.last_work_date)demo.lastWorkDate=String(data.last_work_date);if(data.state_data){demo.completed=Array.isArray(data.state_data.completed)?data.state_data.completed:[];demo.history=Array.isArray(data.state_data.history)?data.state_data.history:[];demo.badges=Array.isArray(data.state_data.badges)?data.state_data.badges:[];}try{localStorage.setItem(demoKey,JSON.stringify(demo));}catch(_){}renderDemo();renderProfile();}
+  let profileData=null, profileBusy=false;
+  function renderProfile(){
+    const user=window.Telegram?.WebApp?.initDataUnsafe?.user||{};
+    const set=(id,value)=>{const el=byId(id);if(el)el.textContent=String(value);};
+    const fmt=value=>Number(value||0).toLocaleString("es-ES");
+    if(user.id)set("telegramId",user.id);
+    if(!serverReady||!profileData){
+      set("profileSyncState","ESPERANDO DATOS DEL SERVIDOR");
+      set("profileAccountStatus","Conectando cuenta de Telegram");
+      return;
+    }
+    const xp=Number(profileData.xp||0),level=Math.floor(xp/100)+1,levelXp=xp%100;
+    const rank=level>=20?"LEYENDA":level>=10?"MAGNATE":level>=5?"EMPRESARIO":level>=2?"EMPRENDEDOR":"ASPIRANTE";
+    set("profileName",profileData.display_name||user.first_name||"Jugador");
+    set("telegramId",profileData.telegram_id||user.id||"—");
+    set("profileRank",rank+" · NIVEL "+level);
+    set("profileLevelOrb",String(level).padStart(2,"0"));
+    set("profileXpValue",fmt(levelXp)+" / 100 XP");
+    const bar=byId("profileXpProgress");if(bar)bar.style.width=levelXp+"%";
+    set("profileXpHint",(100-levelXp)+" XP para alcanzar el siguiente nivel");
+    set("profileCapital",fmt(profileData.balance_us)+" US");
+    set("profileXpTotal",fmt(xp)+" XP");
+    set("profileReputation",fmt(profileData.best_score)+" PTS");
+    set("profileBusinesses",fmt(profileData.business_count));
+    set("profileWorkCount",fmt(profileData.work_count));
+    set("profileMissionCount",fmt(profileData.mission_count));
+    set("profileEnergy",fmt(profileData.energy)+" / 100");
+    set("profileLastTask",profileData.last_work_task||"Completa tu primera jornada para registrar una tarea.");
+    const lastDate=profileData.last_work_date?new Date(profileData.last_work_date+"T12:00:00").toLocaleDateString("es-ES"):"SIN ACTIVIDAD";
+    set("profileLastActivity",lastDate);
+    set("profileCreatedAt",profileData.created_at?new Date(profileData.created_at).toLocaleDateString("es-ES"):"—");
+    set("profileStreak",fmt(profileData.streak)+" días");
+    set("profileBestStreak",fmt(profileData.best_streak)+" días");
+    set("profileAccountStatus","Cuenta verificada · activa");
+    set("profileSyncState","DATOS REALES · SINCRONIZADOS");
+    set("profilePhase","TEMPORADA ACTUAL");
+    const earned=(profileData.badges||[]).filter(b=>b.earned).length;
+    set("profileBadgeCount",earned+" / "+(profileData.badges||[]).length);
+    const badgesById=Object.fromEntries(badgeCatalog.map(b=>[b.id,b]));
+    const root=byId("profileBadges");
+    if(root)root.innerHTML=(profileData.badges||[]).map(b=>{
+      const def=badgesById[b.id]||{icon:"✧",name:b.id};
+      return '<div class="profile-badge '+(b.earned?"earned":"locked")+'"><span>'+def.icon+'</span><strong>'+def.name+'</strong><small>'+(b.earned?"DESBLOQUEADO":"PENDIENTE")+'</small></div>';
+    }).join("");
+  }
+  async function refreshProfile(force=false){
+    if(!serverReady||!window.IMPETU_API){renderProfile();return null;}
+    if(profileBusy)return null;
+    profileBusy=true;
+    const button=byId("profileRefresh");if(button){button.disabled=true;button.textContent="ACTUALIZANDO…";}
+    setProfileStatus("CONSULTANDO SERVIDOR…");
+    try{
+      const state=await window.IMPETU_API("load");
+      applyServerState(state);
+      const summary=await window.IMPETU_API("profile_summary");
+      profileData=summary||null;
+      renderProfile();
+      return profileData;
+    }catch(error){
+      console.error("Ímpetu profile refresh:",error);
+      setProfileStatus("NO SE PUDO ACTUALIZAR");
+      notify(error.message||"No se pudo actualizar el perfil.");
+      return null;
+    }finally{
+      profileBusy=false;
+      if(button){button.disabled=false;button.textContent="↻ ACTUALIZAR";}
+    }
+  }
+  function setProfileStatus(value){const el=byId("profileSyncState");if(el)el.textContent=value;}
+  async function runEconomyAction(action,payload={}){if(!serverReady||!window.IMPETU_API){notify("Verifica tu cuenta de Telegram para usar la billetera.");return null;}if(serverActionBusy){notify("Espera a que termine la operación anterior.");return null;}serverActionBusy=true;try{const data=await window.IMPETU_API(action,payload,crypto.randomUUID());applyServerState(data);saveDemo();renderProfile();if(views.perfil&&!views.perfil.hidden)refreshProfile(true);return data;}catch(error){notify(error.message||"No se pudo completar la operación.");return null;}finally{serverActionBusy=false;}}
+  window.addEventListener("impetu:account-ready",async()=>{try{const data=await window.IMPETU_API("load");serverReady=true;applyServerState(data);renderDemo();renderProfile();loadCommunity();refreshProfile(true);notify("Billetera sincronizada con el servidor.");}catch(error){console.error("Ímpetu wallet sync:",error);notify("No se pudo sincronizar la billetera. Reintenta abrir el juego.");}});
   // MERCADO ÍMPETU · catálogo, colección, evolución y comercio de demostración local.
   const rarityOrder=["COMÚN","POCO COMÚN","RARO","ÉPICO","LEGENDARIO","MÍTICO","ÚNICO"];
   const rarityClass={"COMÚN":"common","POCO COMÚN":"uncommon","RARO":"rare","ÉPICO":"epic","LEGENDARIO":"legendary","MÍTICO":"mythic","ÚNICO":"unique"};
@@ -693,6 +762,7 @@
   document.querySelectorAll("[data-mission]").forEach(button=>button.addEventListener("click",()=>notify(button.dataset.mission+": misión de demostración. Todavía no se registra progreso ni se entregan premios.")));
   document.querySelectorAll("[data-reward]").forEach(button=>button.addEventListener("click",()=>notify("Esta campaña solo podrá activarse cuando su presupuesto esté confirmado y reservado.")));
   document.querySelectorAll("[data-membership]").forEach(button=>button.addEventListener("click",()=>notify("VIP "+button.dataset.membership+": la compra desde la web estará disponible cuando conectemos el proveedor de pagos. No se ha realizado ningún cobro.")));
+  byId("profileRefresh")?.addEventListener("click",()=>refreshProfile(true));
   document.getElementById("profileButton").addEventListener("click",()=>navigate("perfil"));
   // La pestaña activa y el contenido se actualizan juntos para mantener cada sección independiente.
 })();
