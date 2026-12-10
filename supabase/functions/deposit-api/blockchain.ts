@@ -125,7 +125,8 @@ async function verifyBsc(input: Input) {
   const recipient = input.recipient.toLowerCase();
   const transferLogs = (receipt.logs || []).filter((log: any) =>
     String(log.address).toLowerCase() === contract &&
-    log.removed !== true &&\n    String(log.topics?.[0]).toLowerCase() === TRANSFER_TOPIC &&
+    log.removed !== true &&
+    String(log.topics?.[0]).toLowerCase() === TRANSFER_TOPIC &&
     topicAddress(log.topics?.[2]).toLowerCase() === recipient
   );
   for (const log of transferLogs) {
