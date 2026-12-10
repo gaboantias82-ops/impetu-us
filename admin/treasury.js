@@ -33,8 +33,8 @@ async function load(){
    const approve=document.createElement("button");approve.textContent="Verificar y aprobar";
    const reject=document.createElement("button");reject.className="danger";reject.textContent="Rechazar";
    verify.onclick=()=>runAction(async()=>{const r=await call("deposit_verify",{depositId:d.id});return "Verificación blockchain correcta · "+r.evidence.confirmations+" confirmaciones.";});
-   approve.onclick=()=>runAction(async()=>{const r=await call("deposit_review",{depositId:d.id,approve:true});await load();return "Depósito verificado y acreditado: "+money(r.data.credited_amount_usdt);});
-   reject.onclick=()=>runAction(async()=>{await call("deposit_review",{depositId:d.id,approve:false,note:"Rechazado desde panel de tesorería"});await load();return "Depósito rechazado.";});
+   approve.onclick=()=>runAction(async()=>{const r=await call("deposit_review",{depositId:d.id,approve:true});return "Depósito verificado y acreditado: "+money(r.data.credited_amount_usdt);},true);
+   reject.onclick=()=>runAction(async()=>{await call("deposit_review",{depositId:d.id,approve:false,note:"Rechazado desde panel de tesorería"});return "Depósito rechazado.";},true);
    controls.append(verify,approve,reject);item.append(details,controls);host.append(item);
   }
   const payoutHost=$("payoutQueue"); payoutHost.replaceChildren();
@@ -49,7 +49,7 @@ async function load(){
   setMessage("actionMsg","");
  }catch(e){setMessage("actionMsg",e.message)}finally{busy=false}
 }
-async function runAction(fn){if(busy)return;busy=true;setMessage("actionMsg","Procesando y verificando en blockchain…");try{setMessage("actionMsg",await fn())}catch(e){setMessage("actionMsg",e.message)}finally{busy=false}}
+async function runAction(fn,refreshAfter=false){if(busy)return;busy=true;setMessage("actionMsg","Procesando y verificando en blockchain…");try{setMessage("actionMsg",await fn())}catch(e){setMessage("actionMsg",e.message)}finally{busy=false}if(refreshAfter)await load()}
 function escapeHtml(s){return s.replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
 $("loginForm").addEventListener("submit",async e=>{e.preventDefault();setMessage("loginMsg","Validando acceso…");const {error}=await supabase.auth.signInWithPassword({email:$("email").value,password:$("password").value});if(error){setMessage("loginMsg",error.message);return}try{await call("treasury_summary");showDashboard();await load()}catch(err){await supabase.auth.signOut();setMessage("loginMsg",err.message)}});
 $("logout").onclick=async()=>{await supabase.auth.signOut();showLogin()};
