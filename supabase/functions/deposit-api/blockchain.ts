@@ -105,22 +105,18 @@ async function verifyTron(input: Input) {
   if (!Number.isSafeInteger(confirmations) || confirmations < input.minConfirmations) {
     return fail("Confirmaciones TRC20 insuficientes");
   }
-  const historyUrl = new URL(`${base}/v1/accounts/${encodeURIComponent(input.recipient)}/transactions/trc20`);
-  historyUrl.searchParams.set("only_confirmed", "true");
-  historyUrl.searchParams.set("limit", "200");
-  historyUrl.searchParams.set("contract_address", contract);
-  const historyResponse = await fetch(historyUrl, { headers });
-  if (!historyResponse.ok) return fail("No se pudo consultar el índice TRC20 de TRONGrid");
-  const history = await historyResponse.json();
-  const record = (history.data || []).find((item: any) =>
+  const eventsUrl = `${base}/v1/transactions/${encodeURIComponent(input.txHash)}/events?only_confirmed=true`;
+  const eventsResponse = await fetch(eventsUrl, { headers });
+  if (!eventsResponse.ok) return fail("No se pudieron consultar los eventos de la transacción en TRONGrid");
+  const events = await eventsResponse.json();
+  const record = (events.data || []).find((item: any) =>
     String(item.transaction_id).toLowerCase() === input.txHash.toLowerCase() &&
-    String(item.to).toLowerCase() === input.recipient.toLowerCase() &&
-    String(item.token_info?.address || "").toLowerCase() === contract.toLowerCase() &&
-    String(item.type || "Transfer") === "Transfer"
+    String(item.contract_address || item.caller_contract_address).toLowerCase() === contract.toLowerCase() &&
+    String(item.event_name) === "Transfer" &&
+    String(item.result?.to || "").toLowerCase() === input.recipient.toLowerCase()
   );
-  if (!record) return fail("No se encontró un evento TRC20 coincidente con la dirección receptora");
-  if (Number(record.token_info?.decimals ?? 6) !== 6) return fail("El contrato TRON no tiene los 6 decimales esperados");
-  const amount = parseUnits(String(record.value), 6);
+  if (!record) return fail("No existe evento Transfer del contrato USDT esperado hacia la dirección receptora");
+  const amount = parseUnits(String(record.result?.value), 6);
   if (!amountMatches(amount, input.amount)) return fail("El importe recibido no coincide con la solicitud");
   return {
     verified: true, network: "TRC20", txHash: input.txHash,
