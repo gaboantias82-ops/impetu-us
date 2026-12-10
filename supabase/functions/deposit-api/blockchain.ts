@@ -103,21 +103,24 @@ async function verifyBsc(input: Input) {
   if (decodeAbiString(String(symbolHex)).toUpperCase() !== "USDT" || BigInt(decimalsHex) !== 18n) {
     return fail("El contrato BEP20 no coincide con USDT de 18 decimales");
   }
-  const [tx, receipt, latestHex] = await Promise.all([
+  const [tx, receipt] = await Promise.all([
     bscRpc(rpcUrl, "eth_getTransactionByHash", [txHash]),
     bscRpc(rpcUrl, "eth_getTransactionReceipt", [txHash]),
-    bscRpc(rpcUrl, "eth_blockNumber", []),
   ]);
   if (!tx || !receipt) return fail("Transacción BEP20 no encontrada o sin recibo");
   if (receipt.status !== "0x1") return fail("La transacción BEP20 falló");
   const block = BigInt(receipt.blockNumber);
-  const canonicalBlock = await bscRpc(rpcUrl, "eth_getBlockByNumber", [receipt.blockNumber, false]);
+  const [canonicalBlock, finalizedBlock] = await Promise.all([
+    bscRpc(rpcUrl, "eth_getBlockByNumber", [receipt.blockNumber, false]),
+    bscRpc(rpcUrl, "eth_getBlockByNumber", ["finalized", false]),
+  ]);
   if (!canonicalBlock || String(canonicalBlock.hash).toLowerCase() !== String(receipt.blockHash).toLowerCase()) {
     return fail("El recibo BSC no coincide con el bloque canónico (posible reorganización)");
   }
-  const latest = BigInt(latestHex);
-  if (latest < block) return fail("La altura de bloque RPC no es consistente");
-  const confirmations = Number(latest - block + 1n);
+  if (!finalizedBlock?.number) return fail("El RPC BSC no proporcionó altura finalizada");
+  const finalizedHeight = BigInt(finalizedBlock.number);
+  if (finalizedHeight < block) return fail("La transacción BSC aún no está finalizada");
+  const confirmations = Number(finalizedHeight - block + 1n);
   if (confirmations < input.minConfirmations) return fail("Confirmaciones BEP20 insuficientes");
   const recipient = input.recipient.toLowerCase();
   const transferLogs = (receipt.logs || []).filter((log: any) =>
