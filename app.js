@@ -149,7 +149,7 @@
     try{localStorage.setItem(demoKey,JSON.stringify(demo));}catch(_){}
     if(serverReady && window.IMPETU_API){clearTimeout(progressTimer);progressTimer=setTimeout(async()=>{try{await window.IMPETU_API("save_progress",{xp:demo.xp||0,streak:demo.streak||0,bestStreak:demo.bestStreak||0,bestScore:demo.bestScore||0,badges:demo.badges||[],completed:(demo.completed||[]).slice(-100),history:(demo.history||[]).slice(-100),lastWorkDate:demo.lastWorkDate||"",dailyDate:demo.dailyDate||"",dailyDone:!!demo.dailyDone,localAlliance:demo.localAlliance||null});}catch(error){console.warn("No se pudo guardar el progreso:",error);}},350);}
   }
-  function applyServerState(data){if(!data)return;demo.balance=Number(data.balance_us??demo.balance);demo.energy=Number(data.energy??demo.energy);if(data.state_data&&typeof data.state_data==="object")Object.assign(demo,data.state_data);if(Number.isFinite(Number(data.xp)))demo.xp=Number(data.xp);if(Number.isFinite(Number(data.streak)))demo.streak=Number(data.streak);if(Number.isFinite(Number(data.best_streak)))demo.bestStreak=Number(data.best_streak);if(Number.isFinite(Number(data.best_score)))demo.bestScore=Number(data.best_score);if(data.daily_date)demo.dailyDate=String(data.daily_date);if(typeof data.daily_done==="boolean")demo.dailyDone=data.daily_done;if(data.last_work_date)demo.lastWorkDate=String(data.last_work_date);try{localStorage.setItem(demoKey,JSON.stringify(demo));}catch(_){}renderDemo();}
+  function applyServerState(data){if(!data)return;demo.balance=Number(data.balance_us??demo.balance);demo.energy=Number(data.energy??demo.energy);if(data.state_data&&typeof data.state_data==="object")Object.assign(demo,data.state_data);demo.empireOwned=data.state_data?.empireOwned||{};demo.specialOwned=data.state_data?.specialOwned||{};demo.empireMissions=data.state_data?.empireMissions||{};demo.expansionEventClaimed=!!data.state_data?.expansionEventClaimed;demo.empireLastClaim=data.state_data?.empireLastClaim?new Date(data.state_data.empireLastClaim).getTime():Date.now();if(Number.isFinite(Number(data.xp)))demo.xp=Number(data.xp);if(Number.isFinite(Number(data.streak)))demo.streak=Number(data.streak);if(Number.isFinite(Number(data.best_streak)))demo.bestStreak=Number(data.best_streak);if(Number.isFinite(Number(data.best_score)))demo.bestScore=Number(data.best_score);if(data.daily_date)demo.dailyDate=String(data.daily_date);if(typeof data.daily_done==="boolean")demo.dailyDone=data.daily_done;if(data.last_work_date)demo.lastWorkDate=String(data.last_work_date);try{localStorage.setItem(demoKey,JSON.stringify(demo));}catch(_){}renderDemo();}
   async function runEconomyAction(action,payload={}){if(!serverReady||!window.IMPETU_API){notify("Verifica tu cuenta de Telegram para usar la billetera.");return null;}if(serverActionBusy){notify("Espera a que termine la operación anterior.");return null;}serverActionBusy=true;try{const data=await window.IMPETU_API(action,payload,crypto.randomUUID());applyServerState(data);saveDemo();return data;}catch(error){notify(error.message||"No se pudo completar la operación.");return null;}finally{serverActionBusy=false;}}
   window.addEventListener("impetu:account-ready",async()=>{try{const data=await window.IMPETU_API("load");applyServerState(data);serverReady=true;renderDemo();notify("Billetera sincronizada con el servidor.");}catch(error){console.error("Ímpetu wallet sync:",error);notify("No se pudo sincronizar la billetera. Reintenta abrir el juego.");}});
   // MERCADO ÍMPETU · catálogo, colección, evolución y comercio de demostración local.
@@ -223,19 +223,7 @@
     root.querySelectorAll("[data-mk-sell]").forEach(b=>b.addEventListener("click",()=>{const listing=demo.marketListings.find(x=>x.id===b.dataset.mkSell&&x.status==="ACTIVA");if(!listing)return;const item=marketItem(listing.itemId);const fee=Math.ceil(listing.price*.05),net=listing.price-fee;listing.status="VENDIDA";demo.marketHistory.push({type:"VENTA SIMULADA · SIN CRÉDITO",item:item?item.name:"Artículo",amount:0,date:new Date().toLocaleString("es-ES")});const sold=demo.marketListings.filter(x=>x.status==="VENDIDA").length;let bonus=0;if(sold>=1)bonus+=marketReward("firstSale",30,"Primera venta");if(sold>=5)bonus+=marketReward("fiveSales",60,"5 ventas");if(sold>=10)bonus+=marketReward("tenSales",100,"10 ventas");saveDemo();marketRender();renderDemo();notify("Venta simulada: +"+net+" US netos · comisión "+fee+" US"+(bonus?" · bonificación +"+bonus+" US":"")+".");}));
     root.querySelectorAll("[data-mk-cancel]").forEach(b=>b.addEventListener("click",()=>{const listing=demo.marketListings.find(x=>x.id===b.dataset.mkCancel&&x.status==="ACTIVA");if(!listing)return;listing.status="RETIRADA";demo.marketInventory[listing.itemId]=(Number(demo.marketInventory[listing.itemId])||0)+1;saveDemo();marketRender();renderDemo();notify("Publicación retirada; artículo devuelto al inventario.");}));
 
-    root.querySelectorAll("[data-mk-chest]").forEach(b=>b.addEventListener("click",()=>{
-      return notify("Los cofres se habilitarán cuando su compra y sorteo estén validados por el servidor. No se ha cobrado nada.");
-      const cost=120;if(demo.balance<cost)return notify("Saldo insuficiente para abrir el cofre.");
-      const pool=marketCatalog.filter(x=>x.rarity!=="ÚNICO");
-      const rarityWeights=[["COMÚN",20],["POCO COMÚN",20],["RARO",20],["ÉPICO",15],["LEGENDARIO",15],["MÍTICO",10]];
-      const roll=Math.random()*100;let cursor=0,chosenRarity="COMÚN";
-      for(const [rarity,weight] of rarityWeights){cursor+=weight;if(roll<cursor){chosenRarity=rarity;break;}}
-      const choices=pool.filter(x=>x.rarity===chosenRarity);const item=choices[Math.floor(Math.random()*choices.length)];
-      if(!item)return notify("No se pudo abrir el cofre. Inténtalo de nuevo.");
-      demo.balance-=cost;demo.marketInventory[item.id]=(Number(demo.marketInventory[item.id])||0)+1;
-      demo.marketHistory.push({type:"COFRE ABIERTO",item:item.name,amount:-cost,date:new Date().toLocaleString("es-ES")});
-      saveDemo();marketRender();renderDemo();notify("¡Cofre abierto! Obtuviste "+item.name+" · "+item.rarity+".");
-    }));
+    root.querySelectorAll("[data-mk-chest]").forEach(b=>b.addEventListener("click",()=>notify("Los cofres se habilitarán cuando su compra y sorteo estén validados por el servidor. No se ha cobrado nada.")));
     root.querySelectorAll("[data-mk-collection]").forEach(b=>b.addEventListener("click",()=>{
       const ids=["crown","crystal","trophy_gold"];if(demo.marketRewards.founderSet||!ids.every(id=>(demo.marketInventory[id]||0)>0))return;
       return notify("La recompensa de colección se habilitará cuando el inventario esté sincronizado en el servidor.");
@@ -315,7 +303,7 @@
     byId("arcadeProgress").style.width="0%";
     byId("workEnergyCost").textContent=config.energy+" puntos";
     byId("workReward").textContent="+"+config.reward+" US";
-    byId("workPreviewFoot").textContent="Minijuego de prueba local. Los US son ficticios y no representan dinero real ni retirables.";
+    byId("workPreviewFoot").textContent="Completa el minijuego para recibir US en tu billetera del juego. Los US no son dinero real ni retirables.";
     preview.hidden=false;
     const workView=byId("workView");
     const energyPanel=workView?.querySelector(".work-status");
@@ -474,7 +462,7 @@
       const rewardResult=await runEconomyAction("work_complete",{job:selectedJob,task:selectedTask,xp_bonus:xpEarned+(dailyBonus?25:0)});
       if(!rewardResult){byId("arcadeMessage").textContent="RETO SUPERADO, PERO LA RECOMPENSA NO SE ACREDITÓ. INTENTA DE NUEVO.";byId("workPreviewFoot").textContent="No se modificó tu billetera. Contacta soporte si el problema continúa.";renderDemo();return;}
       demo.energy=Number(rewardResult.energy??demo.energy);
-      if(dailyBonus){demo.dailyDone=true;demo.xp+=25;awardBadge("daily");}
+      if(dailyBonus){demo.dailyDone=true;awardBadge("daily");}
       const record={job:selectedJob,task:selectedTask,reward:config.reward,xp:xpEarned+(dailyBonus?25:0),accuracy,elapsed,errors:gameErrors,combo:gameBestCombo,score:Math.max(0,Math.round(accuracy*0.8+Math.max(0,remaining)*2+gameBestCombo*3)),when:new Date().toLocaleString("es-ES")};
       const newRecord=record.score>(demo.bestScore||0);if(newRecord)demo.bestScore=record.score;
       demo.completed.push(record);demo.history.push(record);
@@ -487,7 +475,7 @@
       saveDemo();
       byId("arcadeMessage").textContent="¡RETO SUPERADO! +"+config.reward+" US · +"+record.xp+" XP";
       byId("workPreviewFoot").textContent="RESULTADO · "+record.score+" PUNTOS · "+accuracy+"% PRECISIÓN · "+elapsed+" s · "+gameErrors+" ERRORES · MEJOR COMBO x"+gameBestCombo+" · +"+record.xp+" XP"+(dailyBonus?" · BONO DIARIO +25 XP":"")+". US de demostración local, no dinero real ni retirables.";
-      notify("¡Victoria! +"+config.reward+" US de prueba y +"+record.xp+" XP. Racha: "+demo.streak+".");
+      notify("¡Victoria! +"+config.reward+" US acreditados en tu billetera y +"+record.xp+" XP. Racha: "+demo.streak+".");
     }else{
       byId("arcadeMessage").textContent="TIEMPO AGOTADO · INTÉNTALO OTRA VEZ";
       byId("workPreviewFoot").textContent="RETO NO SUPERADO · "+gameErrors+" errores · "+Math.max(0,Math.round((Date.now()-gameStartedAt)/1000))+" s. No se descontó energía ni se añadieron recompensas.";
