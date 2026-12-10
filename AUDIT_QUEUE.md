@@ -124,3 +124,13 @@ Estado: **PRELANZAMIENTO — NO PUBLICAR A PRODUCCIÓN TODAVÍA**
 - Pendiente de validar: ejecutar pruebas Deno/TypeScript y pruebas de integración contra TXIDs históricos públicos en ambas redes; revisar la compatibilidad exacta de esquema/migraciones contra la base oficial; confirmar contrato BSC con TXID real de BingX; registrar el UUID Auth real del administrador al preparar despliegue.
 - Estado de infraestructura: migraciones no aplicadas, función no desplegada, admin_users no poblado, panel no publicado, intake=false y auto_credit=false. No se han movido fondos.
 - Checkpoint sigue siendo IMPETU-001 hasta completar validaciones. No declarar IMPETU-002 aún.
+
+
+### Ampliación del panel (mismo trabajo en curso)
+- Se añadió supervisión de retiros abiertos desde `cash_payout_requests` en modo solo lectura; no se aprobó ni pagó ningún retiro.
+- El resumen administrativo ahora muestra estado de recepción, auto-crédito, direcciones TRC20/BEP20 y umbrales de confirmación. Las opciones no se pueden activar desde el navegador.
+- Se fijó la comparación de direcciones TRON como Base58 sensible a mayúsculas/minúsculas; el verificador normaliza también formatos hexadecimales de eventos.
+- BNB Smart Chain requiere ahora que el recibo pertenezca al bloque canónico y que el bloque figure como `finalized`, además de las confirmaciones mínimas.
+- Se añadió prueba de integración simulada para TRON y BSC que no envía fondos ni consulta la red. El archivo está creado, pero no se ejecutó porque el entorno de trabajo no tiene Deno instalado; la prueba queda pendiente de correr con `deno test --allow-env supabase/functions/deposit-api/blockchain_test.ts`.
+- Se consultó el esquema remoto sin modificarlo: existen `cash_payout_requests`, `cash_wallets`, `cash_ledger_entries`, `deposit_requests`, `admin_users` y `admin_audit_logs`; `treasury_config` aún no existe. Se ajustó el RPC para que el identificador de auditoría use UUID.
+- Último commit de implementación antes de esta anotación: `80815906c2cf5be434cc33daad7e9b2a0bede0ff`. Todo permanece en la rama de feature; no hay migraciones aplicadas, función desplegada ni fondos movidos.
