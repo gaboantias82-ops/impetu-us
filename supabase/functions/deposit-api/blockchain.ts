@@ -47,7 +47,7 @@ async function bscRpc(url: string, method: string, params: unknown[]) {
 async function verifyBsc(input: Input) {
   const rpcUrl = Deno.env.get("BSC_RPC_URL");
   if (!rpcUrl) return fail("BSC_RPC_URL no está configurada");
-  const contract = (Deno.env.get("BSC_USDT_CONTRACT") || BSC_USDT_CONTRACT).toLowerCase();
+  const contract = BSC_USDT_CONTRACT.toLowerCase();
   if (!/^0x[a-f0-9]{40}$/i.test(input.recipient) || !/^0x[a-f0-9]{64}$/i.test(input.txHash)) {
     return fail("Dirección o TXID BEP20 no válido");
   }
@@ -92,7 +92,7 @@ async function verifyTron(input: Input) {
   const apiKey = Deno.env.get("TRONGRID_API_KEY");
   if (!apiKey) return fail("TRONGRID_API_KEY no está configurada");
   if (!/^[a-f0-9]{64}$/i.test(input.txHash)) return fail("TXID TRC20 no válido");
-  const contract = Deno.env.get("TRON_USDT_CONTRACT") || TRON_USDT_CONTRACT;
+  const contract = TRON_USDT_CONTRACT;
   const headers = { "TRON-PRO-API-KEY": apiKey, "content-type": "application/json" };
   const [txResponse, infoResponse, headResponse] = await Promise.all([
     fetch(`${base}/wallet/gettransactionbyid`, { method: "POST", headers, body: JSON.stringify({ value: input.txHash }) }),
