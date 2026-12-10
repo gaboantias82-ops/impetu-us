@@ -73,10 +73,14 @@ Deno.serve(async (req) => {
     }
 
     const telegramUser = await verifyTelegramInitData(body.initData, botToken);
-    const telegramId = String(telegramUser.id);
+    const telegramIdText = String(telegramUser.id);
+    const telegramId = Number(telegramUser.id);
+    if (!Number.isSafeInteger(telegramId) || telegramId <= 0) {
+      throw new Error("El ID de Telegram no es válido.");
+    }
     const displayName = [telegramUser.first_name, telegramUser.last_name].filter(Boolean).join(" ").trim()
       || telegramUser.username || "Jugador";
-    const email = `tg${telegramId}@users.impetu.invalid`;
+    const email = `tg${telegramIdText}@users.impetu.invalid`;
 
     const admin = createClient(supabaseUrl, serviceKey, {
       auth: { persistSession: false, autoRefreshToken: false },
@@ -96,7 +100,7 @@ Deno.serve(async (req) => {
       const { data: created, error: createError } = await admin.auth.admin.createUser({
         email,
         email_confirm: true,
-        user_metadata: { telegram_id: telegramId, provider: "telegram" },
+        user_metadata: { telegram_id: telegramIdText, provider: "telegram" },
       });
 
       if (createError) {
