@@ -682,13 +682,18 @@
       const comboBonus=Math.min(20,gameBestCombo*2);
       const xpEarned=(gameMode==="basic"?20:gameMode==="pro"?35:50)+Math.round(accuracy/10)+speedBonus+comboBonus;
       const today=localDateKey(),yesterday=localDateKey(new Date(Date.now()-86400000));
-      demo.streak=demo.lastWorkDate===yesterday?(demo.streak||0)+1:demo.lastWorkDate===today?(demo.streak||1):1;
-      demo.lastWorkDate=today;demo.bestStreak=Math.max(demo.bestStreak||0,demo.streak);
-      demo.xp=(demo.xp||0)+xpEarned;
+      const nextStreak=demo.lastWorkDate===yesterday?(demo.streak||0)+1:demo.lastWorkDate===today?(demo.streak||1):1;
       const dailyBonus=selectedTask===getDailyTask()&&!demo.dailyDone;
       const rewardResult=await runEconomyAction("work_complete",{job:selectedJob,task:selectedTask,xp_bonus:xpEarned+(dailyBonus?25:0),challenge_id:window.IMPETU_WORK_CHALLENGE});
-      if(!rewardResult){byId("arcadeMessage").textContent="RETO SUPERADO, PERO LA RECOMPENSA NO SE ACREDITÓ. INTENTA DE NUEVO.";byId("workPreviewFoot").textContent="No se modificó tu billetera. Contacta soporte si el problema continúa.";renderDemo();return;}
+      if(!rewardResult){
+        const failedChallenge=window.IMPETU_WORK_CHALLENGE;window.IMPETU_WORK_CHALLENGE=null;
+        if(failedChallenge)await runEconomyAction("work_cancel",{challenge_id:failedChallenge});
+        byId("arcadeMessage").textContent="RETO SUPERADO, PERO LA RECOMPENSA NO SE ACREDITÓ. LA SESIÓN SE CERRÓ; PUEDES INTENTARLO DE NUEVO.";
+        byId("workPreviewFoot").textContent="No se acreditó ninguna recompensa. Tu saldo y XP siguen siendo los confirmados por el servidor.";
+        renderDemo();return;
+      }
       window.IMPETU_WORK_CHALLENGE=null;
+      demo.streak=nextStreak;demo.lastWorkDate=today;demo.bestStreak=Math.max(demo.bestStreak||0,demo.streak);
       demo.energy=Number(rewardResult.energy??demo.energy);
       if(dailyBonus){demo.dailyDone=true;awardBadge("daily");}
       const record={job:selectedJob,task:selectedTask,reward:config.reward,xp:xpEarned+(dailyBonus?25:0),accuracy,elapsed,errors:gameErrors,combo:gameBestCombo,score:Math.max(0,Math.round(accuracy*0.8+Math.max(0,remaining)*2+gameBestCombo*3)),when:new Date().toLocaleString("es-ES")};
@@ -706,7 +711,7 @@
       byId("workPreviewFoot").textContent="RESULTADO · "+record.score+" PUNTOS · "+accuracy+"% PRECISIÓN · "+elapsed+" s · "+gameErrors+" ERRORES · MEJOR COMBO x"+gameBestCombo+" · +"+record.xp+" XP"+(dailyBonus?" · BONO DIARIO +25 XP":"")+". US acreditados en la billetera del juego; no son dinero real ni retirables.";
       notify("¡Victoria! +"+config.reward+" US acreditados en tu billetera y +"+record.xp+" XP. Racha: "+demo.streak+".");
     }else{
-      if(window.IMPETU_WORK_CHALLENGE){const challenge=window.IMPETU_WORK_CHALLENGE;window.IMPETU_WORK_CHALLENGE=null;runEconomyAction("work_cancel",{challenge_id:challenge});}
+      if(window.IMPETU_WORK_CHALLENGE){const challenge=window.IMPETU_WORK_CHALLENGE;window.IMPETU_WORK_CHALLENGE=null;await runEconomyAction("work_cancel",{challenge_id:challenge});}
       byId("arcadeMessage").textContent="TIEMPO AGOTADO · INTÉNTALO OTRA VEZ";
       byId("workPreviewFoot").textContent="RETO NO SUPERADO · "+gameErrors+" errores · "+Math.max(0,Math.round((Date.now()-gameStartedAt)/1000))+" s. No se descontó energía ni se añadieron recompensas.";
       notify("Se acabó el tiempo. No se añadieron US ni XP y conservas tu energía.");
