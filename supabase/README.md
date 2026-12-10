@@ -34,6 +34,8 @@ Las migraciones versionadas documentan la base existente y los cambios aditivos:
 - `20261210000400_query_indexes_security.sql`: índices y permisos de servidor.
 - `20261210000500_welcome_bonus_new_players_only.sql`: bono de 500 US solo para cuentas nuevas.
 - `20261210000600_remove_duplicate_ledger_index.sql`: elimina un índice duplicado.
+- `20261210000700_usdt_deposit_foundation.sql`: crea configuración de tesorería y normaliza solicitudes de depósito; intake y auto-crédito permanecen desactivados.
+- `20261210000800_blockchain_verified_deposits.sql`: exige evidencia on-chain de TRONGrid/BSC RPC y guarda la prueba de verificación.
 
 Antes de aplicar cambios en producción, revisar el esquema y el historial remoto. No aplicar una estructura inicial sobre una base existente sin comprobar compatibilidad y respaldo.
 
