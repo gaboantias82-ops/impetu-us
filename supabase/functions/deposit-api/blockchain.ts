@@ -137,7 +137,7 @@ async function verifyBsc(input: Input) {
     const amount = parseUnits(BigInt(log.data).toString(), 18);
     if (amountMatches(amount, input.amount)) {
       return {
-        verified: true as const, network: "BEP20", txHash: input.txHash,
+        verified: true as const, network: "BEP20" as const, txHash: input.txHash,
         tokenContract: contract, recipient, amount, confirmations,
         blockNumber: block.toString(), verificationSource: "bsc_json_rpc_receipt",
       };
@@ -187,7 +187,7 @@ async function verifyTron(input: Input) {
   const amount = parseUnits(String(record.result?.value), 6);
   if (!amountMatches(amount, input.amount)) return fail("El importe recibido no coincide con la solicitud");
   return {
-    verified: true as const, network: "TRC20", txHash: input.txHash,
+    verified: true as const, network: "TRC20" as const, txHash: input.txHash,
     tokenContract: contract, recipient: input.recipient, amount, confirmations,
     blockNumber: String(block), verificationSource: "trongrid_solidified_trc20",
   };
