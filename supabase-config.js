@@ -1,8 +1,8 @@
-// ÍMPETU US — public browser configuration.
-// The publishable key is intended to be public. NEVER place service_role or bot tokens here.
+// ÍMPETU US — staging-only public browser configuration.
+// Never use service_role keys or bot tokens in this file.
 window.IMPETU_SUPABASE_CONFIG = {
-  url: "https://tlcofwctbjyvjfxramun.supabase.co",
-  anonKey: "sb_publishable_9OhVT42bSaCiXIQaNGnrrA_NiVJ2jZ9",
-  functionUrl: "https://tlcofwctbjyvjfxramun.supabase.co/functions/v1/telegram-register",
-  gameApiUrl: "https://tlcofwctbjyvjfxramun.supabase.co/functions/v1/game-api"
+  url: "https://sfnpgxbqhqjhoukwzdjb.supabase.co",
+  anonKey: "sb_publishable_B4hXr_2sczEWuuB1R_JSjw_Azn9sk6y",
+  functionUrl: "https://sfnpgxbqhqjhoukwzdjb.supabase.co/functions/v1/telegram-register",
+  gameApiUrl: "https://sfnpgxbqhqjhoukwzdjb.supabase.co/functions/v1/game-api"
 };
