@@ -36,9 +36,9 @@ Deno.serve(async (req) => {
 
     const adminActions = ["deposit_queue", "deposit_verify", "deposit_review", "payout_queue", "treasury_summary"];
     if (adminActions.includes(action)) {
-      const { data: adminRow, error } = await db.from("admin_users").select("role,is_active")
+      const { data: adminRow, error: adminLookupError } = await db.from("admin_users").select("role,is_active")
         .eq("user_id", auth.user.id).maybeSingle();
-      if (error || !adminRow?.is_active || !["super_admin", "admin", "finance"].includes(adminRow.role)) {
+      if (adminLookupError || !adminRow?.is_active || !["super_admin", "admin", "finance"].includes(adminRow.role)) {
         return reply({ error: "Solo tesorería autorizada puede acceder." }, 403);
       }
       if (action === "treasury_summary") {
@@ -60,18 +60,18 @@ Deno.serve(async (req) => {
         } });
       }
       if (action === "deposit_queue") {
-        const { data, error } = await db.from("deposit_requests")
+        const { data, error: depositQueueError } = await db.from("deposit_requests")
           .select("id,player_id,network,amount_usdt,tx_hash,status,created_at,players(display_name,username,telegram_id)")
           .eq("status", "pending").order("created_at", { ascending: true }).limit(100);
-        if (error) return reply({ error: "No se pudo consultar la cola de depósitos." }, 500);
+        if (depositQueueError) return reply({ error: "No se pudo consultar la cola de depósitos." }, 500);
         return reply({ ok: true, data: data || [] });
       }
       if (action === "payout_queue") {
-        const { data, error } = await db.from("cash_payout_requests")
+        const { data, error: payoutQueueError } = await db.from("cash_payout_requests")
           .select("id,player_id,asset_code,network,amount,destination_address,status,created_at,review_note,players(display_name,username,telegram_id)")
           .in("status", ["requested", "under_review", "approved", "processing"])
           .order("created_at", { ascending: true }).limit(100);
-        if (error) return reply({ error: "No se pudo consultar la cola de retiros." }, 500);
+        if (payoutQueueError) return reply({ error: "No se pudo consultar la cola de retiros." }, 500);
         return reply({ ok: true, data: data || [] });
       }
       const depositId = typeof body.depositId === "string" ? body.depositId : "";
@@ -81,12 +81,12 @@ Deno.serve(async (req) => {
       if (depositError || !deposit) return reply({ error: "Depósito no encontrado." }, 404);
       if (deposit.status !== "pending") return reply({ error: "El depósito ya fue procesado." }, 409);
       if (action === "deposit_review" && body.approve === false) {
-        const { data, error } = await db.rpc("impetu_review_deposit", {
+        const { data, error: rejectionError } = await db.rpc("impetu_review_deposit", {
           p_admin_user_id: auth.user.id, p_deposit_id: depositId, p_approve: false,
           p_confirmations: 0, p_verification_source: "admin_rejection", p_verification_evidence: {},
           p_admin_note: typeof body.note === "string" ? body.note.slice(0, 1000) : null,
         });
-        if (error) return reply({ error: "No se pudo rechazar el depósito." }, 400);
+        if (rejectionError) return reply({ error: "No se pudo rechazar el depósito." }, 400);
         return reply({ ok: true, data });
       }
       if (action === "deposit_review" && body.approve !== true) return reply({ error: "Debes indicar aprobar o rechazar." }, 400);
@@ -118,17 +118,17 @@ Deno.serve(async (req) => {
     if (playerError || !player || player.status !== "active") return reply({ error: "Jugador no activo" }, 403);
 
     if (action === "deposit_info") {
-      const { data: cfg, error } = await db.from("treasury_config")
+      const { data: playerDepositConfig, error: playerDepositConfigError } = await db.from("treasury_config")
         .select("asset_code,trc20_address,bep20_address,deposit_intake_enabled,auto_credit_enabled,min_trc20_confirmations,min_bep20_confirmations")
         .eq("id", true).single();
-      if (error || !cfg) return reply({ error: "Configuración de tesorería no disponible" }, 503);
+      if (playerDepositConfigError || !playerDepositConfig) return reply({ error: "Configuración de tesorería no disponible" }, 503);
       return reply({ ok: true, data: {
-        asset: cfg.asset_code,
+        asset: playerDepositConfig.asset_code,
         networks: {
-          TRC20: { address: cfg.trc20_address, minimumConfirmations: cfg.min_trc20_confirmations },
-          BEP20: { address: cfg.bep20_address, minimumConfirmations: cfg.min_bep20_confirmations },
+          TRC20: { address: playerDepositConfig.trc20_address, minimumConfirmations: playerDepositConfig.min_trc20_confirmations },
+          BEP20: { address: playerDepositConfig.bep20_address, minimumConfirmations: playerDepositConfig.min_bep20_confirmations },
         },
-        intakeEnabled: cfg.deposit_intake_enabled, automaticCreditEnabled: cfg.auto_credit_enabled,
+        intakeEnabled: playerDepositConfig.deposit_intake_enabled, automaticCreditEnabled: playerDepositConfig.auto_credit_enabled,
       }});
     }
     if (action === "deposit_history") {
@@ -151,10 +151,10 @@ Deno.serve(async (req) => {
         .eq("player_id", player.id).gte("created_at", since);
       if (rateError) return reply({ error: "No se pudo validar el límite de solicitudes." }, 503);
       if ((count || 0) >= 5) return reply({ error: "Límite temporal alcanzado." }, 429);
-      const { data, error } = await db.from("deposit_requests").insert({
+      const { data, error: depositInsertError } = await db.from("deposit_requests").insert({
         player_id: player.id, network, amount_usdt: amountUsdt, tx_hash: txHash, status: "pending",
       }).select("id,status,network,amount_usdt,tx_hash,created_at").single();
-      if (error) return reply({ error: error.code === "23505" ? "Este TXID ya fue registrado." : "No se pudo registrar el depósito." }, error.code === "23505" ? 409 : 400);
+      if (depositInsertError) return reply({ error: depositInsertError.code === "23505" ? "Este TXID ya fue registrado." : "No se pudo registrar el depósito." }, depositInsertError.code === "23505" ? 409 : 400);
       return reply({ ok: true, data }, 201);
     }
     return reply({ error: "Acción no permitida" }, 400);
