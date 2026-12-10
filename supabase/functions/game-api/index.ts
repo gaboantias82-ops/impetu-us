@@ -32,7 +32,7 @@ Deno.serve(async (req) => {
     const body = await req.json();
     const action = typeof body?.action === "string" ? body.action : "";
     const socialActions = new Set(["social_dashboard","leaderboard","referral_attach","alliance_create","alliance_join","alliance_leave","alliance_disband","market_list","market_cancel","market_buy_listing"]);
-    const allowed = new Set(["load", "save_progress", "work_start", "work_cancel", "work_complete", "business_buy", "business_upgrade", "business_collect", "special_buy", "mission_claim", "event_claim", "market_buy", "market_chest_open", "market_collection_claim", "market_style_buy", "market_evolve", ...socialActions]);
+    const allowed = new Set(["load", "save_progress", "work_start", "work_cancel", "work_complete", "business_buy", "business_upgrade", "business_collect", "special_buy", "mission_claim", "event_claim", "market_buy", "market_chest_open", "market_collection_claim", "market_style_buy", "market_evolve", "profile_summary", ...socialActions]);
     if (!allowed.has(action)) return json({ error: "Acción no permitida." }, 400);
     const payload = body?.payload && typeof body.payload === "object" && !Array.isArray(body.payload) ? body.payload : {};
     const requestId = action === "load" || action === "save_progress" ? null : body?.requestId;
@@ -42,8 +42,56 @@ Deno.serve(async (req) => {
 
     const admin = createClient(url, serviceKey, { auth: { persistSession: false, autoRefreshToken: false } });
     const { data: player, error: playerError } = await admin
-      .from("players").select("id,status").eq("auth_user_id", userData.user.id).maybeSingle();
+      .from("players").select("id,status,telegram_id,username,display_name,created_at").eq("auth_user_id", userData.user.id).maybeSingle();
     if (playerError || !player || player.status !== "active") return json({ error: "No se encontró una cuenta de jugador activa." }, 403);
+
+    if (action === "profile_summary") {
+      const [walletResult, stateResult, workResult, missionResult, expertResult] = await Promise.all([
+        admin.from("wallets").select("balance_us").eq("player_id", player.id).maybeSingle(),
+        admin.from("game_states").select("energy,xp,streak,best_streak,best_score,last_work_date,daily_date,daily_done,state_data").eq("player_id", player.id).maybeSingle(),
+        admin.from("ledger_entries").select("id", { count: "exact", head: true }).eq("player_id", player.id).eq("entry_type", "work_reward"),
+        admin.from("ledger_entries").select("id", { count: "exact", head: true }).eq("player_id", player.id).in("entry_type", ["mission_reward","event_reward"]),
+        admin.from("ledger_entries").select("id", { count: "exact", head: true }).eq("player_id", player.id).eq("entry_type", "work_reward").ilike("description", "%Trabajo experto%"),
+      ]);
+      const queryError = walletResult.error || stateResult.error || workResult.error || missionResult.error || expertResult.error;
+      if (queryError) return json({ error: "No se pudieron consultar las estadísticas del perfil." }, 500);
+      const state = stateResult.data || {};
+      const stateData = state.state_data && typeof state.state_data === "object" ? state.state_data : {};
+      const empireOwned = stateData.empireOwned && typeof stateData.empireOwned === "object" ? stateData.empireOwned : {};
+      const specialOwned = stateData.specialOwned && typeof stateData.specialOwned === "object" ? stateData.specialOwned : {};
+      const businessCount = Object.values(empireOwned).filter((level) => Number(level) > 0).length
+        + Object.values(specialOwned).filter(Boolean).length;
+      const workCount = workResult.count || 0;
+      const missionCount = missionResult.count || 0;
+      const badges = [
+        { id: "first", earned: workCount >= 1 },
+        { id: "five", earned: workCount >= 5 },
+        { id: "streak3", earned: Number(state.streak || 0) >= 3 },
+        { id: "precision", earned: Number(state.best_score || 0) >= 80 },
+        { id: "daily", earned: !!state.daily_done },
+        { id: "expert", earned: (expertResult.count || 0) >= 1 },
+        { id: "record", earned: Number(state.best_score || 0) > 0 },
+      ];
+      return json({ ok: true, data: {
+        telegram_id: player.telegram_id,
+        display_name: player.display_name || player.username || "Jugador",
+        username: player.username,
+        created_at: player.created_at,
+        balance_us: Number(walletResult.data?.balance_us || 0),
+        energy: Number(state.energy ?? 100),
+        xp: Number(state.xp || 0),
+        streak: Number(state.streak || 0),
+        best_streak: Number(state.best_streak || 0),
+        best_score: Number(state.best_score || 0),
+        work_count: workCount,
+        mission_count: missionCount,
+        business_count: businessCount,
+        last_work_date: state.last_work_date,
+        last_work_task: typeof stateData.lastWorkTask === "string" ? stateData.lastWorkTask : "",
+        daily_done: !!state.daily_done,
+        badges,
+      }});
+    }
 
     const { data, error } = socialActions.has(action)
       ? await admin.rpc("impetu_social_action", { p_player_id: player.id, p_action: action, p_payload: payload })
