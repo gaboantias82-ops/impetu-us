@@ -34,7 +34,8 @@
     tareas: document.getElementById("tasksView"),
     patrocinadores: document.getElementById("sponsorsView"),
     comunidad: document.getElementById("communityView"),
-    retiros: document.getElementById("withdrawalsView")
+    retiros: document.getElementById("withdrawalsView"),
+    depositos: document.getElementById("depositsView")
   };
   const homeItems = [...document.querySelectorAll("[data-home-content]")];
   const onboardingKey = "impetu_onboarding_v1:" + (tg?.initDataUnsafe?.user?.id || "device");
@@ -82,6 +83,7 @@
       item.classList.toggle("active", key === action || (action === "negocios" && key === "negocios"));
     });
     const view=views[action];
+    if(action==="depositos")loadDepositCenter();
     if(action==="negocios")renderDemo();
     if(action==="mercado")renderMarket();
     if(action==="comunidad")loadCommunity();
@@ -107,6 +109,112 @@
     notify(messages[action] || "Sección en preparación.");
   }
   document.querySelectorAll("[data-action]").forEach(button => button.addEventListener("click",()=>navigate(button.dataset.action)));
+
+  let depositInfo = null;
+  function updateDepositNetwork() {
+    const network = byId("depositNetworkSelect")?.value || "TRC20";
+    const details = depositInfo?.networks?.[network];
+    if (byId("depositAddress")) byId("depositAddress").textContent = details?.address || "—";
+    if (byId("depositConfirmations")) byId("depositConfirmations").textContent =
+      details ? "Confirmaciones mínimas para revisión: " + details.minimumConfirmations + ". El TXID se revisará antes de acreditar." : "";
+  }
+  async function refreshDepositHistory() {
+    const root = byId("depositHistory");
+    if (!root || !window.IMPETU_DEPOSIT_API) return;
+    root.textContent = "Consultando movimientos…";
+    try {
+      const rows = await window.IMPETU_DEPOSIT_API("deposit_history");
+      root.replaceChildren();
+      if (!rows.length) {
+        const empty = document.createElement("p");
+        empty.className = "deposit-hint";
+        empty.textContent = "Todavía no tienes solicitudes de depósito.";
+        root.appendChild(empty);
+        return;
+      }
+      rows.forEach(item => {
+        const card = document.createElement("article");
+        card.className = "deposit-history-item";
+        const heading = document.createElement("strong");
+        heading.textContent = item.amount_usdt + " USDT · " + item.network;
+        const status = document.createElement("span");
+        status.textContent = ({pending:"PENDIENTE",under_review:"EN REVISIÓN",approved:"ACREDITADO",rejected:"RECHAZADO",cancelled:"CANCELADO"}[item.status] || String(item.status).toUpperCase());
+        const detail = document.createElement("small");
+        detail.textContent = "TXID: " + String(item.tx_hash || "").slice(0,12) + "… · " + new Date(item.created_at).toLocaleString("es-ES");
+        card.append(heading,status,detail);
+        root.appendChild(card);
+      });
+    } catch (error) {
+      root.textContent = error.message || "No se pudo consultar el historial.";
+    }
+  }
+  async function loadDepositCenter() {
+    const status = byId("depositStatus");
+    const enabled = byId("depositEnabledPanel");
+    if (!window.IMPETU_DEPOSIT_API) {
+      if (status) status.textContent = "Conecta tu cuenta de Telegram para consultar la tesorería.";
+      if (enabled) enabled.hidden = true;
+      return;
+    }
+    if (status) status.textContent = "Consultando configuración segura…";
+    try {
+      depositInfo = await window.IMPETU_DEPOSIT_API("deposit_info");
+      if (!depositInfo.intakeEnabled) {
+        if (status) status.innerHTML = "<strong>Recepción temporalmente desactivada</strong><p>No envíes USDT todavía. Las direcciones permanecerán ocultas hasta verificar la tesorería y habilitar los depósitos.</p>";
+        if (enabled) enabled.hidden = true;
+        await refreshDepositHistory();
+        return;
+      }
+      if (status) status.innerHTML = "<strong>Recepción habilitada</strong><p>Comprueba cuidadosamente la red y la dirección antes de enviar. El registro del TXID no acredita el saldo automáticamente.</p>";
+      if (enabled) enabled.hidden = false;
+      updateDepositNetwork();
+      await refreshDepositHistory();
+    } catch (error) {
+      if (status) status.textContent = error.message || "No se pudo consultar la configuración de depósitos.";
+      if (enabled) enabled.hidden = true;
+    }
+  }
+  byId("depositNetworkSelect")?.addEventListener("change", updateDepositNetwork);
+  byId("depositCopyAddress")?.addEventListener("click", async () => {
+    const address = byId("depositAddress")?.textContent || "";
+    if (!address || address === "—") return;
+    try {
+      await navigator.clipboard.writeText(address);
+      notify("Dirección copiada.");
+    } catch (_) {
+      notify("No se pudo copiar. Mantén pulsada la dirección para copiarla.");
+    }
+  });
+  byId("depositRefresh")?.addEventListener("click", refreshDepositHistory);
+  byId("depositForm")?.addEventListener("submit", async event => {
+    event.preventDefault();
+    const button = byId("depositSubmitButton");
+    const note = byId("depositFormStatus");
+    const amountUsdt = byId("depositAmount")?.value.trim();
+    const txHash = byId("depositTxHash")?.value.trim();
+    const network = byId("depositNetworkSelect")?.value || "TRC20";
+    if (!amountUsdt || !txHash) {
+      if (note) note.textContent = "Completa el importe y el TXID.";
+      return;
+    }
+    if (button) { button.disabled = true; button.textContent = "REGISTRANDO…"; }
+    try {
+      await window.IMPETU_DEPOSIT_API("deposit_submit", { network, amountUsdt, txHash });
+      if (note) note.textContent = "Solicitud recibida. El saldo solo cambiará cuando tesorería verifique la transacción.";
+      byId("depositForm")?.reset();
+      updateDepositNetwork();
+      await refreshDepositHistory();
+      notify("Solicitud de depósito registrada.");
+    } catch (error) {
+      if (note) note.textContent = error.message || "No se pudo registrar la solicitud.";
+    } finally {
+      if (button) { button.disabled = false; button.textContent = "REGISTRAR DEPÓSITO"; }
+    }
+  });
+  window.addEventListener("impetu:account-ready", () => {
+    if (views.depositos && !views.depositos.hidden) loadDepositCenter();
+  });
+
   // Acceso al perfil conectado temprano para que no dependa de inicializaciones posteriores.
   byId("profileButton")?.addEventListener("click",()=>navigate("perfil"));
   // Simulador local de trabajo: los valores no tienen valor monetario ni se envían al servidor.

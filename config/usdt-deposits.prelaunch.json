@@ -1,0 +1,28 @@
+{
+  "asset": "USDT",
+  "walletType": "real_cash_wallet",
+  "networks": {
+    "TRC20": {
+      "chain": "TRON",
+      "address": "TZGJUEXHZigQFrsagcELoaTr9U5bkCkxtr",
+      "minimumConfirmations": 20
+    },
+    "BEP20": {
+      "chain": "BNB Smart Chain",
+      "address": "0xe3ec3689fb8056fae53894efee1611db63c0548e",
+      "minimumConfirmations": 15
+    }
+  },
+  "depositIntakeEnabled": false,
+  "automaticCreditEnabled": false,
+  "crediting": {
+    "asset": "USDT",
+    "destination": "cash_wallets.available_balance",
+    "virtualGameWalletUnaffected": true
+  },
+  "notes": [
+    "Addresses supplied by the project owner; confirm both inside BingX before launch.",
+    "Confirmation counts are provisional defaults and must be calibrated to the chosen provider and risk policy. Manual review only in this version. A trusted blockchain data provider and chain/token validation are required before automatic credit can be enabled.",
+    "No private keys, exchange credentials, or service-role keys belong in this file."
+  ]
+}

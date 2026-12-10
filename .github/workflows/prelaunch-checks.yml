@@ -1,0 +1,32 @@
+name: ÍMPETU prelaunch checks
+
+on:
+  pull_request:
+    paths:
+      - "app.js"
+      - "index.html"
+      - "style.css"
+      - "telegram-auth.js"
+      - "supabase-config.js"
+      - "supabase/functions/deposit-api/**"
+      - "supabase/migrations/**"
+
+jobs:
+  syntax-and-validation:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Check browser JavaScript syntax
+        run: |
+          node --check app.js
+          node --check telegram-auth.js
+          node --check supabase-config.js
+      - name: Check Edge Function TypeScript syntax
+        run: |
+          node --experimental-strip-types --check supabase/functions/deposit-api/index.ts
+          node --experimental-strip-types --check supabase/functions/deposit-api/validation.ts
+      - name: Test deposit input validation
+        run: node --experimental-strip-types --test supabase/functions/deposit-api/validation_node_test.mjs
