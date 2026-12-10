@@ -108,6 +108,10 @@ async function verifyBsc(input: Input) {
     bscRpc(rpcUrl, "eth_getTransactionReceipt", [txHash]),
   ]);
   if (!tx || !receipt) return fail("Transacción BEP20 no encontrada o sin recibo");
+  if (String(tx.hash || "").toLowerCase() !== txHash ||
+    String(receipt.transactionHash || "").toLowerCase() !== txHash) {
+    return fail("El RPC devolvió un TXID distinto al solicitado");
+  }
   if (receipt.status !== "0x1") return fail("La transacción BEP20 falló");
   const block = BigInt(receipt.blockNumber);
   const [canonicalBlock, finalizedBlock] = await Promise.all([
