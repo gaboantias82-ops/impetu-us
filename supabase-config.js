@@ -3,5 +3,6 @@
 window.IMPETU_SUPABASE_CONFIG = {
   url: "https://tlcofwctbjyvjfxramun.supabase.co",
   anonKey: "sb_publishable_9OhVT42bSaCiXIQaNGnrrA_NiVJ2jZ9",
-  functionUrl: "https://tlcofwctbjyvjfxramun.supabase.co/functions/v1/telegram-register"
+  functionUrl: "https://tlcofwctbjyvjfxramun.supabase.co/functions/v1/telegram-register",
+  gameApiUrl: "https://tlcofwctbjyvjfxramun.supabase.co/functions/v1/game-api"
 };
