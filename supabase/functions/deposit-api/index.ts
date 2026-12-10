@@ -12,13 +12,6 @@ const reply = (body: unknown, status = 200) =>
     headers: { ...cors, "Content-Type": "application/json", "Cache-Control": "no-store" },
   });
 
-const validTxHash = (value: string) => /^[a-fA-F0-9]{64}$/.test(value);
-const validAmount = (value: unknown) => {
-  const raw = typeof value === "string" || typeof value === "number" ? String(value).trim() : "";
-  if (!/^(?:0|[1-9]\d{0,11})(?:\.\d{1,8})?$/.test(raw)) return null;
-  return Number(raw) > 0 ? raw : null;
-};
-
 Deno.serve(async (req) => {
   if (req.method === "OPTIONS") return new Response("ok", { headers: cors });
   if (req.method !== "POST") return reply({ error: "Método no permitido" }, 405);
@@ -84,7 +77,7 @@ Deno.serve(async (req) => {
       const txHash = normalizeTxHash(body.txHash);
       const amountUsdt = normalizeUsdtAmount(body.amountUsdt);
       if (!["TRC20","BEP20"].includes(network)) return reply({ error: "Red no válida" }, 400);
-      if (!validTxHash(txHash)) return reply({ error: "El TXID debe tener 64 caracteres hexadecimales." }, 400);
+      if (!txHash) return reply({ error: "El TXID debe tener 64 caracteres hexadecimales." }, 400);
       if (!amountUsdt) return reply({ error: "Importe USDT no válido (máximo 8 decimales)." }, 400);
 
       const { data, error } = await admin.from("deposit_requests").insert({
