@@ -1,24 +1,36 @@
 # ÍMPETU US — USDT deposits (prelaunch)
 
-This folder contains the prelaunch implementation for the deposit intake foundation.
+## Scope
+This is a prelaunch implementation only. It is stored on a feature branch and is not deployed or applied to the active database.
 
 ## Included
-- Treasury config seed for USDT TRC20 and BEP20 receiving addresses.
-- Database migration adds treasury controls and deposit verification metadata.
-- `deposit-api` Edge Function exposes:
-  - `deposit_info`: returns receiving addresses and operational flags.
-  - `deposit_submit`: records a player's TXID and amount when intake is explicitly enabled.
-  - `deposit_review`: owner/admin/finance-only review that requires explicit TXID, chain, recipient, and confirmation checks before crediting.
-- Credit posting uses a database transaction, wallet row lock, unique TXID and append-only ledger entry.
+- Treasury config seed for owner-supplied USDT TRC20 and BEP20 addresses.
+- Compatibility migration for the two known deposit-request column layouts.
+- `deposit-api` Edge Function:
+  - `deposit_info`: returns receiving addresses and disabled/enabled flags.
+  - `deposit_submit`: records the player's network, decimal USDT amount and 64-hex TXID when intake is enabled.
+  - `deposit_history`: returns only the authenticated player's latest 25 requests.
+  - `deposit_review`: admin/finance-only manual review.
+- Transactional review RPC locks the request and the player's USDT cash wallet, credits the real-cash balance, appends one cash-ledger entry, and records an admin audit event.
+- Unique TXID and ledger idempotency keys prevent double submissions/credits.
+
+## Accounting boundary
+USDT deposits are credited to `cash_wallets.available_balance` and `cash_ledger_entries`, asset `USDT`. They do not change `wallets.balance_us` or the game's virtual currency. No fixed USDT-to-game-token conversion is assumed.
 
 ## Deliberately disabled
-The migration seeds `deposit_intake_enabled=false` and `auto_credit_enabled=false`. No funds are accepted by the app until the owner enables intake after validating the addresses in the exchange account and testing the chain verifier.
+`deposit_intake_enabled=false` and `auto_credit_enabled=false`. Public deposit submissions remain blocked until the receiving addresses are confirmed inside BingX and the complete flow is tested in staging.
 
 ## Verification boundary
-The current implementation prepares a secure manual-review workflow. It does not claim to independently query TRON or BNB Smart Chain. A production blockchain indexer/provider and chain-specific contract/token validation must be connected before automatic credit can be enabled. Admin review must verify the TXID, exact network, USDT token contract, receiving address, amount, and minimum confirmations using a trusted explorer/provider.
+The current review workflow is manual. It requires an authorized reviewer to attest that the TXID exists, the chain is correct, the exact USDT token contract and receiving address match, the amount is correct, and the configured confirmation threshold has been reached. The API does not independently query TRON or BNB Smart Chain. Do not enable automatic credit until a trusted chain indexer/provider performs these checks server-side and is covered by replay, reorg, and duplicate-event tests.
 
-## Conversion
-The existing product screen specifies 1,000 internal US units per 1 USDT. The review RPC applies that ratio and writes a single `usdt_deposit` ledger entry. Reconfirm this conversion and any legal/operational terms before launch.
+## Before launch
+1. Confirm both receiving addresses and network labels in BingX.
+2. Confirm the project's USDT cash-wallet accounting and applicable fees/minimums.
+3. Provision the owner's admin account through a secure, verified process; no active admin is currently present.
+4. Integrate the blockchain verification provider.
+5. Build the player deposit UI and the private admin review UI.
+6. Test in staging: valid/invalid TXIDs, wrong chain, wrong token contract, wrong recipient, amount mismatch, insufficient confirmations, duplicate TXID, concurrent review, reorg, and retry after timeout.
+7. Run Supabase security/performance advisors and independent review before enabling intake.
 
 ## Deployment
-Not deployed. The migration and function are source artifacts only on the feature branch. Do not apply migrations or deploy the function until reviewed and tested in a staging environment.
+No migration has been applied and no Edge Function has been deployed.
