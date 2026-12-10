@@ -410,32 +410,30 @@
       </section>
 
       <section class="section-block profile-view panel" id="profileView" hidden>
-        <div class="section-heading"><div><p class="eyebrow">IDENTIDAD DEL JUGADOR</p><h2>Mi perfil</h2></div><span class="phase-tag">NIVEL 01</span></div>
+        <div class="section-heading profile-heading"><div><p class="eyebrow">IDENTIDAD DEL JUGADOR</p><h2>Mi perfil</h2><span id="profileSyncState" class="profile-sync-state">ESPERANDO CONEXIÓN</span></div><button id="profileRefresh" class="profile-refresh" type="button" aria-label="Actualizar perfil">↻ ACTUALIZAR</button></div>
         <div class="profile-hero profile-hero-3d">
-          <div class="profile-avatar-wrap"><div class="profile-avatar-glow"></div><div class="profile-big-avatar" id="profileInitial">G</div><img id="profilePhoto" class="profile-photo" alt="Foto de perfil" hidden><span class="profile-avatar-crown">✦</span></div>
-          <div class="profile-identity"><small>PRESIDENTE DEL IMPERIO</small><h3 id="profileName">Nuevo jugador</h3><span class="profile-rank">ASPIRANTE · NIVEL 1</span><div class="profile-id">ID DE TELEGRAM: <b id="telegramId">VERIFICANDO…</b></div></div>
-          <span class="profile-level-orb">01</span>
+          <div class="profile-avatar-wrap"><div class="profile-avatar-glow"></div><div class="profile-big-avatar" id="profileInitial">I</div><img id="profilePhoto" class="profile-photo" alt="Foto de perfil" hidden><span class="profile-avatar-crown">✦</span></div>
+          <div class="profile-identity"><small>IDENTIDAD ÍMPETU</small><h3 id="profileName">Jugador</h3><span id="profileRank" class="profile-rank">ASPIRANTE · NIVEL 1</span><div class="profile-id">ID DE TELEGRAM: <b id="telegramId">VERIFICANDO…</b></div></div>
+          <span class="profile-level-orb" id="profileLevelOrb">01</span>
         </div>
-        <div class="profile-xp-card"><div class="profile-xp-head"><span>PROGRESO DE EXPERIENCIA</span><strong>0 <em>/ 100 XP</em></strong></div><div class="profile-xp-track"><i></i></div><small>Completa trabajos y misiones para subir de nivel.</small></div>
+        <div class="profile-xp-card"><div class="profile-xp-head"><span>PROGRESO DE EXPERIENCIA</span><strong id="profileXpValue">0 <em>/ 100 XP</em></strong></div><div class="profile-xp-track"><i id="profileXpProgress"></i></div><small id="profileXpHint">Tu experiencia se sincroniza desde el servidor.</small></div>
         <div class="profile-metrics">
-          <div class="profile-metric-card"><span class="metric-3d-icon">✦</span><small>CAPITAL</small><strong>500 <em>US</em></strong><span class="metric-caption">Fondos disponibles</span></div>
-          <div class="profile-metric-card"><span class="metric-3d-icon">⌁</span><small>EXPERIENCIA</small><strong>0 <em>XP</em></strong><span class="metric-caption">Progreso acumulado</span></div>
-          <div class="profile-metric-card"><span class="metric-3d-icon">♛</span><small>REPUTACIÓN</small><strong>0 <em>PTS</em></strong><span class="metric-caption">Prestigio del jugador</span></div>
+          <div class="profile-metric-card"><span class="metric-3d-icon">✦</span><small>CAPITAL DISPONIBLE</small><strong id="profileCapital">— <em>US</em></strong><span class="metric-caption">Saldo real de tu billetera</span></div>
+          <div class="profile-metric-card"><span class="metric-3d-icon">⌁</span><small>EXPERIENCIA</small><strong id="profileXpTotal">— <em>XP</em></strong><span class="metric-caption">XP acumulada en el juego</span></div>
+          <div class="profile-metric-card"><span class="metric-3d-icon">♛</span><small>RÉCORD</small><strong id="profileReputation">— <em>PTS</em></strong><span class="metric-caption">Mejor puntuación registrada</span></div>
         </div>
-        <div class="profile-section-title"><div><p class="eyebrow">TU TRAYECTORIA</p><h3>Estadísticas del imperio</h3></div><span>FASE 01</span></div>
+        <div class="profile-section-title"><div><p class="eyebrow">TU TRAYECTORIA</p><h3>Estadísticas del imperio</h3></div><span id="profilePhase">CUENTA ACTIVA</span></div>
         <div class="profile-stat-grid">
-          <div class="profile-stat-tile"><span>▥</span><div><small>NEGOCIOS</small><strong>0 <em>/ 10</em></strong></div></div>
-          <div class="profile-stat-tile"><span>⚒</span><div><small>JORNADAS</small><strong>0</strong></div></div>
-          <div class="profile-stat-tile"><span>◎</span><div><small>MISIONES</small><strong>0</strong></div></div>
-          <div class="profile-stat-tile"><span>⚡</span><div><small>ENERGÍA</small><strong>100 <em>/ 100</em></strong></div></div>
+          <div class="profile-stat-tile"><span>▥</span><div><small>NEGOCIOS ACTIVOS</small><strong id="profileBusinesses">—</strong></div></div>
+          <div class="profile-stat-tile"><span>⚒</span><div><small>JORNADAS COMPLETADAS</small><strong id="profileWorkCount">—</strong></div></div>
+          <div class="profile-stat-tile"><span>◎</span><div><small>MISIONES RECLAMADAS</small><strong id="profileMissionCount">—</strong></div></div>
+          <div class="profile-stat-tile"><span>⚡</span><div><small>ENERGÍA DISPONIBLE</small><strong id="profileEnergy">— <em>/ 100</em></strong></div></div>
         </div>
-        <div class="profile-section-title"><div><p class="eyebrow">DISTINCIONES</p><h3>Insignias</h3></div><span>0 / 3</span></div>
-        <div class="profile-badges">
-          <div class="profile-badge locked"><span>✧</span><strong>Fundador</strong><small>Próximamente</small></div>
-          <div class="profile-badge locked"><span>♛</span><strong>Magnate</strong><small>Próximamente</small></div>
-          <div class="profile-badge locked"><span>⚒</span><strong>Constante</strong><small>Próximamente</small></div>
+        <div class="profile-activity-card"><div><small>ÚLTIMA TAREA REGISTRADA</small><strong id="profileLastTask">Aún no hay tareas completadas.</strong></div><span id="profileLastActivity">SIN ACTIVIDAD</span></div>
+        <div class="profile-section-title"><div><p class="eyebrow">DISTINCIONES</p><h3>Logros desbloqueados</h3></div><span id="profileBadgeCount">0 / 7</span></div>
+        <div class="profile-badges" id="profileBadges">
+          <div class="profile-badge locked"><span>✧</span><strong>Primera victoria</strong><small>Pendiente</small></div>
         </div>
-
         <section class="vip-membership">
           <div class="profile-section-title"><div><p class="eyebrow">TU EXPERIENCIA EXCLUSIVA</p><h3>Mi membresía VIP</h3></div><span>TIENDA</span></div>
           <div class="vip-current-status"><span class="vip-status-icon">♛</span><div><strong>INICIADO · GRATIS</strong><small>Actualmente no tienes una suscripción de pago.</small></div><span class="vip-status-tag">ACTUAL</span></div>
@@ -466,8 +464,8 @@
             <div><span>◷</span><p><strong>Estado de la tienda</strong><small>Los precios y planes son una propuesta de lanzamiento. Los cobros están desactivados hasta conectar y probar el sistema de pagos.</small></p></div>
           </div>
         </section>
-        <div class="profile-details"><div><span>Estado de cuenta</span><b>Perfil de demostración</b></div><div><span>Rango actual</span><b>Aspirante</b></div><div><span>Miembro desde</span><b>Temporada 01</b></div><div><span>Progreso del imperio</span><b>En expansión</b></div></div>
-        <p class="profile-footnote">Esta información es una maqueta visual. Tus estadísticas reales y tu foto de Telegram se mostrarán cuando estén disponibles y conectemos el servidor seguro.</p>
+        <div class="profile-details"><div><span>Estado de cuenta</span><b id="profileAccountStatus">Esperando autenticación</b></div><div><span>Miembro desde</span><b id="profileCreatedAt">—</b></div><div><span>Racha actual</span><b id="profileStreak">—</b></div><div><span>Mejor racha</span><b id="profileBestStreak">—</b></div></div>
+        <p class="profile-footnote">Los saldos y estadísticas se consultan de tu cuenta autenticada y de los registros del servidor. Los US son unidades internas del juego.</p>
         <button class="back-home" data-action="inicio">← VOLVER AL INICIO</button>
       </section>
 
