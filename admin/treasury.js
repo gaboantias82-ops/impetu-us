@@ -16,8 +16,8 @@ function showLogin(){ $("dashboard").classList.add("hidden"); $("login").classLi
 async function load(){
  if(busy)return; busy=true; setMessage("actionMsg","Actualizando…");
  try{
-  const [summary,queue]=await Promise.all([call("treasury_summary"),call("deposit_queue")]);
-  $("pendingCount").textContent=summary.data.pendingDeposits;
+  const [summary,queue,payouts]=await Promise.all([call("treasury_summary"),call("deposit_queue"),call("payout_queue")]);
+  $("pendingCount").textContent=summary.data.pendingDeposits;\n  $("openPayouts").textContent=summary.data.openPayouts;
   $("available").textContent=money(summary.data.playerAvailableUsdt);
   $("pendingBalance").textContent=money(summary.data.playerPendingUsdt);
   const host=$("queue"); host.replaceChildren();
@@ -35,6 +35,15 @@ async function load(){
    approve.onclick=()=>runAction(async()=>{const r=await call("deposit_review",{depositId:d.id,approve:true});await load();return "Depósito verificado y acreditado: "+money(r.data.credited_amount_usdt);});
    reject.onclick=()=>runAction(async()=>{await call("deposit_review",{depositId:d.id,approve:false,note:"Rechazado desde panel de tesorería"});await load();return "Depósito rechazado.";});
    controls.append(verify,approve,reject);item.append(details,controls);host.append(item);
+  }
+  const payoutHost=$("payoutQueue"); payoutHost.replaceChildren();
+  if(!payouts.data.length){payoutHost.innerHTML="<p>No hay retiros abiertos.</p>";}
+  for(const p of payouts.data){
+   const item=document.createElement("article");item.className="rowitem";
+   const details=document.createElement("div");
+   const player=p.players?.display_name || p.players?.username || p.players?.telegram_id || p.player_id;
+   details.innerHTML=`<strong>${escapeHtml(String(player))} · ${money(p.amount)} ${escapeHtml(p.asset_code)}</strong><div class="status">${escapeHtml(p.network)} · ${escapeHtml(p.status)}</div><div class="mono">${escapeHtml(p.destination_address)}</div><small>${new Date(p.created_at).toLocaleString()}</small>`;
+   item.append(details);payoutHost.append(item);
   }
   setMessage("actionMsg","");
  }catch(e){setMessage("actionMsg",e.message)}finally{busy=false}
