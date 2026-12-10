@@ -21,6 +21,8 @@ async function load(){
   $("openPayouts").textContent=summary.data.openPayouts;
   $("available").textContent=money(summary.data.playerAvailableUsdt);
   $("pendingBalance").textContent=money(summary.data.playerPendingUsdt);
+  $("safetyStatus").textContent="Recepción de depósitos: "+(summary.data.depositIntakeEnabled?"HABILITADA":"DESACTIVADA")+" · Auto-crédito: "+(summary.data.autoCreditEnabled?"HABILITADO":"DESACTIVADO");
+  $("networkConfig").innerHTML=`<div class="rowitem"><div><strong>TRON · TRC20</strong><div class="mono">${escapeHtml(summary.data.trc20Address)}</div></div><small>Mínimo ${summary.data.minTrc20Confirmations} confirmaciones</small></div><div class="rowitem"><div><strong>BNB Smart Chain · BEP20</strong><div class="mono">${escapeHtml(summary.data.bep20Address)}</div></div><small>Mínimo ${summary.data.minBep20Confirmations} confirmaciones</small></div>`;
   const host=$("queue"); host.replaceChildren();
   if(!queue.data.length){host.innerHTML="<p>No hay depósitos pendientes.</p>";}
   for(const d of queue.data){
