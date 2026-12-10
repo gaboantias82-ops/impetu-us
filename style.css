@@ -990,3 +990,26 @@ h1 span{color:var(--gold2);text-shadow:0 0 24px #e5b84f35}
 .profile-badge.earned{opacity:1;border-color:#b28a4e;background:linear-gradient(145deg,#3b2d18,#17140f)}
 .profile-badge.earned small{color:#bfe0bd}.profile-badge.locked{opacity:.52}
 @media(max-width:420px){.profile-refresh{font-size:7px;padding:8px}.profile-activity-card{align-items:flex-start}.profile-activity-card>span{max-width:82px}}
+
+/* Misiones activas: progreso y cobro verificados por servidor */
+.mission-live-summary{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:16px 0}
+.mission-live-summary>div{padding:14px;border:1px solid var(--line,rgba(255,255,255,.1));border-radius:14px;background:rgba(255,255,255,.035);display:flex;flex-direction:column;gap:5px;min-width:0}
+.mission-live-summary small{font-size:9px;letter-spacing:.1em;color:var(--muted,#9ca3af)}
+.mission-live-summary strong{font-size:16px;overflow-wrap:anywhere}
+.mission-live-grid{display:grid;gap:12px}
+.mission-live-card{display:grid;grid-template-columns:42px minmax(0,1fr) auto;gap:12px;align-items:center;padding:15px;border:1px solid var(--line,rgba(255,255,255,.1));border-radius:16px;background:rgba(255,255,255,.025)}
+.mission-live-card.is-ready{border-color:rgba(76,190,137,.45);background:rgba(76,190,137,.055)}
+.mission-live-card.is-claimed{opacity:.72}
+.mission-live-icon{width:42px;height:42px;display:grid;place-items:center;border-radius:12px;background:rgba(213,173,92,.13);font-size:22px;color:#d5ad5c}
+.mission-live-main{min-width:0}
+.mission-live-title{display:flex;justify-content:space-between;gap:8px;align-items:center}
+.mission-live-title strong{font-size:14px}
+.mission-live-title span,.mission-live-main small{font-size:9px;letter-spacing:.06em;color:var(--muted,#9ca3af)}
+.mission-live-main p{margin:5px 0 9px;font-size:12px;color:var(--muted,#9ca3af)}
+.mission-live-main .mission-progress{height:6px;margin:0 0 6px;overflow:hidden;border-radius:8px;background:rgba(255,255,255,.09)}
+.mission-live-main .mission-progress i{display:block;height:100%;border-radius:8px;background:linear-gradient(90deg,#b88b45,#e5c77c)}
+.mission-live-reward{display:flex;flex-direction:column;align-items:flex-end;gap:8px}
+.mission-live-reward strong{white-space:nowrap;color:#e5c77c;font-size:13px}
+.mission-live-reward button{border:0;border-radius:9px;padding:9px 11px;background:#c49a52;color:#17130c;font-weight:800;font-size:10px}
+.mission-live-reward button:disabled{opacity:.42;cursor:not-allowed}
+@media(max-width:520px){.mission-live-card{grid-template-columns:34px minmax(0,1fr);gap:9px;padding:12px}.mission-live-icon{width:34px;height:34px;font-size:18px}.mission-live-title{align-items:flex-start;flex-direction:column;gap:3px}.mission-live-reward{grid-column:2;flex-direction:row;justify-content:space-between;align-items:center}.mission-live-summary{gap:7px}.mission-live-summary>div{padding:10px}.mission-live-summary strong{font-size:13px}}
