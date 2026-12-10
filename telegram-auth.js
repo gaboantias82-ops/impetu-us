@@ -40,7 +40,7 @@
     if (sessionError) throw new Error(sessionError.message);
 
     const name = result.display_name || "Jugador";
-    const telegramId = telegram.initDataUnsafe?.user?.id;
+    const telegramId = result.telegram_id;
     const telegramIdNode = document.getElementById("telegramId");
     if (telegramIdNode) telegramIdNode.textContent = telegramId ? String(telegramId) : "NO DISPONIBLE";
     ["playerName", "profileName"].forEach((id) => {
