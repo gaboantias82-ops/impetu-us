@@ -284,6 +284,7 @@
     const alliance=byId("allianceSummary"),a=communityData.alliance;
     if(alliance){alliance.textContent=a&&a.id?"ALIANZA: "+a.name+" · "+a.members+" miembros · INVITACIÓN "+a.invite_code:"Todavía no perteneces a una alianza.";}
     if(byId("leaveAlliance"))byId("leaveAlliance").hidden=!(a&&a.id&&a.role!=="leader");
+    if(byId("disbandAlliance"))byId("disbandAlliance").hidden=!(a&&a.id&&a.role==="leader");
     const select=byId("marketItemSelect");
     if(select){
       const current=select.value,inv=demo.marketInventory||{};
@@ -342,6 +343,10 @@
   });
   byId("leaveAlliance")?.addEventListener("click",async()=>{
     const result=await socialAction("alliance_leave");if(result){await loadCommunity();notify("Has salido de la alianza.");}
+  });
+  byId("disbandAlliance")?.addEventListener("click",async()=>{
+    if(!window.confirm("¿Cerrar definitivamente tu alianza? Se eliminará la membresía de todos sus integrantes."))return;
+    const result=await socialAction("alliance_disband");if(result){await loadCommunity();notify("La alianza ha sido cerrada.");}
   });
   byId("refreshLeaderboard")?.addEventListener("click",loadLeaderboard);
   byId("publishMarketItem")?.addEventListener("click",async()=>{
