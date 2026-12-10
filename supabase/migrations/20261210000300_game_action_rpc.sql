@@ -1,4 +1,5 @@
--- ÍMPETU US — trusted game economy RPC
+-- ÍMPETU US — trusted game economy RPC (production-hardened definition).
+-- This snapshot matches the currently deployed server logic; applying it is idempotent.
 begin;
 alter table public.game_states add column if not exists energy_updated_at timestamptz not null default now();
 CREATE OR REPLACE FUNCTION public.impetu_game_action(p_player_id uuid, p_action text, p_payload jsonb DEFAULT '{}'::jsonb, p_request_id text DEFAULT NULL::text)
