@@ -1,4 +1,5 @@
 import { createClient } from "npm:@supabase/supabase-js@2";
+import { normalizeTxHash, normalizeUsdtAmount } from "./validation.ts";
 
 const cors = {
   "Access-Control-Allow-Origin": "*",
@@ -80,8 +81,8 @@ Deno.serve(async (req) => {
       }
 
       const network = typeof body.network === "string" ? body.network : "";
-      const txHash = typeof body.txHash === "string" ? body.txHash.trim().toLowerCase() : "";
-      const amountUsdt = validAmount(body.amountUsdt);
+      const txHash = normalizeTxHash(body.txHash);
+      const amountUsdt = normalizeUsdtAmount(body.amountUsdt);
       if (!["TRC20","BEP20"].includes(network)) return reply({ error: "Red no válida" }, 400);
       if (!validTxHash(txHash)) return reply({ error: "El TXID debe tener 64 caracteres hexadecimales." }, 400);
       if (!amountUsdt) return reply({ error: "Importe USDT no válido (máximo 8 decimales)." }, 400);
