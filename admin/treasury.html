@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ÍMPETU US · Tesorería privada</title>
+<style>
+:root{color-scheme:dark;--bg:#090b10;--panel:#121722;--line:#263244;--gold:#d6ad58;--muted:#91a0b5;--text:#f2f5f9}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at top,#172132 0,#090b10 55%);color:var(--text);font:15px system-ui, sans-serif;min-height:100vh}
+main{max-width:1120px;margin:auto;padding:28px 18px 60px}.brand{color:var(--gold);letter-spacing:.2em;font-weight:800;font-size:12px}
+h1{font-size:clamp(26px,5vw,40px);margin:8px 0 4px}p{color:var(--muted);line-height:1.5}.panel,.stat{background:rgba(18,23,34,.94);border:1px solid var(--line);border-radius:16px;padding:20px}
+.login{max-width:440px;margin:8vh auto}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:12px;margin:22px 0}
+.stat small{color:var(--muted);display:block}.stat strong{font-size:26px;display:block;margin-top:8px}
+input,button{font:inherit;border-radius:10px;padding:12px;border:1px solid var(--line)}input{display:block;width:100%;background:#0b1019;color:var(--text);margin:8px 0 14px}
+button{cursor:pointer;background:var(--gold);color:#17120a;font-weight:750;border:0}button.secondary{background:#202b3c;color:var(--text);border:1px solid var(--line)}button.danger{background:#6c3038;color:white}
+.actions{display:flex;gap:8px;flex-wrap:wrap}.top{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+.rowitem{border-top:1px solid var(--line);padding:16px 0;display:grid;grid-template-columns:minmax(180px,1fr) auto;gap:12px;align-items:center}
+.mono{font:12px ui-monospace,monospace;word-break:break-all;color:#bdc9d9}.status{color:var(--gold);font-size:12px}.hidden{display:none!important}.msg{min-height:22px;color:var(--gold);white-space:pre-wrap}
+.notice{border:1px solid #705d36;background:#211d14;padding:12px 14px;border-radius:12px;color:#e6d4aa;margin:16px 0}
+@media(max-width:600px){.rowitem{grid-template-columns:1fr}.panel{padding:15px}}
+</style>
+</head>
+<body><main>
+<header class="top"><div><div class="brand">ÍMPETU US · CONTROL FINANCIERO</div><h1>Tesorería privada</h1><p>Supervisión de depósitos USDT · TRON y BNB Smart Chain</p></div><button id="logout" class="secondary hidden">Cerrar sesión</button></header>
+<div class="notice">Panel restringido. La aprobación vuelve a verificar el TXID directamente en blockchain. Ningún dato de verificación enviado por el navegador se considera prueba.</div>
+<section id="login" class="panel login"><h2>Acceso administrativo</h2><p>Inicia sesión con una cuenta autorizada en la tabla de administradores.</p><form id="loginForm"><label>Correo<input id="email" type="email" autocomplete="username" required></label><label>Contraseña<input id="password" type="password" autocomplete="current-password" required></label><button type="submit">Entrar a tesorería</button></form><div id="loginMsg" class="msg"></div></section>
+<section id="dashboard" class="hidden">
+<div class="grid"><article class="stat"><small>Depósitos pendientes</small><strong id="pendingCount">—</strong></article><article class="stat"><small>USDT disponibles en billeteras de jugadores</small><strong id="available">—</strong></article><article class="stat"><small>USDT pendientes en billeteras</small><strong id="pendingBalance">—</strong></article></div>
+<section class="panel"><div class="top"><div><h2>Cola de depósitos</h2><p>Los depósitos se aprueban individualmente tras verificar evidencia on-chain.</p></div><button id="refresh" class="secondary">Actualizar</button></div><div id="queue"><p>Cargando…</p></div><div id="actionMsg" class="msg"></div></section>
+</section>
+</main>
+<script type="module" src="./treasury.js"></script>
+</body></html>
