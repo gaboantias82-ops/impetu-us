@@ -36,6 +36,42 @@
     retiros: document.getElementById("withdrawalsView")
   };
   const homeItems = [...document.querySelectorAll("[data-home-content]")];
+  const onboardingKey = "impetu_onboarding_v1:" + (tg?.initDataUnsafe?.user?.id || "device");
+  const onboarding = {profile:false,work:false,market:false};
+  try { Object.assign(onboarding, JSON.parse(localStorage.getItem(onboardingKey) || "{}")); } catch (_) {}
+  function saveOnboarding() {
+    try { localStorage.setItem(onboardingKey, JSON.stringify(onboarding)); } catch (_) {}
+    renderOnboarding();
+  }
+  function completeOnboardingStep(step) {
+    if (!Object.prototype.hasOwnProperty.call(onboarding, step) || onboarding[step]) return;
+    onboarding[step] = true;
+    saveOnboarding();
+    const done = Object.values(onboarding).filter(Boolean).length;
+    notify(done === 3 ? "¡Recorrido inicial completado! Ya conoces los primeros movimientos de ÍMPETU." : "Paso completado. Tu recorrido va por " + done + "/3.");
+  }
+  function renderOnboarding() {
+    const steps = ["profile","work","market"];
+    const done = steps.filter(step => onboarding[step]).length;
+    const count = document.getElementById("onboardingCount");
+    const fill = document.getElementById("onboardingProgressFill");
+    const bar = document.getElementById("onboardingProgress");
+    const message = document.getElementById("onboardingMessage");
+    if(count) count.textContent = done + "/3";
+    if(fill) fill.style.width = (done/3*100) + "%";
+    if(bar) bar.setAttribute("aria-valuenow", String(done));
+    steps.forEach(step => {
+      const card = document.querySelector('[data-onboarding-card="' + step + '"]');
+      const status = document.getElementById("onboardingStatus" + step[0].toUpperCase() + step.slice(1));
+      const button = document.querySelector('[data-onboarding-step="' + step + '"]');
+      if(card) card.classList.toggle("is-complete", !!onboarding[step]);
+      if(status) status.textContent = onboarding[step] ? "COMPLETADO ✓" : "PENDIENTE";
+      if(button) button.textContent = onboarding[step] ? "VOLVER A ABRIR ↗" : ({profile:"ABRIR PERFIL ↗",work:"IR A TRABAJAR ↗",market:"EXPLORAR MERCADO ↗"}[step]);
+    });
+    if(message) message.textContent = done === 3 ? "¡Excelente! Completaste tu ruta inicial. Sigue construyendo tu imperio." : "Llevas " + done + " de 3 pasos. El recorrido se conserva en este dispositivo.";
+  }
+  document.querySelectorAll("[data-onboarding-step]").forEach(button => button.addEventListener("click", () => navigate(({profile:"perfil",work:"trabajar",market:"mercado"})[button.dataset.onboardingStep])));
+  renderOnboarding();
   function navigate(action) {
     if (!Object.prototype.hasOwnProperty.call(views, action)) { notify("Esta sección se habilitará en una próxima fase."); return; }
     homeItems.forEach(el => el.hidden = action !== "inicio");
@@ -49,6 +85,8 @@
     if(action==="mercado")renderMarket();
     if(action==="comunidad")loadCommunity();
     if(action==="perfil"){renderProfile();refreshProfile(true);}if(action==="misiones"){renderMissions();}
+    if(action==="perfil") completeOnboardingStep("profile");
+    if(action==="mercado") completeOnboardingStep("market");
     if(view) view.scrollIntoView({behavior:"smooth",block:"start"});
     else if(action==="inicio") window.scrollTo({top:0,behavior:"smooth"});
     const messages={
@@ -659,6 +697,7 @@
       if(gameMode==="expert")awardBadge("expert");
       if(newRecord)awardBadge("record");
       saveDemo();
+      completeOnboardingStep("work");
       byId("arcadeMessage").textContent="¡RETO SUPERADO! +"+config.reward+" US · +"+record.xp+" XP";
       byId("workPreviewFoot").textContent="RESULTADO · "+record.score+" PUNTOS · "+accuracy+"% PRECISIÓN · "+elapsed+" s · "+gameErrors+" ERRORES · MEJOR COMBO x"+gameBestCombo+" · +"+record.xp+" XP"+(dailyBonus?" · BONO DIARIO +25 XP":"")+". US acreditados en la billetera del juego; no son dinero real ni retirables.";
       notify("¡Victoria! +"+config.reward+" US acreditados en tu billetera y +"+record.xp+" XP. Racha: "+demo.streak+".");
