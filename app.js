@@ -323,14 +323,12 @@
     demo.marketHistory.push({type:"RECOMPENSA SIMULADA",item:label,amount:0,date:new Date().toLocaleString("es-ES")});
     return 0;
   }
-  function marketRender(restoreScroll=false){
+  function marketRender(){
     const root=marketRoot();if(!root)return;
-    const previousScroll=window.scrollY;
     const owned=marketCount(),active=demo.marketListings.filter(x=>x.status==="ACTIVA");
     const items=marketCatalog.filter(x=>(marketFilter==="TODOS"||x.category===marketFilter)&&(marketTab!=="coleccion"||(demo.marketInventory[x.id]||0)>0));
-    const visibleItems=items.slice(0,marketVisibleCount);
     const categories=["TODOS",...new Set(marketCatalog.map(x=>x.category))];
-    const itemCards=visibleItems.map(x=>{const qty=Number(demo.marketInventory[x.id])||0;return '<article class="mk-item mk-r-'+rarityClass[x.rarity]+'"><div class="mk-item-art"><span>'+x.icon+'</span><small>'+x.category+'</small><b>'+x.rarity+'</b></div><div class="mk-item-copy"><h4>'+x.name+'</h4><p>'+x.rarity+' · '+x.category+'</p><div class="mk-item-foot"><strong>'+x.price.toLocaleString("es-ES")+' US</strong><button data-mk-buy="'+x.id+'" '+(qty>0?'disabled':'')+'>'+(qty>0?'EN COLECCIÓN':'ADQUIRIR')+'</button></div>'+(qty?'<small class="mk-owned">EN TU INVENTARIO · ×'+qty+'</small>':'')+'</div></article>';}).join("");
+    const itemCards=items.map(x=>{const qty=Number(demo.marketInventory[x.id])||0;return '<article class="mk-item mk-r-'+rarityClass[x.rarity]+'"><div class="mk-item-art"><span>'+x.icon+'</span><small>'+x.category+'</small><b>'+x.rarity+'</b></div><div class="mk-item-copy"><h4>'+x.name+'</h4><p>'+x.rarity+' · '+x.category+'</p><div class="mk-item-foot"><strong>'+x.price.toLocaleString("es-ES")+' US</strong><button data-mk-buy="'+x.id+'" '+(qty>0?'disabled':'')+'>'+(qty>0?'EN COLECCIÓN':'ADQUIRIR')+'</button></div>'+(qty?'<small class="mk-owned">EN TU INVENTARIO · ×'+qty+'</small>':'')+'</div></article>';}).join("");
     const inventory=marketCatalog.filter(x=>(Number(demo.marketInventory[x.id])||0)>0).map(x=>'<div class="mk-inventory-row"><span class="mk-mini-icon">'+x.icon+'</span><div><b>'+x.name+'</b><small>'+x.rarity+' · '+x.category+'</small></div><strong>×'+demo.marketInventory[x.id]+'</strong><button data-mk-list="'+x.id+'">PUBLICAR</button></div>').join("");
     const listings=active.map(x=>{const item=marketItem(x.itemId);return item?'<div class="mk-listing"><span>'+item.icon+'</span><div><b>'+item.name+'</b><small>Precio '+x.price+' US · Comisión 5% · '+x.date+'</small></div><strong>'+x.price+' US</strong><button data-mk-sell="'+x.id+'">VER COMUNIDAD</button><button data-mk-cancel="'+x.id+'">RETIRAR</button></div>':'';}).join("");
     const history=demo.marketHistory.slice(-8).reverse().map(x=>'<div class="mk-history-row"><span>'+marketEsc(x.type)+'</span><b>'+marketEsc(x.item)+'</b><small>'+marketEsc(x.date)+'</small><strong>'+(x.amount>0?'+'+x.amount:'')+' US</strong></div>').join("");
@@ -359,10 +357,8 @@
     '<section class="mk-panel mk-feature-panel"><div class="mk-section-head"><div><small>ACTIVIDAD COMERCIAL</small><h3>Ranking de comerciantes</h3></div><span>PERFIL LOCAL</span></div><div class="mk-rank-row"><span>♛</span><div><b>Tu perfil · Comerciante Ímpetu</b><small>'+marketCount()+' artículos en colección · '+sold+' ventas simuladas</small></div><strong>'+((marketCount()*10)+(sold*25))+' pts</strong></div><p class="mk-odds">Este marcador solo refleja tu actividad en este navegador. La clasificación entre jugadores se activará al conectar cuentas y servidor.</p></section>';
   }
     if(marketTab==="tienda")root.insertAdjacentHTML("beforeend",marketExtrasHtml());
-    if((marketTab==="tienda"||marketTab==="coleccion")&&items.length>visibleItems.length)root.insertAdjacentHTML("beforeend",'<button class="mk-load-more" data-mk-more>CARGAR MÁS ARTÍCULOS · '+(items.length-visibleItems.length)+' RESTANTES</button>');
-    root.querySelectorAll("[data-mk-tab]").forEach(b=>b.addEventListener("click",()=>{marketTab=b.dataset.mkTab;marketVisibleCount=MARKET_PAGE_SIZE;marketRender(true);if(marketTab==="evolucion"){const workshop=root.querySelector(".mk-evolution-grid");if(workshop)workshop.scrollIntoView({behavior:"smooth",block:"start"});}}));
-    root.querySelectorAll("[data-mk-filter]").forEach(b=>b.addEventListener("click",()=>{marketFilter=b.dataset.mkFilter;marketVisibleCount=MARKET_PAGE_SIZE;marketRender(true);}));
-    root.querySelector("[data-mk-more]")?.addEventListener("click",()=>{marketVisibleCount+=MARKET_PAGE_SIZE;marketRender(true);});
+    root.querySelectorAll("[data-mk-tab]").forEach(b=>b.addEventListener("click",()=>{marketTab=b.dataset.mkTab;marketRender();if(marketTab==="evolucion"){const workshop=root.querySelector(".mk-evolution-grid");if(workshop)workshop.scrollIntoView({behavior:"smooth",block:"start"});}}));
+    root.querySelectorAll("[data-mk-filter]").forEach(b=>b.addEventListener("click",()=>{marketFilter=b.dataset.mkFilter;marketRender();}));
     root.querySelectorAll("[data-mk-buy]").forEach(b=>b.addEventListener("click",async()=>{const item=marketItem(b.dataset.mkBuy);if(!item)return;const result=await runEconomyAction("market_buy",{id:item.id});if(result){marketRender();notify(item.name+" comprado y guardado en tu cuenta.");}}));
     root.querySelectorAll("[data-mk-list]").forEach(b=>b.addEventListener("click",()=>navigate("comunidad")));
     root.querySelectorAll("[data-mk-sell]").forEach(b=>b.addEventListener("click",()=>navigate("comunidad")));
@@ -376,7 +372,6 @@
       runEconomyAction("market_style_buy",{id:b.dataset.mkStyle}).then(result=>{if(result){marketRender();notify("Estilo de vitrina adquirido.");}});return;
     }));
     root.querySelectorAll("[data-mk-evolve]").forEach(b=>b.addEventListener("click",async()=>{const item=marketItem(b.dataset.mkEvolve);if(!item)return;const result=await runEconomyAction("market_evolve",{id:item.id});if(result){const evolved=marketItem(result.market_item_id);marketRender();notify("¡Evolución completada! Has creado "+(evolved?.name||"un nuevo artículo")+".");}}));
-    if(restoreScroll)window.scrollTo({top:previousScroll,behavior:"auto"});
   }
   function renderMarket(){marketRender();}
   function renderDemo(){
@@ -404,7 +399,6 @@
     if(byId("arcadeEnergy")) byId("arcadeEnergy").textContent=selectedJob?workCatalog[selectedJob].energy:"—";
     if(byId("arcadeReward")) byId("arcadeReward").textContent=selectedJob?"+"+workCatalog[selectedJob].reward+" US":"—";
     renderEmpire();
-    renderMarket();
   }
 
   // Comunidad multijugador: todas las operaciones sociales usan la API autenticada del servidor.
