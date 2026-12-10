@@ -1100,3 +1100,19 @@ button:focus-visible{outline:2px solid #80e5ff;outline-offset:3px}
 .onboarding-footnote{margin:13px 0 0;color:#91a3b4;font-size:8px;line-height:1.6}
 @media(max-width:520px){.onboarding-step{grid-template-columns:32px minmax(0,1fr);gap:9px;padding:11px}.onboarding-number{width:31px;height:31px}.onboarding-action{grid-column:2;justify-self:start;padding:9px 11px}.onboarding-step-copy strong{font-size:11px}}
 @media(prefers-reduced-motion:reduce){.onboarding-progress span{transition:none}}
+
+
+/* Optimización móvil: reduce filtros y repintados costosos sin cambiar el diseño. */
+@media(max-width:700px){
+  .panel,.player-card,.goal-card,.action-card,.business-card,.special-building,.social-card,.mission-live-card{
+    -webkit-backdrop-filter:none!important;
+    backdrop-filter:none!important;
+  }
+  .bottom-nav{-webkit-backdrop-filter:none;backdrop-filter:none}
+  .welcome:before{opacity:.72}
+}
+@media(max-width:520px){
+  .hero-symbol{animation:none}
+  .player-card{transform:none}
+  .profile-view,.market-view,.missions-view{box-shadow:0 8px 22px #0006}
+}
