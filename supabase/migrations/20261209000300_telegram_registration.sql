@@ -133,7 +133,7 @@ begin
       'welcome_bonus',
       coalesce(v_balance,0) + 500,
       'welcome:telegram:' || p_telegram_id,
-      jsonb_build_object('source','telegram_registration','currency':'US','policy_version',1)
+      jsonb_build_object('source','telegram_registration','currency','US','policy_version',1)
     )
     on conflict (idempotency_key) do nothing;
 
