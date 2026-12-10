@@ -1,0 +1,25 @@
+{
+  "asset": "USDT",
+  "networks": {
+    "TRC20": {
+      "chain": "TRON",
+      "address": "TZGJUEXHZigQFrsagcELoaTr9U5bkCkxtr",
+      "minimumConfirmations": 20
+    },
+    "BEP20": {
+      "chain": "BNB Smart Chain",
+      "address": "0xe3ec3689fb8056fae53894efee1611db63c0548e",
+      "minimumConfirmations": 15
+    }
+  },
+  "depositIntakeEnabled": false,
+  "automaticCreditEnabled": false,
+  "conversion": {
+    "internalUnitsPerUsdt": 1000
+  },
+  "notes": [
+    "Addresses supplied by the project owner; ownership and deposit network compatibility must be verified in BingX before launch.",
+    "Deposit requests remain disabled until blockchain verification is integrated and tested.",
+    "No private keys, exchange credentials, or service-role keys belong in this file."
+  ]
+}
