@@ -336,11 +336,24 @@
         <button class="back-home" data-action="inicio">← VOLVER AL INICIO</button>
       </section>
 
-      <section class="section-block mission-panel panel" data-home-content>
-        <div class="section-heading"><div><p class="eyebrow">PRIMEROS PASOS</p><h2>Tu camino comienza aquí</h2></div><span class="mission-count">0/3</span></div>
-        <div class="mission-row"><span class="mission-number">01</span><div><strong>Conoce tu imperio</strong><small>Revisa tu perfil y tus recursos</small></div><span class="mission-status">PENDIENTE</span></div>
-        <div class="mission-row"><span class="mission-number">02</span><div><strong>Consigue tu primer ingreso</strong><small>Completa una jornada de trabajo</small></div><span class="mission-status">PENDIENTE</span></div>
-        <div class="mission-row"><span class="mission-number">03</span><div><strong>Piensa como estratega</strong><small>Explora las oportunidades del mercado</small></div><span class="mission-status">PENDIENTE</span></div>
+      <section class="section-block mission-panel panel onboarding-panel" id="onboardingJourney" data-home-content aria-labelledby="onboardingTitle">
+        <div class="section-heading"><div><p class="eyebrow">TU PRIMERA RUTA · FASE 1</p><h2 id="onboardingTitle">Tu camino comienza aquí</h2><p class="onboarding-intro">Tres movimientos para poner tu imperio en marcha. Tu avance se guarda en este dispositivo.</p></div><span class="mission-count" id="onboardingCount" aria-live="polite">0/3</span></div>
+        <div class="onboarding-progress" role="progressbar" aria-label="Progreso de primeros pasos" aria-valuemin="0" aria-valuemax="3" aria-valuenow="0" id="onboardingProgress"><span id="onboardingProgressFill"></span></div>
+        <div class="onboarding-steps">
+          <article class="onboarding-step" data-onboarding-card="profile">
+            <span class="onboarding-number">01</span><div class="onboarding-step-copy"><strong>Conoce tu imperio</strong><small>Revisa tu perfil, nivel y recursos disponibles.</small><span class="onboarding-status" id="onboardingStatusProfile">PENDIENTE</span></div>
+            <button type="button" class="onboarding-action" data-onboarding-step="profile">ABRIR PERFIL ↗</button>
+          </article>
+          <article class="onboarding-step" data-onboarding-card="work">
+            <span class="onboarding-number">02</span><div class="onboarding-step-copy"><strong>Consigue tu primer ingreso</strong><small>Completa con éxito una jornada en el Centro de Trabajo.</small><span class="onboarding-status" id="onboardingStatusWork">PENDIENTE</span></div>
+            <button type="button" class="onboarding-action" data-onboarding-step="work">IR A TRABAJAR ↗</button>
+          </article>
+          <article class="onboarding-step" data-onboarding-card="market">
+            <span class="onboarding-number">03</span><div class="onboarding-step-copy"><strong>Piensa como estratega</strong><small>Explora el mercado y descubre las oportunidades disponibles.</small><span class="onboarding-status" id="onboardingStatusMarket">PENDIENTE</span></div>
+            <button type="button" class="onboarding-action" data-onboarding-step="market">EXPLORAR MERCADO ↗</button>
+          </article>
+        </div>
+        <p class="onboarding-footnote" id="onboardingMessage" aria-live="polite">Completa cada paso para marcar tu recorrido. No hay premios monetarios asociados a esta guía.</p>
       </section>
 
       <div class="notice" data-home-content><span>ⓘ</span><p>Esta es una versión visual de demostración. Las monedas, progresos y premios reales se activarán al conectar el servidor seguro del juego.</p></div>
