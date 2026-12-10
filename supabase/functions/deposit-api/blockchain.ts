@@ -3,6 +3,8 @@ const TRON_USDT_CONTRACT = "TR7NHqjeKQxGTCi8q8ZY4pL8otSzgjLj6t";
 const BSC_USDT_CONTRACT = "0x55d398326f99059fF775485246999027B3197955";
 const TRANSFER_TOPIC = "0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef";
 
+type VerificationSuccess = { verified: true; network: "TRC20" | "BEP20"; txHash: string; tokenContract: string; recipient: string; amount: string; confirmations: number; blockNumber: string; verificationSource: string };
+type VerificationResult = VerificationSuccess | { verified: false; reason: string };
 type Input = {
   network: "TRC20" | "BEP20";
   txHash: string;
@@ -10,7 +12,7 @@ type Input = {
   amount: string;
   minConfirmations: number;
 };
-const fail = (reason: string) => ({ verified: false, reason });
+const fail = (reason: string): VerificationResult => ({ verified: false, reason });
 
 function topicAddress(value: unknown) {
   const h = typeof value === "string" ? value.toLowerCase().replace(/^0x/, "") : "";
@@ -73,7 +75,7 @@ async function verifyBsc(input: Input) {
     const amount = parseUnits(BigInt(log.data).toString(), 18);
     if (amountMatches(amount, input.amount)) {
       return {
-        verified: true, network: "BEP20", txHash: input.txHash,
+        verified: true as const, network: "BEP20", txHash: input.txHash,
         tokenContract: contract, recipient, amount, confirmations,
         blockNumber: block.toString(), verificationSource: "bsc_json_rpc_receipt",
       };
@@ -119,12 +121,12 @@ async function verifyTron(input: Input) {
   const amount = parseUnits(String(record.result?.value), 6);
   if (!amountMatches(amount, input.amount)) return fail("El importe recibido no coincide con la solicitud");
   return {
-    verified: true, network: "TRC20", txHash: input.txHash,
+    verified: true as const, network: "TRC20", txHash: input.txHash,
     tokenContract: contract, recipient: input.recipient, amount, confirmations,
     blockNumber: String(block), verificationSource: "trongrid_solidified_trc20",
   };
 }
-export async function verifyIncomingUsdt(input: Input) {
+export async function verifyIncomingUsdt(input: Input): Promise<VerificationResult> {
   try {
     if (!input || !["TRC20", "BEP20"].includes(input.network)) return fail("Red no válida");
     if (!Number.isInteger(input.minConfirmations) || input.minConfirmations < 1) return fail("Confirmaciones mínimas no válidas");
