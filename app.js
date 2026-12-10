@@ -162,6 +162,7 @@
       if (!depositInfo.intakeEnabled) {
         if (status) status.innerHTML = "<strong>Recepción temporalmente desactivada</strong><p>No envíes USDT todavía. Las direcciones permanecerán ocultas hasta verificar la tesorería y habilitar los depósitos.</p>";
         if (enabled) enabled.hidden = true;
+        await refreshDepositHistory();
         return;
       }
       if (status) status.innerHTML = "<strong>Recepción habilitada</strong><p>Comprueba cuidadosamente la red y la dirección antes de enviar. El registro del TXID no acredita el saldo automáticamente.</p>";
