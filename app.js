@@ -48,7 +48,7 @@
     if(action==="negocios")renderDemo();
     if(action==="mercado")renderMarket();
     if(action==="comunidad")loadCommunity();
-    if(action==="perfil"){renderProfile();refreshProfile(true);}
+    if(action==="perfil"){renderProfile();refreshProfile(true);}if(action==="misiones"){renderMissions();}
     if(view) view.scrollIntoView({behavior:"smooth",block:"start"});
     else if(action==="inicio") window.scrollTo({top:0,behavior:"smooth"});
     const messages={
@@ -155,7 +155,7 @@
     try{localStorage.setItem(demoKey,JSON.stringify(demo));}catch(_){}
     if(serverReady && window.IMPETU_API){clearTimeout(progressTimer);progressTimer=setTimeout(async()=>{try{await window.IMPETU_API("save_progress",{xp:demo.xp||0,streak:demo.streak||0,bestStreak:demo.bestStreak||0,bestScore:demo.bestScore||0,badges:demo.badges||[],completed:(demo.completed||[]).slice(-100),history:(demo.history||[]).slice(-100),lastWorkDate:demo.lastWorkDate||"",dailyDate:demo.dailyDate||"",dailyDone:!!demo.dailyDone,localAlliance:demo.localAlliance||null});}catch(error){console.warn("No se pudo guardar el progreso:",error);}},350);}
   }
-  function applyServerState(data){if(!data)return;demo.balance=Number(data.balance_us??demo.balance);demo.energy=Number(data.energy??demo.energy);if(data.state_data&&typeof data.state_data==="object")Object.assign(demo,data.state_data);demo.marketListings=[];demo.empireOwned=data.state_data?.empireOwned||{};demo.specialOwned=data.state_data?.specialOwned||{};demo.empireMissions=data.state_data?.empireMissions||{};demo.expansionEventClaimed=!!data.state_data?.expansionEventClaimed;demo.empireLastClaim=data.state_data?.empireLastClaim?new Date(data.state_data.empireLastClaim).getTime():Date.now();demo.marketInventory=data.state_data?.marketInventory||{};demo.marketRewards=data.state_data?.marketRewards||{};demo.marketStyle=data.state_data?.marketStyle||"imperial";demo.marketEvolvedItems=data.state_data?.marketEvolvedItems||[];demo.marketEvolvedItems.forEach(item=>{if(item&&item.id&&!marketCatalog.some(existing=>existing.id===item.id))marketCatalog.push(item);});if(Number.isFinite(Number(data.xp)))demo.xp=Number(data.xp);if(Number.isFinite(Number(data.streak)))demo.streak=Number(data.streak);if(Number.isFinite(Number(data.best_streak)))demo.bestStreak=Number(data.best_streak);if(Number.isFinite(Number(data.best_score)))demo.bestScore=Number(data.best_score);if(data.daily_date)demo.dailyDate=String(data.daily_date);if(typeof data.daily_done==="boolean")demo.dailyDone=data.daily_done;if(data.last_work_date)demo.lastWorkDate=String(data.last_work_date);if(data.state_data){demo.completed=Array.isArray(data.state_data.completed)?data.state_data.completed:[];demo.history=Array.isArray(data.state_data.history)?data.state_data.history:[];demo.badges=Array.isArray(data.state_data.badges)?data.state_data.badges:[];}try{localStorage.setItem(demoKey,JSON.stringify(demo));}catch(_){}renderDemo();renderProfile();}
+  function applyServerState(data){if(!data)return;demo.balance=Number(data.balance_us??demo.balance);demo.energy=Number(data.energy??demo.energy);if(data.state_data&&typeof data.state_data==="object")Object.assign(demo,data.state_data);demo.marketListings=[];demo.empireOwned=data.state_data?.empireOwned||{};demo.specialOwned=data.state_data?.specialOwned||{};demo.empireMissions=data.state_data?.empireMissions||{};demo.expansionEventClaimed=!!data.state_data?.expansionEventClaimed;demo.empireLastClaim=data.state_data?.empireLastClaim?new Date(data.state_data.empireLastClaim).getTime():Date.now();demo.marketInventory=data.state_data?.marketInventory||{};demo.marketRewards=data.state_data?.marketRewards||{};demo.marketStyle=data.state_data?.marketStyle||"imperial";demo.marketEvolvedItems=data.state_data?.marketEvolvedItems||[];demo.marketEvolvedItems.forEach(item=>{if(item&&item.id&&!marketCatalog.some(existing=>existing.id===item.id))marketCatalog.push(item);});if(Number.isFinite(Number(data.xp)))demo.xp=Number(data.xp);if(Number.isFinite(Number(data.streak)))demo.streak=Number(data.streak);if(Number.isFinite(Number(data.best_streak)))demo.bestStreak=Number(data.best_streak);if(Number.isFinite(Number(data.best_score)))demo.bestScore=Number(data.best_score);if(data.daily_date)demo.dailyDate=String(data.daily_date);if(typeof data.daily_done==="boolean")demo.dailyDone=data.daily_done;if(data.last_work_date)demo.lastWorkDate=String(data.last_work_date);if(data.state_data){demo.completed=Array.isArray(data.state_data.completed)?data.state_data.completed:[];demo.history=Array.isArray(data.state_data.history)?data.state_data.history:[];demo.badges=Array.isArray(data.state_data.badges)?data.state_data.badges:[];}try{localStorage.setItem(demoKey,JSON.stringify(demo));}catch(_){}renderDemo();renderProfile();renderMissions();}
   let profileData=null, profileBusy=false;
   function renderProfile(){
     const user=window.Telegram?.WebApp?.initDataUnsafe?.user||{};
@@ -184,7 +184,7 @@
     set("profileMissionCount",fmt(profileData.mission_count));
     set("profileEnergy",fmt(profileData.energy)+" / 100");
     set("profileLastTask",profileData.last_work_task||"Completa tu primera jornada para registrar una tarea.");
-    const lastDate=profileData.last_work_date?new Date(profileData.last_work_date+"T12:00:00").toLocaleDateString("es-ES"):"SIN ACTIVIDAD";
+    const lastDate=profileData.last_work_at?new Date(profileData.last_work_at).toLocaleDateString("es-ES"):profileData.last_work_date?new Date(profileData.last_work_date+"T12:00:00").toLocaleDateString("es-ES"):"SIN ACTIVIDAD";
     set("profileLastActivity",lastDate);
     set("profileCreatedAt",profileData.created_at?new Date(profileData.created_at).toLocaleDateString("es-ES"):"—");
     set("profileStreak",fmt(profileData.streak)+" días");
@@ -223,6 +223,28 @@
       profileBusy=false;
       if(button){button.disabled=false;button.textContent="↻ ACTUALIZAR";}
     }
+  }
+  function renderMissions(){
+    const root=byId("missionGrid");if(!root)return;
+    const owned=demo.empireOwned||{}, claimed=demo.empireMissions||{};
+    const distinct=Object.values(owned).filter(level=>Number(level)>0).length;
+    const defs=[
+      {id:"first",icon:"⌂",title:"Primera inversión",desc:"Adquiere tu primer negocio en el Imperio.",goal:1,progress:Math.min(1,distinct),reward:80,done:distinct>=1},
+      {id:"district",icon:"▥",title:"Expande el distrito",desc:"Construye tres negocios diferentes.",goal:3,progress:Math.min(3,distinct),reward:180,done:distinct>=3},
+      {id:"innovation",icon:"✦",title:"Impulso tecnológico",desc:"Adquiere el Laboratorio tecnológico.",goal:1,progress:(Number(owned.tech)>0?1:0),reward:250,done:Number(owned.tech)>0}
+    ];
+    const completed=defs.filter(m=>!!claimed[m.id]).length;
+    const available=defs.filter(m=>m.done&&!claimed[m.id]).length;
+    const stats=byId("missionSummary");
+    if(stats)stats.innerHTML='<div><small>COMPLETADAS</small><strong>'+completed+'/3</strong></div><div><small>POR RECLAMAR</small><strong>'+available+'</strong></div><div><small>SALDO ACTUAL</small><strong>'+Number(demo.balance||0).toLocaleString("es-ES")+' US</strong></div>';
+    root.innerHTML=defs.map(m=>{
+      const wasClaimed=!!claimed[m.id],pct=Math.round(m.progress/m.goal*100);
+      const state=wasClaimed?"RECOMPENSA COBRADA":m.done?"OBJETIVO LISTO":"EN PROGRESO";
+      const button=wasClaimed?"RECLAMADA":m.done?"RECLAMAR":"BLOQUEADA";
+      return '<article class="mission-live-card '+(wasClaimed?'is-claimed':m.done?'is-ready':'')+'"><div class="mission-live-icon">'+m.icon+'</div><div class="mission-live-main"><div class="mission-live-title"><strong>'+m.title+'</strong><span>'+state+'</span></div><p>'+m.desc+'</p><div class="mission-progress"><i style="width:'+pct+'%"></i></div><small>'+m.progress+'/'+m.goal+' · '+pct+'% completado</small></div><div class="mission-live-reward"><strong>+'+m.reward+' US</strong><button type="button" data-claim-mission="'+m.id+'" '+(!serverReady||!m.done||wasClaimed?'disabled':'')+'>'+button+'</button></div></article>';
+    }).join("");
+    const note=byId("missionNote");
+    if(note)note.textContent=serverReady?"Progreso sincronizado con tu cuenta. Las recompensas se acreditan una sola vez desde el servidor.":"Conecta tu cuenta desde Telegram para consultar y reclamar misiones.";
   }
   function setProfileStatus(value){const el=byId("profileSyncState");if(el)el.textContent=value;}
   setInterval(async()=>{if(!serverReady||!views.perfil||views.perfil.hidden||profileBusy||serverActionBusy)return;try{const state=await window.IMPETU_API("load");applyServerState(state);if(profileData)profileData.energy=Number(state.energy??profileData.energy);renderProfile();}catch(error){console.warn("No se pudo actualizar la energía del perfil:",error);}},60000);
@@ -746,6 +768,7 @@
     byId("workPreview").hidden=true;notify("Prueba reiniciada. Saldo y energía de demostración restaurados.");renderDemo();
   });
   renderDemo();
+  renderMissions();
   byId("businessGrid")?.addEventListener("click",event=>{
     const button=event.target.closest("[data-empire-action]");if(!button||button.disabled)return;
     handleEmpireAction(button.dataset.empireAction,button.dataset.empireId);
@@ -753,7 +776,8 @@
 
   byId("empireCity")?.addEventListener("click",event=>{const btn=event.target.closest("[data-city-business]");if(!btn)return;const id=btn.dataset.cityBusiness;const card=byId("businessGrid")?.querySelector('[data-empire-card="'+id+'"]');if(card){card.scrollIntoView({behavior:"smooth",block:"center"});card.classList.add("city-highlight");setTimeout(()=>card.classList.remove("city-highlight"),1400);}});
   document.querySelectorAll("[data-special-buy]").forEach(button=>button.addEventListener("click",async()=>{const id=button.dataset.specialBuy,b=specialCatalog[id];if(!b||demo.specialOwned[id])return;const result=await runEconomyAction("special_buy",{id});if(result)notify("¡"+b.name+" ya forma parte de tu ciudad!");}));
-  document.querySelectorAll("[data-claim-mission]").forEach(button=>button.addEventListener("click",async()=>{const id=button.dataset.claimMission;if(demo.empireMissions[id])return;const result=await runEconomyAction("mission_claim",{id});if(result)notify("Misión completada: +"+result.amount+" US.");}));
+  document.querySelectorAll("[data-claim-mission]").forEach(button=>button.addEventListener("click",async()=>{const id=button.dataset.claimMission;if(demo.empireMissions[id])return;const result=await runEconomyAction("mission_claim",{id});if(result){notify("Misión completada: +"+result.amount+" US.");renderMissions();}}));
+  byId("missionGrid")?.addEventListener("click",async event=>{const button=event.target.closest("[data-claim-mission]");if(!button||button.disabled)return;const id=button.dataset.claimMission;if(demo.empireMissions[id])return;button.disabled=true;const result=await runEconomyAction("mission_claim",{id});if(result){notify("¡Recompensa acreditada: +"+result.amount+" US!");renderMissions();}else renderMissions();});
   byId("allianceCreate")?.addEventListener("click",()=>navigate("comunidad"));
   byId("eventClaim")?.addEventListener("click",async()=>{if(demo.expansionEventClaimed)return;const result=await runEconomyAction("event_claim");if(result)notify("Evento completado: +"+result.amount+" US.");});
 
