@@ -12,7 +12,7 @@ create table if not exists public.players (
   display_name text,
   status text not null default 'active' check (status in ('active','suspended')),
   created_at timestamptz not null default now(),
-  auth_user_id uuid unique references auth.users(id) on delete restrict
+  auth_user_id uuid references auth.users(id) on delete restrict
 );
 
 create table if not exists public.wallets (
