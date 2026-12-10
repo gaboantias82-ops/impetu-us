@@ -16,8 +16,8 @@ Base: 24a5835f666059fc278bfad0256130f0e4d2cc10
 
 ## Hallazgos de observabilidad (últimas 24 h)
 - Logs de Edge Functions: game-api 247 respuestas 200 (promedio 281 ms, máximo 2.876 ms); telegram-register 68 respuestas 200 (promedio 607 ms, máximo 2.891 ms).
-- También aparecen game-api: 7 respuestas 409, 4 respuestas 500 y 2 respuestas 400; telegram-register: 4 respuestas 400.
-- Las 409 suelen representar conflictos/reglas de negocio, pero hay que revisar sus mensajes y contexto. Las 500 y 400 requieren correlación con eventos y reproducción antes de corregir.
+- También aparecen game-api: 7 respuestas 409, 4 respuestas 500 y 2 respuestas 400; telegram-register: 4 respuestas 400. Los cuatro 500 quedaron correlacionados con errores SQL `permission denied` al leer `wallets`, `game_states` y `ledger_entries` desde el rol servidor.
+- **Corrección aplicada en Supabase:** se concedió `SELECT` únicamente a `service_role` sobre `wallets`, `game_states` y `ledger_entries`. La consulta de verificación confirmó los tres permisos. No se concedió acceso a `anon` ni `authenticated`. La migración quedó registrada como `20261210024745` (verificar la versión exacta en el historial remoto; nombre: `grant_service_role_profile_read_access`).\n- Las 409 suelen representar conflictos/reglas de negocio, pero hay que revisar sus mensajes y contexto. Los 400 de Telegram y game-api requieren correlación y reproducción antes de corregir.
 - Advisors: no se reportan incidencias críticas/advertencias de rendimiento o salud; aparece una advertencia de seguridad de Auth sobre protección contra contraseñas filtradas desactivada (relevancia baja mientras el acceso sea Telegram OTP).
 - Supabase reporta 26 tablas con RLS activo y sin políticas. Verificación de permisos SQL: no hay privilegios directos de tablas públicas concedidos a anon/authenticated; la API del juego usa Edge Functions y rol servidor. Mantener este diseño y revisar funciones SECURITY DEFINER/grants como defensa adicional.
 - Se reportan 23 índices sin uso todavía; no eliminarlos solo por esta señal, porque puede ser una base con poco tráfico y algunos índices son preventivos.
