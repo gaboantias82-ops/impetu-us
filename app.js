@@ -32,6 +32,7 @@
     perfil: document.getElementById("profileView"),
     tareas: document.getElementById("tasksView"),
     patrocinadores: document.getElementById("sponsorsView"),
+    comunidad: document.getElementById("communityView"),
     retiros: document.getElementById("withdrawalsView")
   };
   const homeItems = [...document.querySelectorAll("[data-home-content]")];
@@ -46,6 +47,7 @@
     const view=views[action];
     if(action==="negocios")renderDemo();
     if(action==="mercado")renderMarket();
+    if(action==="comunidad")loadCommunity();
     if(view) view.scrollIntoView({behavior:"smooth",block:"start"});
     else if(action==="inicio") window.scrollTo({top:0,behavior:"smooth"});
     const messages={
@@ -59,6 +61,7 @@
       perfil:"Tu perfil de jugador.",
       tareas:"Tareas y anuncios: vitrina de demostración.",
       patrocinadores:"Centro de patrocinadores: integraciones pendientes de aprobación.",
+      comunidad:"Comunidad global conectada al servidor.",
       retiros:"Consulta las condiciones previstas. Los pagos siguen desactivados."
     };
     notify(messages[action] || "Sección en preparación.");
@@ -135,8 +138,8 @@
     if(byId("eventProgressText"))byId("eventProgressText").textContent=Math.min(2,eventCount)+" / 2 negocios";
     if(byId("eventClaim")){byId("eventClaim").disabled=eventCount<2||eventDone;byId("eventClaim").textContent=eventDone?"RECOMPENSA RECLAMADA":"RECLAMAR +120 US";}
     if(byId("eventStatus"))byId("eventStatus").textContent=eventDone?"Evento completado en este perfil local.":eventCount>=2?"¡Objetivo cumplido! Ya puedes reclamar.":"Adquiere 2 negocios para desbloquear la recompensa.";
-    if(byId("allianceStatus"))byId("allianceStatus").textContent=demo.localAlliance?"ALIANZA LOCAL: "+demo.localAlliance:"SIN ALIANZA";
-    if(byId("allianceCreate")){byId("allianceCreate").disabled=!!demo.localAlliance;byId("allianceCreate").textContent=demo.localAlliance?"ALIANZA CREADA ✓":"CREAR ALIANZA DE PRUEBA";}
+    if(byId("allianceStatus"))byId("allianceStatus").textContent="GESTIONADA DESDE COMUNIDAD";
+    if(byId("allianceCreate")){byId("allianceCreate").disabled=false;byId("allianceCreate").textContent="GESTIONAR ALIANZAS";}
   }
   function handleEmpireAction(action,id){
     const b=empireCatalog.find(item=>item.id===id);if(!b)return;
@@ -153,7 +156,7 @@
   }
   function applyServerState(data){if(!data)return;demo.balance=Number(data.balance_us??demo.balance);demo.energy=Number(data.energy??demo.energy);if(data.state_data&&typeof data.state_data==="object")Object.assign(demo,data.state_data);demo.empireOwned=data.state_data?.empireOwned||{};demo.specialOwned=data.state_data?.specialOwned||{};demo.empireMissions=data.state_data?.empireMissions||{};demo.expansionEventClaimed=!!data.state_data?.expansionEventClaimed;demo.empireLastClaim=data.state_data?.empireLastClaim?new Date(data.state_data.empireLastClaim).getTime():Date.now();demo.marketInventory=data.state_data?.marketInventory||{};demo.marketRewards=data.state_data?.marketRewards||{};demo.marketStyle=data.state_data?.marketStyle||"imperial";demo.marketEvolvedItems=data.state_data?.marketEvolvedItems||[];demo.marketEvolvedItems.forEach(item=>{if(item&&item.id&&!marketCatalog.some(existing=>existing.id===item.id))marketCatalog.push(item);});if(Number.isFinite(Number(data.xp)))demo.xp=Number(data.xp);if(Number.isFinite(Number(data.streak)))demo.streak=Number(data.streak);if(Number.isFinite(Number(data.best_streak)))demo.bestStreak=Number(data.best_streak);if(Number.isFinite(Number(data.best_score)))demo.bestScore=Number(data.best_score);if(data.daily_date)demo.dailyDate=String(data.daily_date);if(typeof data.daily_done==="boolean")demo.dailyDone=data.daily_done;if(data.last_work_date)demo.lastWorkDate=String(data.last_work_date);try{localStorage.setItem(demoKey,JSON.stringify(demo));}catch(_){}renderDemo();}
   async function runEconomyAction(action,payload={}){if(!serverReady||!window.IMPETU_API){notify("Verifica tu cuenta de Telegram para usar la billetera.");return null;}if(serverActionBusy){notify("Espera a que termine la operación anterior.");return null;}serverActionBusy=true;try{const data=await window.IMPETU_API(action,payload,crypto.randomUUID());applyServerState(data);saveDemo();return data;}catch(error){notify(error.message||"No se pudo completar la operación.");return null;}finally{serverActionBusy=false;}}
-  window.addEventListener("impetu:account-ready",async()=>{try{const data=await window.IMPETU_API("load");applyServerState(data);serverReady=true;renderDemo();notify("Billetera sincronizada con el servidor.");}catch(error){console.error("Ímpetu wallet sync:",error);notify("No se pudo sincronizar la billetera. Reintenta abrir el juego.");}});
+  window.addEventListener("impetu:account-ready",async()=>{try{const data=await window.IMPETU_API("load");applyServerState(data);serverReady=true;renderDemo();loadCommunity();notify("Billetera sincronizada con el servidor.");}catch(error){console.error("Ímpetu wallet sync:",error);notify("No se pudo sincronizar la billetera. Reintenta abrir el juego.");}});
   // MERCADO ÍMPETU · catálogo, colección, evolución y comercio de demostración local.
   const rarityOrder=["COMÚN","POCO COMÚN","RARO","ÉPICO","LEGENDARIO","MÍTICO","ÚNICO"];
   const rarityClass={"COMÚN":"common","POCO COMÚN":"uncommon","RARO":"rare","ÉPICO":"epic","LEGENDARIO":"legendary","MÍTICO":"mythic","ÚNICO":"unique"};
@@ -262,6 +265,92 @@
     renderEmpire();
     renderMarket();
   }
+
+  // Comunidad multijugador: todas las operaciones sociales usan la API autenticada del servidor.
+  let communityData=null, communityBusy=false;
+  const socialEscape=value=>escapeText(value??"");
+  async function socialAction(action,payload={}) {
+    if(!serverReady||!window.IMPETU_API){notify("Abre Ímpetu US desde Telegram para conectar tu cuenta.");return null;}
+    if(communityBusy){notify("Espera a que termine la operación.");return null;}
+    communityBusy=true;
+    try{return await window.IMPETU_API(action,payload);}
+    catch(error){notify(error.message||"No se pudo completar la operación.");return null;}
+    finally{communityBusy=false;}
+  }
+  function renderCommunity(data) {
+    communityData=data||communityData||{};
+    const code=byId("referralCode");if(code)code.textContent=communityData.referral_code||"—";
+    const stats=byId("referralStats");if(stats)stats.textContent=(communityData.referral_count||0)+" invitados · "+(communityData.qualified_referrals||0)+" cualificados";
+    const alliance=byId("allianceSummary"),a=communityData.alliance;
+    if(alliance){alliance.textContent=a&&a.id?"ALIANZA: "+a.name+" · "+a.members+" miembros · INVITACIÓN "+a.invite_code:"Todavía no perteneces a una alianza.";}
+    if(byId("leaveAlliance"))byId("leaveAlliance").hidden=!(a&&a.id&&a.role!=="leader");
+    const select=byId("marketItemSelect");
+    if(select){
+      const current=select.value,inv=demo.marketInventory||{};
+      select.innerHTML='<option value="">Selecciona un artículo de tu colección</option>'+marketCatalog.filter(item=>(Number(inv[item.id])||0)>0).map(item=>'<option value="'+socialEscape(item.id)+'">'+socialEscape(item.name)+' · disponibles ×'+Number(inv[item.id])+'</option>').join("");
+      if([...select.options].some(o=>o.value===current))select.value=current;
+    }
+    const listingHtml=(communityData.market_listings||[]).map(l=>{
+      const item=marketItem(l.item_id),name=item?.name||l.item_id,icon=item?.icon||"◇";
+      return '<div class="social-listing"><span>'+icon+'</span><div><b>'+socialEscape(name)+'</b><small>Vendedor · '+socialEscape(l.seller_player_id.slice(0,8))+'…</small></div><strong>'+Number(l.price_us).toLocaleString("es-ES")+' US</strong><button data-social-buy="'+l.id+'">COMPRAR</button></div>';
+    }).join("");
+    const myHtml=(communityData.my_listings||[]).map(l=>{
+      const item=marketItem(l.item_id);
+      return '<div class="social-listing"><span>'+(item?.icon||"◇")+'</span><div><b>'+socialEscape(item?.name||l.item_id)+'</b><small>Reservado · '+new Date(l.created_at).toLocaleDateString("es-ES")+'</small></div><strong>'+Number(l.price_us).toLocaleString("es-ES")+' US</strong><button data-social-cancel="'+l.id+'">RETIRAR</button></div>';
+    }).join("");
+    if(byId("globalMarketListings"))byId("globalMarketListings").innerHTML=listingHtml||'<p class="social-empty">No hay publicaciones disponibles.</p>';
+    if(byId("myMarketListings"))byId("myMarketListings").innerHTML=myHtml||'<p class="social-empty">No tienes publicaciones activas.</p>';
+    document.querySelectorAll("[data-social-buy]").forEach(button=>button.addEventListener("click",async()=>{
+      const result=await socialAction("market_buy_listing",{listing_id:button.dataset.socialBuy});
+      if(result){const state=await window.IMPETU_API("load");applyServerState(state);await loadCommunity();notify("Compra completada. Artículo añadido a tu inventario.");}
+    }));
+    document.querySelectorAll("[data-social-cancel]").forEach(button=>button.addEventListener("click",async()=>{
+      const result=await socialAction("market_cancel",{listing_id:button.dataset.socialCancel});
+      if(result){const state=await window.IMPETU_API("load");applyServerState(state);await loadCommunity();notify("Publicación retirada y artículo devuelto.");}
+    }));
+  }
+  async function loadLeaderboard(){
+    const root=byId("leaderboardRows");if(root)root.innerHTML="<p>Actualizando clasificación…</p>";
+    const data=await socialAction("leaderboard");
+    if(!data||!root)return;
+    const rows=data.rows||[];
+    root.innerHTML=rows.length?'<div class="social-table-head"><span>#</span><span>JUGADOR</span><span>XP</span><span>NIVEL</span></div>'+rows.map(row=>'<div class="social-table-row"><b>'+row.rank+'</b><span>'+socialEscape(row.player_name)+'</span><strong>'+Number(row.xp).toLocaleString("es-ES")+'</strong><span>LVL '+row.level+'</span></div>').join(""):'<p class="social-empty">Aún no hay jugadores en la clasificación.</p>';
+  }
+  async function loadCommunity(){
+    if(!serverReady||!window.IMPETU_API){notify("Esperando la verificación de Telegram.");return;}
+    const data=await socialAction("social_dashboard");
+    if(data)renderCommunity(data);
+    await loadLeaderboard();
+  }
+  byId("copyReferralCode")?.addEventListener("click",()=>{
+    const code=communityData?.referral_code;if(!code)return;
+    const text="Únete a Ímpetu US y usa mi código de referido: "+code;
+    if(navigator.clipboard?.writeText)navigator.clipboard.writeText(text).then(()=>notify("Código de referido copiado.")).catch(()=>notify("Código: "+code));
+    else notify("Código: "+code);
+  });
+  byId("attachReferral")?.addEventListener("click",async()=>{
+    const input=byId("referralInput"),code=input?.value.trim();if(!code)return notify("Escribe un código de referido.");
+    const result=await socialAction("referral_attach",{code});if(result){input.value="";await loadCommunity();notify("Código vinculado. El bono se activa tras tu primera actividad recompensada.");}
+  });
+  byId("createAlliance")?.addEventListener("click",async()=>{
+    const input=byId("allianceName"),name=input?.value.trim();if(!name)return notify("Escribe el nombre de la alianza.");
+    const result=await socialAction("alliance_create",{name});if(result){input.value="";await loadCommunity();notify("Alianza creada. Código: "+result.invite_code);}
+  });
+  byId("joinAlliance")?.addEventListener("click",async()=>{
+    const input=byId("allianceInvite"),invite_code=input?.value.trim();if(!invite_code)return notify("Escribe el código de invitación.");
+    const result=await socialAction("alliance_join",{invite_code});if(result){input.value="";await loadCommunity();notify("Te has unido a "+result.name+".");}
+  });
+  byId("leaveAlliance")?.addEventListener("click",async()=>{
+    const result=await socialAction("alliance_leave");if(result){await loadCommunity();notify("Has salido de la alianza.");}
+  });
+  byId("refreshLeaderboard")?.addEventListener("click",loadLeaderboard);
+  byId("publishMarketItem")?.addEventListener("click",async()=>{
+    const item_id=byId("marketItemSelect")?.value,price_us=Number(byId("marketPriceInput")?.value);
+    if(!item_id||!Number.isSafeInteger(price_us)||price_us<1)return notify("Selecciona un artículo y un precio entero válido.");
+    const result=await socialAction("market_list",{item_id,price_us});
+    if(result){byId("marketPriceInput").value="";const state=await window.IMPETU_API("load");applyServerState(state);await loadCommunity();notify("Artículo publicado. Queda reservado en el servidor.");}
+  });
+
   const badgeCatalog=[
     {id:"first",icon:"🏅",name:"Primera victoria"},
     {id:"five",icon:"⚒️",name:"Constancia"},
@@ -589,7 +678,7 @@
   byId("empireCity")?.addEventListener("click",event=>{const btn=event.target.closest("[data-city-business]");if(!btn)return;const id=btn.dataset.cityBusiness;const card=byId("businessGrid")?.querySelector('[data-empire-card="'+id+'"]');if(card){card.scrollIntoView({behavior:"smooth",block:"center"});card.classList.add("city-highlight");setTimeout(()=>card.classList.remove("city-highlight"),1400);}});
   document.querySelectorAll("[data-special-buy]").forEach(button=>button.addEventListener("click",async()=>{const id=button.dataset.specialBuy,b=specialCatalog[id];if(!b||demo.specialOwned[id])return;const result=await runEconomyAction("special_buy",{id});if(result)notify("¡"+b.name+" ya forma parte de tu ciudad!");}));
   document.querySelectorAll("[data-claim-mission]").forEach(button=>button.addEventListener("click",async()=>{const id=button.dataset.claimMission;if(demo.empireMissions[id])return;const result=await runEconomyAction("mission_claim",{id});if(result)notify("Misión completada: +"+result.amount+" US.");}));
-  byId("allianceCreate")?.addEventListener("click",()=>{if(demo.localAlliance)return;demo.localAlliance="PIONEROS ÍMPETU";saveDemo();renderDemo();notify("Insignia de alianza local creada. La función multijugador llegará al conectar cuentas y servidor.");});
+  byId("allianceCreate")?.addEventListener("click",()=>navigate("comunidad"));
   byId("eventClaim")?.addEventListener("click",async()=>{if(demo.expansionEventClaimed)return;const result=await runEconomyAction("event_claim");if(result)notify("Evento completado: +"+result.amount+" US.");});
 
     byId("empireCollectButton")?.addEventListener("click",async()=>{
