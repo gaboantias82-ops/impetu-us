@@ -31,6 +31,7 @@
     mercado: document.getElementById("marketView"),
     perfil: document.getElementById("profileView"),
     tareas: document.getElementById("tasksView"),
+    patrocinadores: document.getElementById("sponsorsView"),
     retiros: document.getElementById("withdrawalsView")
   };
   const homeItems = [...document.querySelectorAll("[data-home-content]")];
@@ -57,6 +58,7 @@
       mercado:"Mercado de jugadores.",
       perfil:"Tu perfil de jugador.",
       tareas:"Tareas y anuncios: vitrina de demostración.",
+      patrocinadores:"Centro de patrocinadores: integraciones pendientes de aprobación.",
       retiros:"Consulta las condiciones previstas. Los pagos siguen desactivados."
     };
     notify(messages[action] || "Sección en preparación.");

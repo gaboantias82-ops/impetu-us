@@ -9,11 +9,11 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="style.css?v=20261209-buddy1">
+  <link rel="stylesheet" href="style.css?v=20261210-sponsors1">
   <script src="https://telegram.org/js/telegram-web-app.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="supabase-config.js"></script>
-  <script defer src="app.js?v=20261210-wallet5"></script>
+  <script defer src="app.js?v=20261210-sponsors1"></script>
   <script defer src="telegram-auth.js?v=20261210-wallet5"></script>
 </head>
 <body>
@@ -78,6 +78,7 @@
           <button class="action-card" data-action="mercado"><span class="action-icon">⇄</span><span class="action-title">Mercado</span><span class="action-desc">Intercambia con jugadores</span><b>EXPLORAR ↗</b></button>
           <button class="action-card" data-action="ranking"><span class="action-icon">♛</span><span class="action-title">Clasificación</span><span class="action-desc">Escala hasta la cima</span><b>VER RANKING ↗</b></button>
           <button class="action-card" data-action="recompensas"><span class="action-icon">✧</span><span class="action-title">Recompensas</span><span class="action-desc">Consulta premios y logros</span><b>DESCUBRIR ↗</b></button>
+          <button class="action-card" data-action="patrocinadores"><span class="action-icon">◈</span><span class="action-title">Patrocinadores</span><span class="action-desc">Ofertas y oportunidades verificadas</span><b>EXPLORAR ↗</b></button>
           <button class="action-card energy-action" data-action="energia"><span class="action-icon">⚡</span><span class="action-title">Energía</span><span class="action-desc">Administra tu energía diaria</span><b>VER ENERGÍA ↗</b></button>
         </div>
       </section>
@@ -500,6 +501,24 @@
         </div>
         <button class="back-home" data-action="inicio">← VOLVER AL INICIO</button>
       </section>
+
+      <section class="section-block sponsor-center-view panel" id="sponsorsView" hidden>
+        <div class="section-heading"><div><p class="eyebrow">CENTRO DE OPORTUNIDADES</p><h2>Patrocinadores</h2></div><span class="phase-tag">EN PREPARACIÓN</span></div>
+        <p class="tab-intro">Aquí aparecerán campañas reales de empresas colaboradoras. Solo se habilitarán ofertas cuando el proveedor haya aprobado la cuenta, el seguimiento y las condiciones de recompensa.</p>
+        <div class="sponsor-wallet-grid">
+          <article><small>GANANCIAS REALES</small><strong>— <em>USD</em></strong><span>Sin proveedor conectado</span></article>
+          <article><small>DISPONIBLE PARA RETIRO</small><strong>— <em>USD</em></strong><span>No hay pagos habilitados</span></article>
+          <article><small>CONVERSIONES</small><strong>0</strong><span>Esperando integración</span></article>
+        </div>
+        <div class="sponsor-status-panel"><span class="sponsor-status-dot"></span><div><b>La cuenta de patrocinador aún no está conectada</b><p>Los enlaces de registro te llevan a la documentación oficial. Completa el registro directamente con cada proveedor y confirma que acepta tu modalidad de publicación y tus métodos de cobro antes de compartir credenciales.</p></div></div>
+        <div class="sponsor-provider-grid">
+          <article class="sponsor-provider-card"><div class="sponsor-provider-top"><span class="sponsor-provider-logo">B</span><span class="sponsor-provider-state">POR SOLICITAR</span></div><h3>BitLabs</h3><p>Encuestas y ofertas. La integración requiere cuenta de publisher, identificador de aplicación y configuración de callbacks para verificar conversiones.</p><ul><li>Confirmar aprobación de publisher.</li><li>Confirmar países y tráfico aceptados.</li><li>Confirmar liquidación, moneda, mínimo y red cripto disponible.</li></ul><a href="https://developer.bitlabs.ai/docs/getting-started" target="_blank" rel="noopener noreferrer">Ver documentación oficial ↗</a></article>
+          <article class="sponsor-provider-card"><div class="sponsor-provider-top"><span class="sponsor-provider-logo">A</span><span class="sponsor-provider-state">POR SOLICITAR</span></div><h3>ayeT-Studios</h3><p>Offerwall y campañas de rendimiento. Antes de integrarlo hay que validar la experiencia dentro de Telegram WebView y la firma de sus callbacks.</p><ul><li>Solicitar acceso de publisher.</li><li>Validar integración web y compatibilidad.</li><li>Confirmar términos y pagos admitidos.</li></ul><a href="https://www.ayetstudios.com/products/offerwall" target="_blank" rel="noopener noreferrer">Ver programa oficial ↗</a></article>
+          <article class="sponsor-provider-card"><div class="sponsor-provider-top"><span class="sponsor-provider-logo">A+</span><span class="sponsor-provider-state">ELEGIBILIDAD PENDIENTE</span></div><h3>AppLixir</h3><p>Vídeos recompensados para juegos HTML5. Su programa de publishers tiene requisitos de volumen; hay que comprobar si el proyecto califica.</p><ul><li>Consultar requisitos de tráfico.</li><li>Solicitar evaluación de publisher.</li><li>Confirmar formato web y condiciones de pago.</li></ul><a href="https://www.applixir.com/faq/" target="_blank" rel="noopener noreferrer">Consultar requisitos oficiales ↗</a></article>
+        </div>
+        <div class="sponsor-process-panel"><div class="section-heading"><div><p class="eyebrow">CÓMO SE VALIDARÁN LOS PREMIOS</p><h3>Protección de cada conversión</h3></div><span class="phase-tag">SERVIDOR</span></div><div class="sponsor-process-steps"><div><b>01</b><strong>Actividad</strong><p>El jugador completa una oferta aceptada.</p></div><div><b>02</b><strong>Confirmación</strong><p>El proveedor envía un callback firmado.</p></div><div><b>03</b><strong>Revisión</strong><p>Se valida firma, importe, duplicados y estado.</p></div><div><b>04</b><strong>Recompensa</strong><p>Se registra el saldo real solo tras aprobación.</p></div></div><p class="sponsor-legal-note">Las monedas US del juego no representan dólares ni criptomonedas. Las ganancias reales tendrán un registro independiente. Esta pantalla es informativa: no ofrece tareas activas, no acredita saldos y no procesa retiros.</p></div>
+        <button class="back-home" data-action="inicio">← VOLVER AL INICIO</button>
+      </section>
     </main>
 
     <nav class="bottom-nav" aria-label="Navegación principal">
@@ -507,7 +526,7 @@
       <button class="nav-item" data-action="trabajar"><span>⚒</span><small>TRABAJO</small></button>
       <button class="nav-item" data-action="negocios"><span>▥</span><small>IMPERIO</small></button>
       <button class="nav-item" data-action="mercado"><span>⇄</span><small>MERCADO</small></button>
-      <button class="nav-item" data-action="tareas"><span>◈</span><small>TAREAS</small></button>
+      <button class="nav-item" data-action="patrocinadores"><span>◈</span><small>PATROCINIOS</small></button>
       <button class="nav-item" data-action="misiones"><span>◎</span><small>MISIONES</small></button>
       <button class="nav-item" data-action="retiros"><span>⇧</span><small>RETIROS</small></button>
     </nav>
