@@ -9,12 +9,12 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="style.css?v=20261210-perf2">
+  <link rel="stylesheet" href="style.css?v=20261210-deposits1">
   <script src="https://telegram.org/js/telegram-web-app.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="supabase-config.js"></script>
-  <script defer src="app.js?v=20261210-perf2"></script>
-  <script defer src="telegram-auth.js?v=20261210-neo3d3"></script>
+  <script defer src="app.js?v=20261210-deposits1"></script>
+  <script defer src="telegram-auth.js?v=20261210-deposits1"></script>
 </head>
 <body>
   <div class="app-shell">
@@ -377,6 +377,42 @@
         <button class="back-home" data-action="inicio">← VOLVER AL INICIO</button>
       </section>
       
+      <section class="section-block deposit-view panel" id="depositsView" hidden>
+        <div class="section-heading"><div><p class="eyebrow">TESORERÍA · USDT</p><h2>Depósitos</h2></div><span class="phase-tag">EN PREPARACIÓN</span></div>
+        <p class="tab-intro">Consulta las redes de depósito y registra tu TXID cuando la recepción esté habilitada. Los depósitos USDT se contabilizan por separado de las monedas virtuales del juego.</p>
+        <div class="deposit-status-panel" id="depositStatus" role="status" aria-live="polite">
+          <strong>Recepción temporalmente desactivada</strong>
+          <p>No envíes USDT todavía. La dirección y el formulario aparecerán cuando la tesorería esté verificada y habilitada.</p>
+        </div>
+        <div id="depositEnabledPanel" hidden>
+          <div class="deposit-network-card">
+            <label for="depositNetworkSelect">RED DE DEPÓSITO</label>
+            <select id="depositNetworkSelect">
+              <option value="TRC20">USDT · TRC20 (TRON)</option>
+              <option value="BEP20">USDT · BEP20 (BNB Smart Chain)</option>
+            </select>
+            <small>Envía únicamente USDT por la red seleccionada. Usar otra red o activo puede causar la pérdida de fondos.</small>
+            <label for="depositAddress">DIRECCIÓN DE RECEPCIÓN</label>
+            <div class="deposit-address-row"><code id="depositAddress">—</code><button type="button" id="depositCopyAddress">COPIAR</button></div>
+            <p id="depositConfirmations" class="deposit-hint"></p>
+          </div>
+          <form id="depositForm" class="deposit-form">
+            <label for="depositAmount">IMPORTE EN USDT</label>
+            <input id="depositAmount" name="amountUsdt" type="number" min="0.00000001" step="0.00000001" inputmode="decimal" placeholder="Ej. 25.00" required>
+            <label for="depositTxHash">TXID / HASH DE TRANSACCIÓN</label>
+            <input id="depositTxHash" name="txHash" type="text" maxlength="66" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Pega aquí el hash de 64 caracteres" required>
+            <button type="submit" id="depositSubmitButton">REGISTRAR DEPÓSITO</button>
+            <p id="depositFormStatus" class="deposit-hint" aria-live="polite">Registrar el TXID no acredita el saldo. La tesorería verificará la transacción.</p>
+          </form>
+        </div>
+        <div class="deposit-history-panel">
+          <div class="section-heading"><div><p class="eyebrow">MOVIMIENTOS</p><h3>Historial de depósitos</h3></div><button type="button" id="depositRefresh">ACTUALIZAR</button></div>
+          <div id="depositHistory"><p class="deposit-hint">El historial aparecerá cuando la cuenta esté conectada.</p></div>
+        </div>
+        <p class="missions-footnote">Nunca compartas tu contraseña, códigos de acceso ni claves privadas. ÍMPETU US no te pedirá la frase semilla de tu billetera.</p>
+        <button class="back-home" data-action="inicio">← VOLVER AL INICIO</button>
+      </section>
+
       <section class="section-block market-view panel" id="marketView" hidden>
         <div class="section-heading"><div><p class="eyebrow">CENTRO COMERCIAL · ÍMPETU</p><h2>Mercado Ímpetu</h2></div><span class="phase-tag">MERCADO · DEMO LOCAL</span></div>
         <p class="tab-intro">Colecciona, evoluciona y comercia artículos. Esta versión es una simulación local: todavía no conecta jugadores ni mueve dinero real.</p>
@@ -496,6 +532,7 @@
       <button class="nav-item" data-action="negocios"><span>▥</span><small>IMPERIO</small></button>
       <button class="nav-item" data-action="mercado"><span>⇄</span><small>MERCADO</small></button>
       
+      <button class="nav-item" data-action="depositos"><span>↓</span><small>DEPOSITAR</small></button>
       <button class="nav-item" data-action="retiros"><span>⇧</span><small>RETIROS</small></button>
     </nav>
   </div>
