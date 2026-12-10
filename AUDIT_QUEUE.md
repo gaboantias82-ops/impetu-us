@@ -50,3 +50,54 @@ Base: 24a5835f666059fc278bfad0256130f0e4d2cc10
 - No crear sala de subastas.
 - No reintroducir la pestaña Misiones ni el acceso rápido de Recompensas en Inicio.
 - Mantener Patrocinios ocultos, conservando su base para futuro.
+
+
+---
+
+## CHECKPOINT MAESTRO — ÍMPETU US
+Última actualización: 2026-12-10
+Número de sincronización: **IMPETU-001**
+Rama de trabajo auditada: `audit/impetu-polish-2026-12-10`
+Commit de referencia al crear este checkpoint: `24a5835f666059fc278bfad0256130f0e4d2cc10`
+Estado: **PRELANZAMIENTO — NO PUBLICAR A PRODUCCIÓN TODAVÍA**
+
+### Acuerdos funcionales que deben conservarse
+- Trabajos/jornadas sin límite diario. La economía del juego usa US virtual; no confundirlo con USDT real.
+- Premios canjeables únicamente en misiones o torneos financiados. No prometer conversión ni ganancias garantizadas por jugar.
+- Bono de bienvenida: 500 US, solo una vez para jugadores nuevos.
+- Membresías mensuales, sin prueba gratuita y compradas desde la web: Bronce USD 4.99, Oro USD 9.99, Élite USD 19.99. La tienda de membresías se ubica dentro de Perfil. VIP no multiplica el saldo retirable ni garantiza USDT.
+- Mercado: conservar lo existente e incorporar vitrina exclusiva, cofres con probabilidades visibles, colecciones, personalización, artículo legendario semanal y ranking. **No crear sala de subastas.**
+- Navegación: Misiones fuera del menú/pestañas; no borrar su lógica interna mientras haya dependencias. Recompensas fuera del acceso rápido de Inicio.
+- Patrocinios ocultos por ahora, conservando la base para una fase futura.
+- Telegram/Make: mantener automatizaciones existentes; respuestas automáticas de Ímpetu AI; notificaciones de novedades de usuarios al chat privado del propietario; excluir avisos por cada misión completada. Evitar que /start duplique registros, bonos o mensajes; conservar filtros y rutas que ya fueron probados.
+- Perfil: nombre, foto, ID Telegram, saldo y estadísticas; reintento controlado de autenticación; no duplicar llamadas al cargar. Comunidad/ranking se carga al abrir su sección.
+- Sesiones de trabajo: no actualizar XP/racha antes de que el servidor confirme la acreditación; si falla, cancelar/liberar sesión y conservar progreso confirmado.
+- Seguridad: saldo y recompensas autoritativos en servidor; idempotencia ante dobles toques/reintentos; no exponer service-role ni secretos en frontend.
+
+### Regla de retiro vigente (sustituye versiones anteriores)
+- Mínimo: 10 USDT brutos disponibles.
+- Mantenimiento: 20% del bruto.
+- 1 USDT adicional de desbloqueo, transferido por separado; no se descuenta de los 10 USDT.
+- Ejemplo vigente: retiro bruto de 10 USDT = 2 USDT mantenimiento y 8 USDT netos; aparte, 1 USDT de desbloqueo.
+- La interfaz es informativa: no habilitar solicitudes ni pagos hasta integrar tesorería, validación de saldo/destino/red, TXID y auditoría. Las referencias antiguas al 10% o a recibir 7 USDT quedan reemplazadas por esta regla posterior.
+
+### Depósitos USDT y tesorería
+- Direcciones proporcionadas para recepción: TRC20 `TZGJUEXHZigQFrsagcELoaTr9U5bkCkxtr`; BEP20 `0xe3ec3689fb8056fae53894efee1611db63c0548e`.
+- No aceptar depósitos reales hasta confirmar ambas direcciones y contratos/token correctos en BingX, desplegar verificador blockchain real, migración revisada, función segura, rol de administrador y panel privado.
+- No acreditar con banderas booleanas manuales ni mezclar USDT real con saldo virtual del juego.
+
+### Registro de correcciones / numeración
+- Cada nueva corrección terminada recibe el siguiente número consecutivo: IMPETU-002, IMPETU-003, etc.
+- Cada checkpoint debe anotar: número, fecha, rama, commit SHA, corrección realizada, archivos/migraciones afectados, pruebas ejecutadas y resultado, despliegue (si existe) y pendientes/bloqueos.
+- No aumentar el número por ideas o tareas pendientes; solo al cerrar una tanda de correcciones comprobada.
+- Al comenzar un chat nuevo, el asistente debe buscar este archivo y decir primero el último número y commit encontrados. El usuario confirma que coincide antes de continuar. Si no puede acceder al repositorio, debe pedir el número que el usuario tiene, no adivinarlo.
+- Nunca declarar "solucionado" o "listo para producción" sin pruebas documentadas. Separar claramente: implementado en código, aplicado en base de datos, desplegado en preview y desplegado en producción.
+
+### Estado del checkpoint IMPETU-001
+- La rama de auditoría incluye 38 commits por delante de main en la comparación realizada.
+- Correcciones de permisos SQL y ambigüedad del registro Telegram constan en la auditoría como aplicadas y verificadas.
+- Cambios de clasificación de errores, optimización del perfil y corrección de sesiones de trabajo están en la rama y requieren validación en el despliegue más reciente.
+- Existe código de depósitos en una rama separada de prelaunch; no está integrado ni activado en producción.
+- No hay administradores registrados en `admin_users`, no existe `treasury_config` y no está desplegada la Edge Function `deposit-api`.
+- No considerar el preview anterior como versión final: el último despliegue de auditoría encontrado corresponde al commit `0fe12092f6d194de9078fcf0a4540c816adaa7fe`, no al commit de referencia de este checkpoint.
+- Siguiente paso: consolidar las ramas/features aprobadas sin sobrescribir la auditoría, desplegar un preview del commit consolidado y ejecutar pruebas funcionales completas antes de producción.
