@@ -10,6 +10,8 @@ This is a prelaunch implementation only. It is stored on a feature branch and is
   - `deposit_info`: returns receiving addresses and disabled/enabled flags.
   - `deposit_submit`: records the player's network, decimal USDT amount and 64-hex TXID when intake is enabled.
   - `deposit_history`: returns only the authenticated player's latest 25 requests.
+  - `deposit_queue`: returns the pending queue only to an active treasury admin.
+- Submission throttling: maximum 5 deposit requests per player in a rolling 15-minute window.
   - `deposit_review`: admin/finance-only manual review.
 - Transactional review RPC locks the request and the player's USDT cash wallet, credits the real-cash balance, appends one cash-ledger entry, and records an admin audit event.
 - Unique TXID and ledger idempotency keys prevent double submissions/credits.
