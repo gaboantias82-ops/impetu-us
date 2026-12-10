@@ -47,12 +47,12 @@ begin
    raise exception 'Fuente blockchain no autorizada para esta red';
  end if;
  if coalesce((p_verification_evidence->>'verified')::boolean,false) is not true
-   or p_verification_evidence->>'txHash'<>v_req.tx_hash
-   or p_verification_evidence->>'network'<>case when v_req.network='TRC20' then 'TRC20' else 'BEP20' end
-   or lower(p_verification_evidence->>'recipient')<>lower(case when v_req.network='TRC20' then v_cfg.trc20_address else v_cfg.bep20_address end)
-   or lower(p_verification_evidence->>'tokenContract')<>lower(case when v_req.network='TRC20' then 'TR7NHqjeKQxGTCi8q8ZY4pL8otSzgjLj6t' else '0x55d398326f99059fF775485246999027B3197955' end)
-   or (p_verification_evidence->>'amount')::numeric<>v_req.amount_usdt
-   or (p_verification_evidence->>'confirmations')::integer<p_confirmations then
+   or (p_verification_evidence->>'txHash') is distinct from v_req.tx_hash
+   or (p_verification_evidence->>'network') is distinct from case when v_req.network='TRC20' then 'TRC20' else 'BEP20' end
+   or lower(p_verification_evidence->>'recipient') is distinct from lower(case when v_req.network='TRC20' then v_cfg.trc20_address else v_cfg.bep20_address end)
+   or lower(p_verification_evidence->>'tokenContract') is distinct from lower(case when v_req.network='TRC20' then 'TR7NHqjeKQxGTCi8q8ZY4pL8otSzgjLj6t' else '0x55d398326f99059fF775485246999027B3197955' end)
+   or coalesce((p_verification_evidence->>'amount')::numeric,-1)<>v_req.amount_usdt
+   or coalesce((p_verification_evidence->>'confirmations')::integer,-1)<p_confirmations then
    raise exception 'Evidencia blockchain incompleta o inconsistente';
  end if;
  if v_req.amount_usdt is null or v_req.amount_usdt<=0 then raise exception 'Importe USDT no válido'; end if;
