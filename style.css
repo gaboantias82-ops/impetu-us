@@ -1079,3 +1079,24 @@ button:focus-visible{outline:2px solid #80e5ff;outline-offset:3px}
   .player-card{transform:none}
   .profile-view,.market-view,.missions-view{box-shadow:0 8px 22px #0006}
 }
+
+/* TIENDA DE COFRES · ECONOMÍA INTERNA */
+.chest-store{margin:18px 0;padding:15px;border:1px solid #806a9d;border-radius:16px;background:linear-gradient(145deg,#292844,#1c2137 72%,#30233d);box-shadow:0 8px 0 #111323}
+.chest-store-heading{display:flex;justify-content:space-between;gap:12px;align-items:flex-start}
+.chest-store-heading small{color:var(--gold2);font-size:8px;letter-spacing:1px}
+.chest-store-heading h3{margin:6px 0;color:#fff0cb;font:800 17px Manrope}
+.chest-store-heading p,.chest-disclosure p{margin:0;color:#bbb5ca;font-size:9px;line-height:1.65}
+.chest-emblem{display:grid;place-items:center;flex:0 0 42px;height:42px;border:1px solid #b9985d;border-radius:12px;color:#ffe6a3;font-size:25px;background:linear-gradient(145deg,#53422f,#28233d)}
+.chest-disclosure{margin:14px 0;padding:11px;border:1px solid #71618b;border-radius:10px;background:#171c30}
+.chest-disclosure strong{display:block;margin-bottom:5px;color:#f3d895;font-size:10px}
+.chest-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+.chest-card{min-width:0;padding:12px 10px;border:1px solid #61567b;border-radius:12px;background:linear-gradient(150deg,#35304f,#20243a 78%);text-align:center}
+.chest-card small{color:#bcb0d1;font-size:7px;letter-spacing:.7px}
+.chest-card h4{margin:5px 0 3px;color:#fff0d1;font:800 12px Manrope}
+.chest-card .chest-price{display:block;margin:5px 0;color:#f4d58f;font:800 24px Manrope}
+.chest-card p{margin:4px 0;color:#aaa4bb;font-size:8px}
+.chest-card>b{display:block;color:#fff0c8;font-size:10px}
+.chest-card button{width:100%;margin-top:10px;padding:8px 5px;border:1px solid #635d70;border-radius:7px;background:#343449;color:#a7a2b4;font-size:7px;font-weight:800;letter-spacing:.5px}
+.chest-card button:disabled{opacity:.8;cursor:not-allowed}
+.chest-card.chest-premium{border-color:#b28b4f;background:linear-gradient(150deg,#4c3b34,#29243d 78%)}
+@media(min-width:600px){.chest-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
