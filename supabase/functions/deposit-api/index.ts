@@ -159,6 +159,7 @@ Deno.serve(async (req) => {
     }
     return reply({ error: "Acción no permitida" }, 400);
   } catch (error) {
-    return reply({ error: error instanceof Error ? error.message : "Error interno." }, 400);
+    console.error("deposit-api unexpected error", error);
+    return reply({ error: "Error interno de tesorería. Inténtalo más tarde." }, 500);
   }
 });
