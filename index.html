@@ -9,12 +9,12 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="style.css?v=20261210-profile1">
+  <link rel="stylesheet" href="style.css?v=20261210-profile2">
   <script src="https://telegram.org/js/telegram-web-app.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="supabase-config.js"></script>
-  <script defer src="app.js?v=20261210-profile1"></script>
-  <script defer src="telegram-auth.js?v=20261210-profile1"></script>
+  <script defer src="app.js?v=20261210-profile2"></script>
+  <script defer src="telegram-auth.js?v=20261210-profile2"></script>
 </head>
 <body>
   <div class="app-shell">
@@ -317,30 +317,22 @@
 
 
       <section class="section-block missions-view panel" id="missionsView" hidden>
-        <div class="section-heading"><div><p class="eyebrow">OBJETIVOS DEL IMPERIO</p><h2>Centro de misiones</h2></div><span class="phase-tag">TEMPORADA 01</span></div>
-        <p class="missions-intro">Las misiones suman US a tu mismo saldo, además de XP. Los US acumulados podrán convertirse a USDT cuando se complete el respaldo y se habiliten los retiros.</p>
-        <div class="mission-category"><div class="mission-category-head"><div><p class="eyebrow">CADA 24 HORAS</p><h3>Misiones diarias</h3></div><span>0/3</span></div>
-          <article class="mission-task"><div class="mission-task-icon">⌂</div><div class="mission-task-info"><strong>Visita tu imperio</strong><p>Entra al centro de operaciones.</p><div class="mission-progress"><i style="width:0%"></i></div><small>0 de 1 completada</small></div><div class="mission-prize">+20 US<strong>+10 XP</strong></div><button data-mission="Visita tu imperio">INICIAR</button></article>
-          <article class="mission-task"><div class="mission-task-icon">⚒</div><div class="mission-task-info"><strong>Una jornada de esfuerzo</strong><p>Completa una jornada de trabajo.</p><div class="mission-progress"><i style="width:0%"></i></div><small>0 de 1 completada</small></div><div class="mission-prize">+35 US<strong>+20 XP</strong></div><button data-mission="Una jornada de esfuerzo">INICIAR</button></article>
-          <article class="mission-task"><div class="mission-task-icon">⚡</div><div class="mission-task-info"><strong>Administra tu energía</strong><p>Consulta tu reserva de energía.</p><div class="mission-progress"><i style="width:0%"></i></div><small>0 de 1 completada</small></div><div class="mission-prize">+15 US<strong>+10 XP</strong></div><button data-mission="Administra tu energía">INICIAR</button></article>
+        <div class="section-heading"><div><p class="eyebrow">PROGRESO DEL JUGADOR</p><h2>Centro de misiones</h2></div><span class="phase-tag">TEMPORADA 01</span></div>
+        <p class="missions-intro">Completa objetivos reales dentro de tu Imperio. Cada misión se valida en el servidor y solo puede cobrarse una vez.</p>
+        <div class="mission-live-summary" id="missionSummary">
+          <div><small>COMPLETADAS</small><strong>—</strong></div><div><small>POR RECLAMAR</small><strong>—</strong></div><div><small>SALDO ACTUAL</small><strong>—</strong></div>
         </div>
-        <div class="mission-category"><div class="mission-category-head"><div><p class="eyebrow">CADA SEMANA</p><h3>Misiones semanales</h3></div><span>0/2</span></div>
-          <article class="mission-task"><div class="mission-task-icon">▥</div><div class="mission-task-info"><strong>Primer paso empresarial</strong><p>Explora el catálogo de negocios.</p><div class="mission-progress"><i style="width:0%"></i></div><small>0 de 1 completada</small></div><div class="mission-prize">+100 US<strong>+50 XP</strong></div><button data-mission="Primer paso empresarial">INICIAR</button></article>
-          <article class="mission-task"><div class="mission-task-icon">⇄</div><div class="mission-task-info"><strong>Espíritu de mercado</strong><p>Visita el mercado compartido.</p><div class="mission-progress"><i style="width:0%"></i></div><small>0 de 1 completada</small></div><div class="mission-prize">+80 US<strong>+40 XP</strong></div><button data-mission="Espíritu de mercado">INICIAR</button></article>
+        <div class="mission-category">
+          <div class="mission-category-head"><div><p class="eyebrow">OBJETIVOS ACTIVOS</p><h3>Misiones del Imperio</h3></div><span>3 OBJETIVOS</span></div>
+          <div class="mission-live-grid" id="missionGrid">
+            <article class="mission-live-card"><div class="mission-live-main"><strong>Conectando misiones…</strong></div></article>
+          </div>
         </div>
-        <div class="mission-category special-mission"><div class="mission-category-head"><div><p class="eyebrow">EVENTO ESPECIAL</p><h3>Desafío del fundador</h3></div><span>ÚNICO</span></div>
-          <article class="mission-task"><div class="mission-task-icon">♛</div><div class="mission-task-info"><strong>Construye tu legado</strong><p>Explora Trabajo, Imperio y Mercado.</p><div class="mission-progress"><i style="width:0%"></i></div><small>0 de 3 objetivos</small></div><div class="mission-prize">+250 US<strong>+100 XP</strong></div><button data-mission="Desafío del fundador">VER</button></article>
-        </div>
+        <p class="missions-footnote" id="missionNote">El progreso se consulta desde tu cuenta.</p>
         <div class="mission-category funded-mission-category">
-          <div class="mission-category-head"><div><p class="eyebrow">PRESUPUESTO PATROCINADO</p><h3>Misiones canjeables</h3></div><span>FINANCIACIÓN REQUERIDA</span></div>
-          <article class="mission-task"><div class="mission-task-icon">◆</div><div class="mission-task-info"><strong>Campañas de patrocinadores</strong><p>Retos publicados solo después de recibir y verificar el presupuesto del patrocinador.</p><small>El premio, requisitos, cupos y fecha límite se mostrarán antes de aceptar.</small></div><div class="mission-prize">USDT<strong>FONDO VALIDADO</strong></div><button data-reward="sponsor">VER REGLAS</button></article>
-          <article class="mission-task"><div class="mission-task-icon">✦</div><div class="mission-task-info"><strong>Eventos especiales financiados</strong><p>Premios canjeables limitados al fondo real reservado para el evento.</p><small>Sin fondos confirmados, el evento no se publica.</small></div><div class="mission-prize">USDT<strong>SEGÚN FONDO</strong></div><button data-reward="event">VER REGLAS</button></article>
+          <div class="mission-category-head"><div><p class="eyebrow">PRÓXIMAMENTE</p><h3>Retos diarios, semanales y patrocinados</h3></div><span>NO ACTIVADOS</span></div>
+          <p class="missions-intro">Se habilitarán cuando sus condiciones, validación y presupuesto estén conectados al servidor. No mostramos botones de reclamo para objetivos que todavía no registran progreso.</p>
         </div>
-        <div class="mission-category tournament-category">
-          <div class="mission-category-head"><div><p class="eyebrow">COMPETENCIA</p><h3>Torneos con premios</h3></div><span>FONDO RESERVADO</span></div>
-          <article class="mission-task"><div class="mission-task-icon">♛</div><div class="mission-task-info"><strong>Clasificación competitiva</strong><p>Los torneos publicarán reglas, cupos, calendario y distribución de premios antes de comenzar.</p><small>El pozo se bloquea y verifica antes de abrir inscripciones.</small></div><div class="mission-prize">USDT<strong>NO ACTIVADO</strong></div><button data-action="recompensas">VER PREMIOS</button></article>
-        </div>
-        <p class="missions-footnote">DEMO: las recompensas mostradas son valores de diseño. Todo US pertenece a un único saldo; su conversión a USDT dependerá del respaldo real, la validación del servidor y la apertura de retiros.</p>
         <button class="back-home" data-action="inicio">← VOLVER AL INICIO</button>
       </section>
 
