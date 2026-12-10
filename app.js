@@ -112,7 +112,7 @@
     "Trabajo profesional": {energy:20,reward:55,icon:"⚒",tasks:["Preparar una campaña digital","Diseñar un catálogo comercial","Analizar resultados de ventas"]},
     "Trabajo experto": {energy:30,reward:90,icon:"♛",tasks:["Planificar expansión empresarial","Optimizar operaciones del imperio","Evaluar oportunidades de mercado"]}
   };
-  const demoKey="impetu_work_demo_v1";
+  const demoKey="impetu_work_demo_v1:" + (tg?.initDataUnsafe?.user?.id || "device");
   let demo={balance:500,energy:100,completed:[],history:[],xp:0,streak:0,bestStreak:0,bestScore:0,badges:[],lastWorkDate:"",dailyDate:"",dailyDone:false,empireOwned:{},empireLastClaim:Date.now()};
   try { const saved=JSON.parse(localStorage.getItem(demoKey)||"null"); if(saved && typeof saved.balance==="number" && typeof saved.energy==="number"){demo={...demo,...saved};} } catch(_){}
   let selectedJob=null, selectedTask=null, running=false, remaining=15, workInterval=null, targetTimeout=null, hits=0, gameErrors=0, gameStartedAt=0, gameCombo=0, gameBestCombo=0;
