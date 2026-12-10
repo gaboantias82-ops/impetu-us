@@ -306,7 +306,8 @@
     ["orb","Orbe de Poder","ARTEFACTOS","🔮","RARO",175],["totem","Tótem del Imperio","ARTEFACTOS","♜","ÉPICO",360],["relic","Reliquia Antigua","ARTEFACTOS","⚱","LEGENDARIO",720],["star","Estrella Celestial","ARTEFACTOS","🌟","MÍTICO",1900],["artifact_one","Artefacto de la Primera Era","ARTEFACTOS","✺","ÚNICO",9000],["compass","Brújula del Explorador","ARTEFACTOS","✥","POCO COMÚN",115]
   ].map(([id,name,category,icon,rarity,price])=>({id,name,category,icon,rarity,price}));
   if(!demo.marketInventory||typeof demo.marketInventory!=="object")demo.marketInventory={};
-  // Las publicaciones entre jugadores nunca se leen desde localStorage: solo desde Supabase.\n  demo.marketListings=[];
+  // Las publicaciones entre jugadores nunca se leen desde localStorage: solo desde Supabase.
+  demo.marketListings=[];
   if(!demo.marketEvolvedItems||!Array.isArray(demo.marketEvolvedItems))demo.marketEvolvedItems=[];
   demo.marketEvolvedItems.forEach(x=>{if(x&&x.id&&!marketCatalog.some(y=>y.id===x.id))marketCatalog.push(x);});
   if(!demo.marketHistory||!Array.isArray(demo.marketHistory))demo.marketHistory=[];
