@@ -1058,3 +1058,13 @@ button{transition:filter .2s,transform .2s,box-shadow .2s}
 button:focus-visible{outline:2px solid #80e5ff;outline-offset:3px}
 @media(max-width:520px){.welcome{min-height:235px}.welcome:before{inset:10px -24px 0 0;background-position:62% center;opacity:.78}.welcome>div:first-child{max-width:72%}.welcome:after{background:linear-gradient(90deg,#070b13 0%,rgba(7,11,19,.85) 42%,rgba(7,11,19,.22) 100%)}}
 @media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important;transition:none!important;animation:none!important}}
+
+/* Capas gráficas 3D premium por sección */
+.energy-orb{background-image:url("assets/impetu-core.svg"),radial-gradient(circle at 50% 40%,#284d65,#101a29 68%);background-size:cover;background-position:center}
+.profile-energy-orb{background-image:url("assets/impetu-core.svg");background-size:cover;background-position:center}
+.goal-emblem{background-image:url("assets/impetu-mission.svg"),linear-gradient(145deg,#80602f,#302416);background-size:cover;background-position:center}
+.mission-live-icon{background-image:url("assets/impetu-mission.svg"),linear-gradient(145deg,#4a3921,#152c40);background-size:cover;background-position:center}
+.mission-live-icon{font-size:0}
+.special-art{position:relative;overflow:hidden}
+.special-art:after{content:"";position:absolute;inset:10px 15px;border:1px solid #70dfff45;transform:perspective(220px) rotateX(42deg);box-shadow:0 0 26px #4bcafa28;pointer-events:none}
+.work-view,.market-view,.profile-view,.missions-view,.energy-view,.business-view{box-shadow:0 18px 46px #0008,inset 0 1px #ffffff08}
