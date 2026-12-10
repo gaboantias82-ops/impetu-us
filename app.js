@@ -1,4 +1,5 @@
 (() => {
+  const byId=id=>document.getElementById(id);
   const tg = window.Telegram && window.Telegram.WebApp;
   if (tg) {
     tg.ready(); tg.expand();
@@ -189,7 +190,6 @@
     if(!serverAction)return;
     runEconomyAction(serverAction,{id}).then(result=>{if(result){notify(serverAction==="business_buy"?"¡"+b.name+" adquirido!":"¡"+b.name+" mejorado!");renderDemo();}});
   }
-  const byId=id=>document.getElementById(id);
   let serverReady=false, progressTimer=null, serverActionBusy=false;
   function saveDemo(){
     try{localStorage.setItem(demoKey,JSON.stringify(demo));}catch(_){}
