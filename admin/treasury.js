@@ -3,7 +3,7 @@ const cfg = window.IMPETU_SUPABASE_CONFIG;
 const supabase = createClient(cfg.url, cfg.anonKey);
 const $ = (id) => document.getElementById(id);
 let busy = false;
-const money = (n) => Number(n || 0).toLocaleString("en-US",{minimumFractionDigits:2,maximumFractionDigits:8}) + " USDT";
+const money = (n,asset="USDT") => Number(n || 0).toLocaleString("en-US",{minimumFractionDigits:2,maximumFractionDigits:8}) + " " + asset;
 async function call(action, extra={}) {
   const {data,error}=await supabase.functions.invoke("deposit-api",{body:{action,...extra}});
   if(error) throw new Error(error.message || "Error de conexión con tesorería");
@@ -43,7 +43,7 @@ async function load(){
    const item=document.createElement("article");item.className="rowitem";
    const details=document.createElement("div");
    const player=p.players?.display_name || p.players?.username || p.players?.telegram_id || p.player_id;
-   details.innerHTML=`<strong>${escapeHtml(String(player))} · ${money(p.amount)} ${escapeHtml(p.asset_code)}</strong><div class="status">${escapeHtml(p.network)} · ${escapeHtml(p.status)}</div><div class="mono">${escapeHtml(p.destination_address)}</div><small>${new Date(p.created_at).toLocaleString()}</small>`;
+   details.innerHTML=`<strong>${escapeHtml(String(player))} · ${money(p.amount,p.asset_code)}</strong><div class="status">${escapeHtml(p.network)} · ${escapeHtml(p.status)}</div><div class="mono">${escapeHtml(p.destination_address)}</div><small>${new Date(p.created_at).toLocaleString()}</small>`;
    item.append(details);payoutHost.append(item);
   }
   setMessage("actionMsg","");
