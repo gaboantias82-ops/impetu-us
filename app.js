@@ -106,6 +106,8 @@
     notify(messages[action] || "Sección en preparación.");
   }
   document.querySelectorAll("[data-action]").forEach(button => button.addEventListener("click",()=>navigate(button.dataset.action)));
+  // Acceso al perfil conectado temprano para que no dependa de inicializaciones posteriores.
+  byId("profileButton")?.addEventListener("click",()=>navigate("perfil"));
   // Simulador local de trabajo: los valores no tienen valor monetario ni se envían al servidor.
   const workCatalog = {
     "Trabajo básico": {energy:10,reward:25,icon:"⌁",tasks:["Organizar archivos digitales","Revisar registros y datos","Clasificar inventario virtual"]},
@@ -246,9 +248,11 @@
     const button=byId("profileRefresh");if(button){button.disabled=true;button.textContent="ACTUALIZANDO…";}
     setProfileStatus("CONSULTANDO SERVIDOR…");
     try{
-      const state=await window.IMPETU_API("load");
+      const [state,summary]=await Promise.all([
+        window.IMPETU_API("load"),
+        window.IMPETU_API("profile_summary")
+      ]);
       applyServerState(state);
-      const summary=await window.IMPETU_API("profile_summary");
       profileData=summary||null;
       renderProfile();
       return profileData;
@@ -827,6 +831,5 @@
   document.querySelectorAll("[data-reward]").forEach(button=>button.addEventListener("click",()=>notify("Esta campaña solo podrá activarse cuando su presupuesto esté confirmado y reservado.")));
   document.querySelectorAll("[data-membership]").forEach(button=>button.addEventListener("click",()=>notify("VIP "+button.dataset.membership+": la compra desde la web estará disponible cuando conectemos el proveedor de pagos. No se ha realizado ningún cobro.")));
   byId("profileRefresh")?.addEventListener("click",()=>refreshProfile(true));
-  document.getElementById("profileButton").addEventListener("click",()=>navigate("perfil"));
   // La pestaña activa y el contenido se actualizan juntos para mantener cada sección independiente.
 })();
