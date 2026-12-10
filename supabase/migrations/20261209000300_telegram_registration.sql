@@ -56,18 +56,9 @@ begin
   end if;
 end $$;
 
-create unique index if not exists players_telegram_id_uidx
-  on public.players(telegram_id);
-
 create unique index if not exists players_auth_user_id_uidx
   on public.players(auth_user_id)
   where auth_user_id is not null;
-
-create unique index if not exists wallets_player_id_uidx
-  on public.wallets(player_id);
-
-create unique index if not exists ledger_entries_idempotency_key_uidx
-  on public.ledger_entries(idempotency_key);
 
 create or replace function public.register_telegram_player(
   p_telegram_id bigint,
