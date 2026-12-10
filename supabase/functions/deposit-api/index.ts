@@ -117,6 +117,15 @@ Deno.serve(async (req) => {
       if (!txHash) return reply({ error: "El TXID debe tener 64 caracteres hexadecimales." }, 400);
       if (!amountUsdt) return reply({ error: "Importe USDT no válido (máximo 8 decimales)." }, 400);
 
+      const since = new Date(Date.now() - 15 * 60 * 1000).toISOString();
+      const { count: recentCount, error: rateError } = await admin.from("deposit_requests")
+        .select("id", { count: "exact", head: true })
+        .eq("player_id", player.id).gte("created_at", since);
+      if (rateError) return reply({ error: "No se pudo validar el límite de solicitudes." }, 503);
+      if ((recentCount || 0) >= 5) {
+        return reply({ error: "Has alcanzado el límite temporal de solicitudes. Inténtalo más tarde." }, 429);
+      }
+
       const { data, error } = await admin.from("deposit_requests").insert({
         player_id: player.id, network, amount_usdt: amountUsdt, tx_hash: txHash, status: "pending"
       }).select("id,status,network,amount_usdt,tx_hash,created_at").single();
