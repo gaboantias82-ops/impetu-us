@@ -102,7 +102,7 @@ Deno.serve(async (req) => {
           p_request_id: requestId,
         });
     if (error) {
-      const status = /Saldo insuficiente|energía suficiente|ya reclam|ya está adquirido|aún no completad|construido|ingresos para cobrar|jornada no cumple el tiempo mínimo|ya tienes una jornada activa/i.test(error.message) ? 409 : 400;
+      const status = /saldo insuficiente|energía suficiente|ya reclam|ya está adquirido|aún no completad|construido|ingresos para cobrar|jornada no cumple el tiempo mínimo|ya tienes una jornada activa|la sesión de trabajo no es válida|no se puede mejorar este negocio|misión aún no completada|evento aún no completado|no hay artículos disponibles para este cofre|colección aún no completada|ese estilo ya está activo|este artículo no puede evolucionar más|necesitas tres unidades para evolucionar/i.test(error.message) ? 409 : 400;
       return json({ error: error.message }, status);
     }
     return json({ ok: true, data });
