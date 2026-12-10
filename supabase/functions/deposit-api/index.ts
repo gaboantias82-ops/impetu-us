@@ -34,7 +34,7 @@ Deno.serve(async (req) => {
     if (!body || typeof body !== "object" || Array.isArray(body)) return reply({ error: "Solicitud no válida" }, 400);
     const action = typeof body.action === "string" ? body.action : "";
 
-    const adminActions = ["deposit_queue", "deposit_verify", "deposit_review", "treasury_summary"];
+    const adminActions = ["deposit_queue", "deposit_verify", "deposit_review", "payout_queue", "treasury_summary"];
     if (adminActions.includes(action)) {
       const { data: adminRow, error } = await db.from("admin_users").select("role,is_active")
         .eq("user_id", auth.user.id).maybeSingle();
@@ -42,20 +42,29 @@ Deno.serve(async (req) => {
         return reply({ error: "Solo tesorería autorizada puede acceder." }, 403);
       }
       if (action === "treasury_summary") {
-        const [pending, wallets] = await Promise.all([
+        const [pending, payouts, wallets] = await Promise.all([
           db.from("deposit_requests").select("id", { count: "exact", head: true }).eq("status", "pending"),
+          db.from("cash_payout_requests").select("id", { count: "exact", head: true }).in("status", ["requested", "under_review", "approved", "processing"]),
           db.from("cash_wallets").select("available_balance,pending_balance").eq("asset_code", "USDT"),
         ]);
-        if (pending.error || wallets.error) return reply({ error: "No se pudo cargar el resumen de tesorería." }, 500);
+        if (pending.error || payouts.error || wallets.error) return reply({ error: "No se pudo cargar el resumen de tesorería." }, 500);
         const available = (wallets.data || []).reduce((n, w) => n + Number(w.available_balance || 0), 0);
         const pendingBalance = (wallets.data || []).reduce((n, w) => n + Number(w.pending_balance || 0), 0);
-        return reply({ ok: true, data: { pendingDeposits: pending.count || 0, playerAvailableUsdt: available, playerPendingUsdt: pendingBalance } });
+        return reply({ ok: true, data: { pendingDeposits: pending.count || 0, openPayouts: payouts.count || 0, playerAvailableUsdt: available, playerPendingUsdt: pendingBalance } });
       }
       if (action === "deposit_queue") {
         const { data, error } = await db.from("deposit_requests")
           .select("id,player_id,network,amount_usdt,tx_hash,status,created_at,players(display_name,username,telegram_id)")
           .eq("status", "pending").order("created_at", { ascending: true }).limit(100);
         if (error) return reply({ error: "No se pudo consultar la cola de depósitos." }, 500);
+        return reply({ ok: true, data: data || [] });
+      }
+      if (action === "payout_queue") {
+        const { data, error } = await db.from("cash_payout_requests")
+          .select("id,player_id,asset_code,network,amount,destination_address,status,created_at,review_note,players(display_name,username,telegram_id)")
+          .in("status", ["requested", "under_review", "approved", "processing"])
+          .order("created_at", { ascending: true }).limit(100);
+        if (error) return reply({ error: "No se pudo consultar la cola de retiros." }, 500);
         return reply({ ok: true, data: data || [] });
       }
       const depositId = typeof body.depositId === "string" ? body.depositId : "";
