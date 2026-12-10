@@ -111,3 +111,16 @@ Estado: **PRELANZAMIENTO — NO PUBLICAR A PRODUCCIÓN TODAVÍA**
 - Para completar el verificador: validar TX en exploradores/RPC de cada red, chain/token contract exacto, dirección receptora, evento Transfer, importe y decimales por red, éxito/finalidad, confirmaciones, duplicados e idempotencia; mantener el crédito automático apagado hasta pruebas.
 - Referencias de contratos a validar antes de fijarlos: TRON USDT TRC20 y BNB Smart Chain BEP20. BingX admite BEP20 según su documentación, pero el contrato/token que efectivamente se envía debe confirmarse para evitar acreditar tokens homónimos o incompatibles. La dirección receptora BEP20 del proyecto no es el contrato del token.
 - No incrementar el checkpoint a IMPETU-002 hasta completar y probar el verificador, el panel y las correcciones de interfaz en preview. No activar depósitos ni pagos reales.
+
+
+## Trabajo en curso — implementación blockchain y panel (2026-12-10)
+- Rama de trabajo aislada: `feat/impetu-blockchain-treasury-2026-12-10`, creada desde el checkpoint IMPETU-001; no desplegar ni fusionar todavía.
+- Confirmación del propietario: BingX permite enviar USDT por BNB Smart Chain (BEP20). El contrato que se valida en BSC se fija como Binance-Peg USDT/BSC-USD `0x55d398326f99059fF775485246999027B3197955`; confirmar nuevamente contra la transacción real de prueba antes de activar.
+- Implementado en código: verificador de solo lectura TRON TRC20 y BNB Smart Chain BEP20; comprueba TXID, éxito, contrato, evento Transfer, destinatario, importe, confirmaciones y bloque canónico BSC. TRON consulta transacción solidificada y eventos por TXID.
+- Implementado en código: Edge Function `deposit-api` con acciones de jugador y acciones administrativas; la aprobación ignora flags del navegador y vuelve a verificar en servidor antes de llamar al RPC de contabilidad.
+- Implementado en código: migraciones 007/008 para tesorería desactivada y RPC de aprobación que exige evidencia blockchain, conserva evidencia en ledger/auditoría y mantiene separados US virtual y USDT.
+- Implementado en código: panel privado `admin/treasury.html` y `admin/treasury.js`, con login Supabase, control de rol en servidor, resumen, cola, verificación, aprobación y rechazo.
+- Secretos pendientes para despliegue: `TRONGRID_API_KEY` y `BSC_RPC_URL`; no se han creado ni solicitado aún. No hacen falta claves privadas ni fondos reales para desarrollo.
+- Pendiente de validar: ejecutar pruebas Deno/TypeScript y pruebas de integración contra TXIDs históricos públicos en ambas redes; revisar la compatibilidad exacta de esquema/migraciones contra la base oficial; confirmar contrato BSC con TXID real de BingX; registrar el UUID Auth real del administrador al preparar despliegue.
+- Estado de infraestructura: migraciones no aplicadas, función no desplegada, admin_users no poblado, panel no publicado, intake=false y auto_credit=false. No se han movido fondos.
+- Checkpoint sigue siendo IMPETU-001 hasta completar validaciones. No declarar IMPETU-002 aún.
