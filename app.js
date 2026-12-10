@@ -813,9 +813,9 @@
   byId("resetWorkButton")?.addEventListener("click",()=>{
     if(running){clearInterval(workInterval);clearTimeout(targetTimeout);workInterval=null;targetTimeout=null;running=false;}
     if(window.IMPETU_WORK_CHALLENGE){const challenge=window.IMPETU_WORK_CHALLENGE;window.IMPETU_WORK_CHALLENGE=null;runEconomyAction("work_cancel",{challenge_id:challenge});}
-    demo={...demo,completed:[],history:[],xp:0,streak:0,bestStreak:0,bestScore:0,badges:[],lastWorkDate:"",dailyDate:localDateKey(),dailyDone:false};saveDemo();selectedJob=null;selectedTask=null;
+    selectedJob=null;selectedTask=null;
     document.querySelectorAll(".work-card").forEach(card=>card.classList.remove("is-selected"));
-    byId("workPreview").hidden=true;notify("Vista de jornada reiniciada. Tu saldo y energía de cuenta no se modificaron.");renderDemo();
+    byId("workPreview").hidden=true;notify("Jornada cerrada. Tu experiencia, historial y saldo se conservaron.");renderDemo();
   });
   renderDemo();
   renderMissions();
