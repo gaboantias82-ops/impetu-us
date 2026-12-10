@@ -117,30 +117,36 @@ begin
   values (v_player_id, 0)
   on conflict (player_id) do nothing;
 
-  insert into public.ledger_entries(
-    player_id, amount_us, entry_type, idempotency_key, metadata
-  )
-  values (
-    v_player_id,
-    500,
-    'welcome_credit',
-    'welcome:telegram:' || p_telegram_id,
-    jsonb_build_object('source','telegram_registration','currency','US','policy_version',1)
-  )
-  on conflict (idempotency_key) do nothing;
-
-  get diagnostics v_inserted = row_count;
-
-  if v_inserted = 1 then
-    update public.wallets
-      set balance_us = coalesce(balance_us,0) + 500,
-          updated_at = now()
-    where public.wallets.player_id = v_player_id;
-  end if;
-
   select w.balance_us into v_balance
   from public.wallets w
-  where w.player_id = v_player_id;
+  where w.player_id = v_player_id
+  for update;
+
+  -- Only accounts created by this registration receive the one-time 500 US welcome bonus.
+  if v_is_new then
+    insert into public.ledger_entries(
+      player_id, amount_us, entry_type, balance_after, idempotency_key, metadata
+    )
+    values (
+      v_player_id,
+      500,
+      'welcome_bonus',
+      coalesce(v_balance,0) + 500,
+      'welcome:telegram:' || p_telegram_id,
+      jsonb_build_object('source','telegram_registration','currency':'US','policy_version',1)
+    )
+    on conflict (idempotency_key) do nothing;
+
+    get diagnostics v_inserted = row_count;
+
+    if v_inserted = 1 then
+      update public.wallets
+        set balance_us = balance_us + 500,
+            updated_at = now()
+      where public.wallets.player_id = v_player_id
+      returning balance_us into v_balance;
+    end if;
+  end if;
 
   return query select v_player_id, v_auth_user_id, v_is_new, coalesce(v_balance,0);
 end;
