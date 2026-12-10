@@ -134,3 +134,11 @@ Estado: **PRELANZAMIENTO — NO PUBLICAR A PRODUCCIÓN TODAVÍA**
 - Se añadió prueba de integración simulada para TRON y BSC que no envía fondos ni consulta la red. El archivo está creado, pero no se ejecutó porque el entorno de trabajo no tiene Deno instalado; la prueba queda pendiente de correr con `deno test --allow-env supabase/functions/deposit-api/blockchain_test.ts`.
 - Se consultó el esquema remoto sin modificarlo: existen `cash_payout_requests`, `cash_wallets`, `cash_ledger_entries`, `deposit_requests`, `admin_users` y `admin_audit_logs`; `treasury_config` aún no existe. Se ajustó el RPC para que el identificador de auditoría use UUID.
 - Último commit de implementación antes de esta anotación: `80815906c2cf5be434cc33daad7e9b2a0bede0ff`. Todo permanece en la rama de feature; no hay migraciones aplicadas, función desplegada ni fondos movidos.
+
+
+### Revisión técnica adicional
+- Último commit funcional revisado: `bde2daa46071c076869bfaaeee82c830337dd040`.
+- Se corrigió el formato del TXID BSC sin prefijo `0x` almacenado en la tabla y se normaliza solo al llamar JSON-RPC.
+- El verificador BEP20 consulta en cadena `symbol()` y `decimals()` del contrato fijado, exige USDT/18, chain ID 56, recibo exitoso, evento Transfer al destino exacto, bloque canónico y etiqueta `finalized`.
+- El verificador TRC20 consulta el nodo solidificado, verifica éxito y confirmaciones, y obtiene eventos por TXID confirmado; normaliza direcciones Base58/hex para comparar destinatario y contrato.
+- Se verificó sintaxis del JavaScript del panel con Node `--check`. No se ejecutó la prueba Deno ni la función Edge en Supabase; siguen pendientes por falta de Deno, secrets y despliegue.
