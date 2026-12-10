@@ -39,12 +39,20 @@ Deno.serve(async (req) => {
     const action = typeof body.action === "string" ? body.action : "";
 
     // Admin review is authorized by admin_users and must not depend on a player profile.
-    if (action === "deposit_review") {
+    if (action === "deposit_review" || action === "deposit_queue") {
       const { data: adminRow, error: adminError } = await admin.from("admin_users")
         .select("role,is_active").eq("user_id", auth.user.id).maybeSingle();
       if (adminError || !adminRow?.is_active || !["super_admin","admin","finance"].includes(adminRow.role)) {
         return reply({ error: "Solo tesorería autorizada puede revisar depósitos." }, 403);
       }
+      if (action === "deposit_queue") {
+        const { data, error } = await admin.from("deposit_requests")
+          .select("id,player_id,network,amount_usdt,tx_hash,status,created_at,players(display_name,username,telegram_id)")
+          .eq("status", "pending").order("created_at", { ascending: true }).limit(100);
+        if (error) return reply({ error: "No se pudo consultar la cola de depósitos." }, 500);
+        return reply({ ok: true, data: data || [] });
+      }
+      if (typeof body.approve !== "boolean") return reply({ error: "Debes indicar aprobar o rechazar." }, 400);
       const depositId = typeof body.depositId === "string" ? body.depositId : "";
       if (!/^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(depositId)) {
         return reply({ error: "Identificador de depósito no válido." }, 400);
