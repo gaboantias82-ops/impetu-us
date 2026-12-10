@@ -142,3 +142,14 @@ Estado: **PRELANZAMIENTO — NO PUBLICAR A PRODUCCIÓN TODAVÍA**
 - El verificador BEP20 consulta en cadena `symbol()` y `decimals()` del contrato fijado, exige USDT/18, chain ID 56, recibo exitoso, evento Transfer al destino exacto, bloque canónico y etiqueta `finalized`.
 - El verificador TRC20 consulta el nodo solidificado, verifica éxito y confirmaciones, y obtiene eventos por TXID confirmado; normaliza direcciones Base58/hex para comparar destinatario y contrato.
 - Se verificó sintaxis del JavaScript del panel con Node `--check`. No se ejecutó la prueba Deno ni la función Edge en Supabase; siguen pendientes por falta de Deno, secrets y despliegue.
+
+
+### Revisión y endurecimiento adicional — 2026-12-10
+- Se actualizó la copia de `index.html` de la rama de tesorería con el texto vigente de conversión/retiros desde auditoría; se corrigieron etiquetas que llamaban al saldo US "saldo real de tu billetera" y textos que lo describían como puntos sin conversión posible. Ahora se distingue el saldo US del juego del saldo USDT y se condiciona la conversión a elegibilidad, reglas y habilitación.
+- El retiro informativo conserva el mínimo de 10 USDT brutos, mantenimiento del 20% y desbloqueo separado del 10% del bruto (no se resta del retiro).
+- Se endureció el verificador BEP20: además del TXID solicitado, exige coincidencia del hash devuelto por `eth_getTransactionByHash` y del `transactionHash` del recibo. Se ajustó el fixture de prueba.
+- Se añadió GitHub Actions para ejecutar `deno check` y las pruebas simuladas de TRON/BSC en cada push de esta rama y en PR hacia la rama audit. La primera ejecución está en curso; todavía no se declara prueba aprobada.
+- Auditoría remota Supabase: existen las tablas base requeridas, no existe aún `treasury_config`, `admin_users` tiene 0 registros y la función `deposit-api` no está desplegada. No se aplicaron migraciones ni se alteró la base.
+- El análisis de esquema confirmó compatibilidad inicial de columnas y constraints de `deposit_requests`, `cash_wallets`, `cash_ledger_entries` y `admin_audit_logs`; falta aplicar las migraciones en un entorno de staging y ejecutar pruebas de RPC/función contra ese esquema.
+- El panel conserva pagos de retiros deshabilitados (solo lectura). No se han configurado secretos, registrado administrador, activado intake/auto-crédito ni movido fondos.
+- Commit de endurecimiento BSC: `34ae434a3eecebdfd3492d6eda2d322d1220f3ff`; fixture: `219d5d8a65a0e976d686c32baf1c92e2acbf88a6`; workflow CI: `4abe0f3cf9f7521238adf277194e8edde0434f60`.
