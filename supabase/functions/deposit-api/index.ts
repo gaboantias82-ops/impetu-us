@@ -34,13 +34,42 @@ Deno.serve(async (req) => {
     if (authError || !auth.user) return reply({ error: "Sesión expirada" }, 401);
 
     const admin = createClient(url, service, { auth: { persistSession: false, autoRefreshToken: false } });
-    const { data: player, error: playerError } = await admin.from("players")
-      .select("id,status").eq("auth_user_id", auth.user.id).maybeSingle();
-    if (playerError || !player || player.status !== "active") return reply({ error: "Jugador no activo" }, 403);
-
     const body = await req.json();
     if (!body || typeof body !== "object" || Array.isArray(body)) return reply({ error: "Solicitud no válida" }, 400);
     const action = typeof body.action === "string" ? body.action : "";
+
+    // Admin review is authorized by admin_users and must not depend on a player profile.
+    if (action === "deposit_review") {
+      const { data: adminRow, error: adminError } = await admin.from("admin_users")
+        .select("role,is_active").eq("user_id", auth.user.id).maybeSingle();
+      if (adminError || !adminRow?.is_active || !["super_admin","admin","finance"].includes(adminRow.role)) {
+        return reply({ error: "Solo tesorería autorizada puede revisar depósitos." }, 403);
+      }
+      const depositId = typeof body.depositId === "string" ? body.depositId : "";
+      if (!/^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(depositId)) {
+        return reply({ error: "Identificador de depósito no válido." }, 400);
+      }
+      const confirmations = Number(body.confirmations);
+      if (body.approve === true && (!Number.isInteger(confirmations) || confirmations < 0 || confirmations > 1000000)) {
+        return reply({ error: "Número de confirmaciones no válido." }, 400);
+      }
+      const { data, error } = await admin.rpc("impetu_review_deposit", {
+        p_admin_user_id: auth.user.id,
+        p_deposit_id: depositId,
+        p_approve: body.approve === true,
+        p_tx_verified: body.txVerified === true,
+        p_network_verified: body.networkVerified === true,
+        p_recipient_verified: body.recipientVerified === true,
+        p_confirmations: Number.isInteger(confirmations) ? confirmations : 0,
+        p_admin_note: typeof body.note === "string" ? body.note.slice(0, 1000) : null,
+      });
+      if (error) return reply({ error: "No se pudo procesar la revisión del depósito." }, 400);
+      return reply({ ok: true, data });
+    }
+
+    const { data: player, error: playerError } = await admin.from("players")
+      .select("id,status").eq("auth_user_id", auth.user.id).maybeSingle();
+    if (playerError || !player || player.status !== "active") return reply({ error: "Jugador no activo" }, 403);
 
     if (action === "deposit_info") {
       const { data: cfg, error } = await admin.from("treasury_config")
@@ -90,33 +119,6 @@ Deno.serve(async (req) => {
       return reply({ ok: true, data }, 201);
     }
 
-    if (action === "deposit_review") {
-      const { data: adminRow, error: adminError } = await admin.from("admin_users")
-        .select("role,is_active").eq("user_id", auth.user.id).maybeSingle();
-      if (adminError || !adminRow?.is_active || !["super_admin","admin","finance"].includes(adminRow.role)) {
-        return reply({ error: "Solo tesorería autorizada puede revisar depósitos." }, 403);
-      }
-      const depositId = typeof body.depositId === "string" ? body.depositId : "";
-      if (!/^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(depositId)) {
-        return reply({ error: "Identificador de depósito no válido." }, 400);
-      }
-      const confirmations = Number(body.confirmations);
-      if (body.approve === true && (!Number.isInteger(confirmations) || confirmations < 0 || confirmations > 1000000)) {
-        return reply({ error: "Número de confirmaciones no válido." }, 400);
-      }
-      const { data, error } = await admin.rpc("impetu_review_deposit", {
-        p_admin_user_id: auth.user.id,
-        p_deposit_id: depositId,
-        p_approve: body.approve === true,
-        p_tx_verified: body.txVerified === true,
-        p_network_verified: body.networkVerified === true,
-        p_recipient_verified: body.recipientVerified === true,
-        p_confirmations: Number.isInteger(confirmations) ? confirmations : 0,
-        p_admin_note: typeof body.note === "string" ? body.note.slice(0, 1000) : null,
-      });
-      if (error) return reply({ error: "No se pudo procesar la revisión del depósito." }, 400);
-      return reply({ ok: true, data });
-    }
 
     return reply({ error: "Acción no permitida" }, 400);
   } catch {
