@@ -9,7 +9,6 @@ create index if not exists cash_payout_requests_player_idx on public.cash_payout
 create index if not exists cash_payout_requests_reviewer_idx on public.cash_payout_requests(reviewed_by) where reviewed_by is not null;
 create index if not exists deposit_requests_player_idx on public.deposit_requests(player_id,created_at desc);
 create index if not exists deposit_requests_reviewer_idx on public.deposit_requests(reviewed_by) where reviewed_by is not null;
-create index if not exists deposit_requests_ledger_idx on public.deposit_requests(credited_ledger_entry_id) where credited_ledger_entry_id is not null;
 create index if not exists legacy_snapshots_reviewer_idx on public.legacy_snapshots(reviewed_by) where reviewed_by is not null;
 create index if not exists player_alliances_leader_idx on public.player_alliances(leader_player_id);
 create index if not exists player_market_buyer_idx on public.player_market_listings(buyer_player_id) where buyer_player_id is not null;
