@@ -61,7 +61,8 @@ async function verifyBsc(input: Input) {
   const rpcUrl = Deno.env.get("BSC_RPC_URL");
   if (!rpcUrl) return fail("BSC_RPC_URL no está configurada");
   const contract = BSC_USDT_CONTRACT.toLowerCase();
-  if (!/^0x[a-f0-9]{40}$/i.test(input.recipient) || !/^0x[a-f0-9]{64}$/i.test(input.txHash)) {
+  const txHash = input.txHash.startsWith("0x") ? input.txHash : `0x${input.txHash}`;
+  if (!/^0x[a-f0-9]{40}$/i.test(input.recipient) || !/^0x[a-f0-9]{64}$/i.test(txHash)) {
     return fail("Dirección o TXID BEP20 no válido");
   }
   const chainId = await bscRpc(rpcUrl, "eth_chainId", []);
@@ -74,8 +75,8 @@ async function verifyBsc(input: Input) {
     return fail("El contrato BEP20 no coincide con USDT de 18 decimales");
   }
   const [tx, receipt, latestHex] = await Promise.all([
-    bscRpc(rpcUrl, "eth_getTransactionByHash", [input.txHash]),
-    bscRpc(rpcUrl, "eth_getTransactionReceipt", [input.txHash]),
+    bscRpc(rpcUrl, "eth_getTransactionByHash", [txHash]),
+    bscRpc(rpcUrl, "eth_getTransactionReceipt", [txHash]),
     bscRpc(rpcUrl, "eth_blockNumber", []),
   ]);
   if (!tx || !receipt) return fail("Transacción BEP20 no encontrada o sin recibo");
