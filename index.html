@@ -9,11 +9,11 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="style.css?v=20261210-sponsors1">
+  <link rel="stylesheet" href="style.css?v=20261210-social1">
   <script src="https://telegram.org/js/telegram-web-app.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="supabase-config.js"></script>
-  <script defer src="app.js?v=20261210-sponsors1"></script>
+  <script defer src="app.js?v=20261210-social1"></script>
   <script defer src="telegram-auth.js?v=20261210-wallet5"></script>
 </head>
 <body>
@@ -76,7 +76,7 @@
           <button class="action-card" data-action="misiones"><span class="action-icon">◎</span><span class="action-title">Misiones</span><span class="action-desc">Cumple objetivos y progresa</span><b>VER MISIONES ↗</b></button>
           <button class="action-card" data-action="negocios"><span class="action-icon">▥</span><span class="action-title">Negocios</span><span class="action-desc">Construye fuentes de ingreso</span><b>MI IMPERIO ↗</b></button>
           <button class="action-card" data-action="mercado"><span class="action-icon">⇄</span><span class="action-title">Mercado</span><span class="action-desc">Intercambia con jugadores</span><b>EXPLORAR ↗</b></button>
-          <button class="action-card" data-action="ranking"><span class="action-icon">♛</span><span class="action-title">Clasificación</span><span class="action-desc">Escala hasta la cima</span><b>VER RANKING ↗</b></button>
+          <button class="action-card" data-action="comunidad"><span class="action-icon">♛</span><span class="action-title">Comunidad</span><span class="action-desc">Referidos, alianzas y ranking global</span><b>ENTRAR ↗</b></button>
           <button class="action-card" data-action="recompensas"><span class="action-icon">✧</span><span class="action-title">Recompensas</span><span class="action-desc">Consulta premios y logros</span><b>DESCUBRIR ↗</b></button>
           <button class="action-card" data-action="patrocinadores"><span class="action-icon">◈</span><span class="action-title">Patrocinadores</span><span class="action-desc">Ofertas y oportunidades verificadas</span><b>EXPLORAR ↗</b></button>
           <button class="action-card energy-action" data-action="energia"><span class="action-icon">⚡</span><span class="action-title">Energía</span><span class="action-desc">Administra tu energía diaria</span><b>VER ENERGÍA ↗</b></button>
@@ -395,6 +395,20 @@
         <div id="marketMount"></div>
         <button class="back-home" data-action="inicio">← VOLVER AL INICIO</button>
       </section>
+
+      <section class="section-block panel social-view" id="communityView" hidden>
+        <div class="section-heading"><div><p class="eyebrow">RED ÍMPETU · MULTIJUGADOR</p><h2>Comunidad global</h2></div><span class="phase-tag">SERVIDOR</span></div>
+        <p class="tab-intro">Referidos, alianzas, clasificación y comercio conectados a tu cuenta. Los movimientos se validan en Supabase; las monedas US siguen siendo puntos internos del juego.</p>
+        <div class="social-grid">
+          <article class="social-card"><small>INVITA Y CRECE</small><h3>Programa de referidos</h3><p>Comparte tu código. Cuando un invitado se registre con él y complete su primera actividad recompensada, ambos reciben 100 US una sola vez.</p><div class="social-code" id="referralCode">Cargando código…</div><button id="copyReferralCode" type="button">COPIAR CÓDIGO</button><div class="social-inline-form"><input id="referralInput" maxlength="32" placeholder="Código de quien te invitó"><button id="attachReferral" type="button">VINCULAR</button></div><small id="referralStats">Consultando referidos…</small></article>
+          <article class="social-card"><small>JUEGA EN EQUIPO</small><h3>Alianzas</h3><p>Crea una alianza o únete con un código. Cada jugador solo puede pertenecer a una alianza a la vez.</p><div id="allianceSummary" class="social-summary">Cargando alianza…</div><div class="social-inline-form"><input id="allianceName" maxlength="32" placeholder="Nombre de tu alianza"><button id="createAlliance" type="button">CREAR</button></div><div class="social-inline-form"><input id="allianceInvite" maxlength="32" placeholder="Código de invitación"><button id="joinAlliance" type="button">UNIRME</button></div><button id="leaveAlliance" class="social-secondary" type="button" hidden>ABANDONAR ALIANZA</button></article>
+        </div>
+        <div class="social-card social-leaderboard"><div class="section-heading"><div><small>LOS MEJORES DEL UNIVERSO ÍMPETU</small><h3>Clasificación global</h3></div><button id="refreshLeaderboard" type="button">ACTUALIZAR</button></div><div id="leaderboardRows" class="social-table"><p>Consultando clasificación del servidor…</p></div></div>
+        <div class="social-card social-market"><div class="section-heading"><div><small>INTERCAMBIO ENTRE JUGADORES</small><h3>Mercado global</h3></div><span class="phase-tag">5% COMISIÓN</span></div><p>Publica un artículo de tu inventario y fija un precio en US. Al venderse, el artículo pasa al comprador y el vendedor recibe el 95% del precio.</p><div class="social-market-form"><select id="marketItemSelect"><option value="">Selecciona un artículo de tu colección</option></select><input id="marketPriceInput" type="number" min="1" max="1000000000" step="1" placeholder="Precio en US"><button id="publishMarketItem" type="button">PUBLICAR</button></div><h4>Publicaciones disponibles</h4><div id="globalMarketListings"><p>Consultando mercado…</p></div><h4>Mis publicaciones</h4><div id="myMarketListings"><p>No tienes publicaciones activas.</p></div></div>
+        <p class="social-footnote">La clasificación ordena por XP y luego por saldo interno. El mercado opera solo con monedas internas US; no representa USD, USDT ni USDC. Las publicaciones reservan el artículo hasta que se venda o se retire.</p>
+        <button class="back-home" data-action="inicio">← VOLVER AL INICIO</button>
+      </section>
+
       <section class="section-block profile-view panel" id="profileView" hidden>
         <div class="section-heading"><div><p class="eyebrow">IDENTIDAD DEL JUGADOR</p><h2>Mi perfil</h2></div><span class="phase-tag">NIVEL 01</span></div>
         <div class="profile-hero profile-hero-3d">
