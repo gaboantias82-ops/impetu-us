@@ -1,0 +1,42 @@
+# ÍMPETU US — Auditoría y cola de trabajo
+Fecha: 2026-12-10
+Rama: audit/impetu-polish-2026-12-10
+Base: 24a5835f666059fc278bfad0256130f0e4d2cc10
+
+## Estado confirmado
+- Supabase `impetu-us`: ACTIVE_HEALTHY, PostgreSQL 17.
+- Edge Functions activas: `game-api` v8 y `telegram-register` v4.
+- El registro de Telegram ya devuelve el ID y el código de perfil lo pinta en `#telegramId`; verificar el flujo visual completo en Telegram al desplegar.
+- El bono de bienvenida está configurado en el registro para 500 US solo a jugadores nuevos.
+- El menú inferior no muestra Misiones. La vista y el código de misiones siguen en el HTML/JS como módulos internos; no se borran durante esta pasada para no romper recompensas o dependencias.
+- El acceso rápido de Recompensas fue retirado de Inicio; su centro interno sigue en el código.
+- Se conserva el Mercado aprobado y sus sistemas de vitrina, cofres, colecciones, estilos, evolución y comunidad. No añadir sala de subastas.
+- Patrocinios quedan ocultos y reservados para una fase futura.
+- Regla de retiro acordada en interfaz: mínimo 10 USDT brutos, 20% mantenimiento, +1 USDT de desbloqueo transferido por separado. No implica pagos reales activos.
+
+## Hallazgos de observabilidad (últimas 24 h)
+- Logs de Edge Functions: game-api 247 respuestas 200 (promedio 281 ms, máximo 2.876 ms); telegram-register 68 respuestas 200 (promedio 607 ms, máximo 2.891 ms).
+- También aparecen game-api: 7 respuestas 409, 4 respuestas 500 y 2 respuestas 400; telegram-register: 4 respuestas 400.
+- Las 409 suelen representar conflictos/reglas de negocio, pero hay que revisar sus mensajes y contexto. Las 500 y 400 requieren correlación con eventos y reproducción antes de corregir.
+- Advisors: no se reportan incidencias críticas/advertencias de rendimiento o salud; aparece una advertencia de seguridad de Auth sobre protección contra contraseñas filtradas desactivada (relevancia baja mientras el acceso sea Telegram OTP).
+- Supabase reporta 26 tablas con RLS activo y sin políticas. Verificación de permisos SQL: no hay privilegios directos de tablas públicas concedidos a anon/authenticated; la API del juego usa Edge Functions y rol servidor. Mantener este diseño y revisar funciones SECURITY DEFINER/grants como defensa adicional.
+- Se reportan 23 índices sin uso todavía; no eliminarlos solo por esta señal, porque puede ser una base con poco tráfico y algunos índices son preventivos.
+
+## Cola priorizada antes de producción
+1. **Errores 500/400:** localizar y corregir los 4 errores 500 de game-api y los 4 errores 400 de telegram-register; revisar causas de los 409 para separar errores esperados de fallos.
+2. **Perfil e identidad:** probar inicio desde Telegram, ID, nombre, foto, saldo, estadísticas, refresco manual y retorno al perfil. Confirmar que el perfil no hace llamadas duplicadas ni queda bloqueado por estados de carga.
+3. **Rendimiento móvil:** perfilar Inicio, Perfil, Mercado y Comunidad en móvil; revisar renderizados completos, listeners repetidos, consultas innecesarias y carga inicial. No reducir controles de seguridad ni persistencia de saldo.
+4. **Mercado:** probar compra, cofre, colección, personalización, evolución y mercado entre jugadores; verificar saldo/inventario en servidor e idempotencia ante doble toque o reintento.
+5. **Economía y negocios:** probar trabajo, energía, negocios, ingresos, XP, recompensas y persistencia entre sesiones; confirmar que no se dupliquen créditos.
+6. **Navegación y limpieza:** asegurar que Misiones no aparezca como pestaña ni acceso de inicio; mantener las mecánicas subyacentes que dependan de ellas hasta revisar dependencias. Recompensas sin acceso rápido en Inicio. Patrocinios ocultos. Sin sala de subastas.
+7. **Seguridad:** revisar grants y funciones SECURITY DEFINER, rate limits y validación de payloads; no exponer secretos en frontend. Mantener la clave publicable únicamente en navegador.
+8. **Retiro informativo:** verificar que el texto muestre 10 USDT brutos + 20% mantenimiento + 1 USDT aparte; no activar pagos ni publicar direcciones de cobro sin tesorería y verificación reales.
+9. **Pruebas finales:** comprobar sintaxis, rutas, navegación, accesibilidad móvil y flujo de Telegram; consolidar en una única versión lista para despliegue.
+
+## Restricciones de producto
+- Conservar lo ya aprobado; cambios pequeños y reversibles.
+- No enviar imágenes por el chat.
+- No activar pagos reales, retiros ni compras externas sin integración y verificación completas.
+- No crear sala de subastas.
+- No reintroducir la pestaña Misiones ni el acceso rápido de Recompensas en Inicio.
+- Mantener Patrocinios ocultos, conservando su base para futuro.
