@@ -207,6 +207,13 @@ commit;
   end if;
   if not exists (select 1 from pg_constraint
     where conrelid='public.deposit_requests'::regclass
+      and conname='deposit_requests_amount_usdt_positive_check') then
+    alter table public.deposit_requests
+      add constraint deposit_requests_amount_usdt_positive_check
+      check (amount_usdt > 0);
+  end if;
+  if not exists (select 1 from pg_constraint
+    where conrelid='public.deposit_requests'::regclass
       and conname='deposit_requests_credited_amount_check') then
     alter table public.deposit_requests
       add constraint deposit_requests_credited_amount_check
