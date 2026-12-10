@@ -73,3 +73,38 @@ Deno.test("verifies mocked TRC20 and BEP20 deposits without real funds", async (
     if (oldBscUrl === undefined) Deno.env.delete("BSC_RPC_URL"); else Deno.env.set("BSC_RPC_URL", oldBscUrl);
   }
 });
+
+
+Deno.test("rejects BSC RPC responses with a different transaction hash", async () => {
+  const oldFetch = globalThis.fetch;
+  const oldBscUrl = Deno.env.get("BSC_RPC_URL");
+  const requestedHash = "b".repeat(64);
+  const returnedHash = "c".repeat(64);
+  const contract = "0x55d398326f99059fF775485246999027B3197955";
+  const recipient = "0xe3ec3689fb8056fae53894efee1611db63c0548e";
+  const symbol = "0x" + word(32) + word(4) + "55534454" + "0".repeat(56);
+  Deno.env.set("BSC_RPC_URL", "https://mock-hash-mismatch.invalid");
+  globalThis.fetch = (async (_input: RequestInfo | URL, init?: RequestInit) => {
+    const request = JSON.parse(String(init?.body || "{}"));
+    let result: unknown;
+    switch (request.method) {
+      case "eth_chainId": result = "0x38"; break;
+      case "eth_call": result = request.params[0].data === "0x95d89b41" ? symbol : "0x12"; break;
+      case "eth_getTransactionByHash": result = { hash: "0x" + returnedHash }; break;
+      case "eth_getTransactionReceipt": result = { transactionHash: "0x" + requestedHash }; break;
+      default: throw new Error("Unexpected RPC method: " + request.method);
+    }
+    return asJson({ jsonrpc: "2.0", id: 1, result });
+  }) as typeof fetch;
+  try {
+    const result = await verifyIncomingUsdt({
+      network: "BEP20", txHash: requestedHash, recipient, amount: "1", minConfirmations: 15,
+    });
+    if (result.verified || !result.reason.includes("TXID distinto")) {
+      throw new Error("Expected mismatched RPC transaction hash to be rejected: " + JSON.stringify(result));
+    }
+  } finally {
+    globalThis.fetch = oldFetch;
+    if (oldBscUrl === undefined) Deno.env.delete("BSC_RPC_URL"); else Deno.env.set("BSC_RPC_URL", oldBscUrl);
+  }
+});
