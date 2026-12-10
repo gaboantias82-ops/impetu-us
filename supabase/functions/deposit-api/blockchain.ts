@@ -61,6 +61,10 @@ async function verifyBsc(input: Input) {
   if (!tx || !receipt) return fail("Transacción BEP20 no encontrada o sin recibo");
   if (receipt.status !== "0x1") return fail("La transacción BEP20 falló");
   const block = BigInt(receipt.blockNumber);
+  const canonicalBlock = await bscRpc(rpcUrl, "eth_getBlockByNumber", [receipt.blockNumber, false]);
+  if (!canonicalBlock || String(canonicalBlock.hash).toLowerCase() !== String(receipt.blockHash).toLowerCase()) {
+    return fail("El recibo BSC no coincide con el bloque canónico (posible reorganización)");
+  }
   const latest = BigInt(latestHex);
   if (latest < block) return fail("La altura de bloque RPC no es consistente");
   const confirmations = Number(latest - block + 1n);
