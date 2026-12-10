@@ -29,9 +29,9 @@ Deno.test("verifies mocked TRC20 and BEP20 deposits without real funds", async (
       switch (request.method) {
         case "eth_chainId": result = "0x38"; break;
         case "eth_call": result = request.params[0].data === "0x95d89b41" ? symbol : "0x12"; break;
-        case "eth_getTransactionByHash": result = { hash: txBsc }; break;
+        case "eth_getTransactionByHash": result = { hash: "0x" + txBsc }; break;
         case "eth_getTransactionReceipt":
-          result = { status: "0x1", blockNumber: "0x64", blockHash: "0xabc",
+          result = { transactionHash: "0x" + txBsc, status: "0x1", blockNumber: "0x64", blockHash: "0xabc",
             logs: [{ address: contractBsc, removed: false, topics: [transferTopic, "0x" + "0".repeat(64), recipientTopic], data: "0xde0b6b3a7640000" }] };
           break;
         case "eth_blockNumber": result = "0x78"; break;
