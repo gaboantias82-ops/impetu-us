@@ -68,7 +68,7 @@ async function verifyBsc(input: Input) {
   const recipient = input.recipient.toLowerCase();
   const transferLogs = (receipt.logs || []).filter((log: any) =>
     String(log.address).toLowerCase() === contract &&
-    String(log.topics?.[0]).toLowerCase() === TRANSFER_TOPIC &&
+    log.removed !== true &&\n    String(log.topics?.[0]).toLowerCase() === TRANSFER_TOPIC &&
     topicAddress(log.topics?.[2]).toLowerCase() === recipient
   );
   for (const log of transferLogs) {
@@ -97,7 +97,7 @@ async function verifyTron(input: Input) {
   ]);
   if (!txResponse.ok || !infoResponse.ok || !headResponse.ok) return fail("No se pudo consultar TRONGrid");
   const [tx, info, head] = await Promise.all([txResponse.json(), infoResponse.json(), headResponse.json()]);
-  if (!tx?.txID || !info?.id || String(info.id).toLowerCase() !== input.txHash.toLowerCase()) {
+  if (!tx?.txID || String(tx.txID).toLowerCase() !== input.txHash.toLowerCase() || !info?.id || String(info.id).toLowerCase() !== input.txHash.toLowerCase()) {
     return fail("Transacción TRON no encontrada o aún no solidificada");
   }
   if (info.receipt?.result !== "SUCCESS") return fail("La transacción TRON no terminó correctamente");
