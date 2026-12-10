@@ -31,6 +31,8 @@
     mercado: document.getElementById("marketView"),
     perfil: document.getElementById("profileView"),
     tareas: document.getElementById("tasksView"),
+    patrocinadores: document.getElementById("sponsorsView"),
+    comunidad: document.getElementById("communityView"),
     retiros: document.getElementById("withdrawalsView")
   };
   const homeItems = [...document.querySelectorAll("[data-home-content]")];
@@ -45,6 +47,7 @@
     const view=views[action];
     if(action==="negocios")renderDemo();
     if(action==="mercado")renderMarket();
+    if(action==="comunidad")loadCommunity();
     if(view) view.scrollIntoView({behavior:"smooth",block:"start"});
     else if(action==="inicio") window.scrollTo({top:0,behavior:"smooth"});
     const messages={
@@ -57,6 +60,8 @@
       mercado:"Mercado de jugadores.",
       perfil:"Tu perfil de jugador.",
       tareas:"Tareas y anuncios: vitrina de demostración.",
+      patrocinadores:"Centro de patrocinadores: integraciones pendientes de aprobación.",
+      comunidad:"Comunidad global conectada al servidor.",
       retiros:"Consulta las condiciones previstas. Los pagos siguen desactivados."
     };
     notify(messages[action] || "Sección en preparación.");
@@ -133,24 +138,25 @@
     if(byId("eventProgressText"))byId("eventProgressText").textContent=Math.min(2,eventCount)+" / 2 negocios";
     if(byId("eventClaim")){byId("eventClaim").disabled=eventCount<2||eventDone;byId("eventClaim").textContent=eventDone?"RECOMPENSA RECLAMADA":"RECLAMAR +120 US";}
     if(byId("eventStatus"))byId("eventStatus").textContent=eventDone?"Evento completado en este perfil local.":eventCount>=2?"¡Objetivo cumplido! Ya puedes reclamar.":"Adquiere 2 negocios para desbloquear la recompensa.";
-    if(byId("allianceStatus"))byId("allianceStatus").textContent=demo.localAlliance?"ALIANZA LOCAL: "+demo.localAlliance:"SIN ALIANZA";
-    if(byId("allianceCreate")){byId("allianceCreate").disabled=!!demo.localAlliance;byId("allianceCreate").textContent=demo.localAlliance?"ALIANZA CREADA ✓":"CREAR ALIANZA DE PRUEBA";}
+    if(byId("allianceStatus"))byId("allianceStatus").textContent="GESTIONADA DESDE COMUNIDAD";
+    if(byId("allianceCreate")){byId("allianceCreate").disabled=false;byId("allianceCreate").textContent="GESTIONAR ALIANZAS";}
   }
   function handleEmpireAction(action,id){
     const b=empireCatalog.find(item=>item.id===id);if(!b)return;
     const level=demo.empireOwned[id]||0;
-    if(action==="buy"&&level===0){
-      if(demo.balance<b.price){notify("Te faltan "+(b.price-demo.balance)+" US ficticios para adquirir este negocio.");return;}
-      demo.balance-=b.price;demo.empireOwned[id]=1;notify("¡"+b.name+" ahora forma parte de tu imperio!");
-    }else if(action==="upgrade"&&level>0&&level<5){
-      const cost=Math.round(b.price*(.55+level*.3));
-      if(demo.balance<cost){notify("Te faltan "+(cost-demo.balance)+" US ficticios para mejorar este negocio.");return;}
-      demo.balance-=cost;demo.empireOwned[id]=level+1;notify(b.name+" mejorado al nivel "+(level+1)+".");
-    }
-    saveDemo();renderDemo();
+    const serverAction=action==="buy"?"business_buy":action==="upgrade"?"business_upgrade":null;
+    if(!serverAction)return;
+    runEconomyAction(serverAction,{id}).then(result=>{if(result){notify(serverAction==="business_buy"?"¡"+b.name+" adquirido!":"¡"+b.name+" mejorado!");renderDemo();}});
   }
   const byId=id=>document.getElementById(id);
-  function saveDemo(){try{localStorage.setItem(demoKey,JSON.stringify(demo));}catch(_){}}
+  let serverReady=false, progressTimer=null, serverActionBusy=false;
+  function saveDemo(){
+    try{localStorage.setItem(demoKey,JSON.stringify(demo));}catch(_){}
+    if(serverReady && window.IMPETU_API){clearTimeout(progressTimer);progressTimer=setTimeout(async()=>{try{await window.IMPETU_API("save_progress",{xp:demo.xp||0,streak:demo.streak||0,bestStreak:demo.bestStreak||0,bestScore:demo.bestScore||0,badges:demo.badges||[],completed:(demo.completed||[]).slice(-100),history:(demo.history||[]).slice(-100),lastWorkDate:demo.lastWorkDate||"",dailyDate:demo.dailyDate||"",dailyDone:!!demo.dailyDone,localAlliance:demo.localAlliance||null});}catch(error){console.warn("No se pudo guardar el progreso:",error);}},350);}
+  }
+  function applyServerState(data){if(!data)return;demo.balance=Number(data.balance_us??demo.balance);demo.energy=Number(data.energy??demo.energy);if(data.state_data&&typeof data.state_data==="object")Object.assign(demo,data.state_data);demo.marketListings=[];demo.empireOwned=data.state_data?.empireOwned||{};demo.specialOwned=data.state_data?.specialOwned||{};demo.empireMissions=data.state_data?.empireMissions||{};demo.expansionEventClaimed=!!data.state_data?.expansionEventClaimed;demo.empireLastClaim=data.state_data?.empireLastClaim?new Date(data.state_data.empireLastClaim).getTime():Date.now();demo.marketInventory=data.state_data?.marketInventory||{};demo.marketRewards=data.state_data?.marketRewards||{};demo.marketStyle=data.state_data?.marketStyle||"imperial";demo.marketEvolvedItems=data.state_data?.marketEvolvedItems||[];demo.marketEvolvedItems.forEach(item=>{if(item&&item.id&&!marketCatalog.some(existing=>existing.id===item.id))marketCatalog.push(item);});if(Number.isFinite(Number(data.xp)))demo.xp=Number(data.xp);if(Number.isFinite(Number(data.streak)))demo.streak=Number(data.streak);if(Number.isFinite(Number(data.best_streak)))demo.bestStreak=Number(data.best_streak);if(Number.isFinite(Number(data.best_score)))demo.bestScore=Number(data.best_score);if(data.daily_date)demo.dailyDate=String(data.daily_date);if(typeof data.daily_done==="boolean")demo.dailyDone=data.daily_done;if(data.last_work_date)demo.lastWorkDate=String(data.last_work_date);try{localStorage.setItem(demoKey,JSON.stringify(demo));}catch(_){}renderDemo();}
+  async function runEconomyAction(action,payload={}){if(!serverReady||!window.IMPETU_API){notify("Verifica tu cuenta de Telegram para usar la billetera.");return null;}if(serverActionBusy){notify("Espera a que termine la operación anterior.");return null;}serverActionBusy=true;try{const data=await window.IMPETU_API(action,payload,crypto.randomUUID());applyServerState(data);saveDemo();return data;}catch(error){notify(error.message||"No se pudo completar la operación.");return null;}finally{serverActionBusy=false;}}
+  window.addEventListener("impetu:account-ready",async()=>{try{const data=await window.IMPETU_API("load");applyServerState(data);serverReady=true;renderDemo();loadCommunity();notify("Billetera sincronizada con el servidor.");}catch(error){console.error("Ímpetu wallet sync:",error);notify("No se pudo sincronizar la billetera. Reintenta abrir el juego.");}});
   // MERCADO ÍMPETU · catálogo, colección, evolución y comercio de demostración local.
   const rarityOrder=["COMÚN","POCO COMÚN","RARO","ÉPICO","LEGENDARIO","MÍTICO","ÚNICO"];
   const rarityClass={"COMÚN":"common","POCO COMÚN":"uncommon","RARO":"rare","ÉPICO":"epic","LEGENDARIO":"legendary","MÍTICO":"mythic","ÚNICO":"unique"};
@@ -165,7 +171,7 @@
     ["orb","Orbe de Poder","ARTEFACTOS","🔮","RARO",175],["totem","Tótem del Imperio","ARTEFACTOS","♜","ÉPICO",360],["relic","Reliquia Antigua","ARTEFACTOS","⚱","LEGENDARIO",720],["star","Estrella Celestial","ARTEFACTOS","🌟","MÍTICO",1900],["artifact_one","Artefacto de la Primera Era","ARTEFACTOS","✺","ÚNICO",9000],["compass","Brújula del Explorador","ARTEFACTOS","✥","POCO COMÚN",115]
   ].map(([id,name,category,icon,rarity,price])=>({id,name,category,icon,rarity,price}));
   if(!demo.marketInventory||typeof demo.marketInventory!=="object")demo.marketInventory={};
-  if(!demo.marketListings||!Array.isArray(demo.marketListings))demo.marketListings=[];
+  // Las publicaciones entre jugadores nunca se leen desde localStorage: solo desde Supabase.\n  demo.marketListings=[];
   if(!demo.marketEvolvedItems||!Array.isArray(demo.marketEvolvedItems))demo.marketEvolvedItems=[];
   demo.marketEvolvedItems.forEach(x=>{if(x&&x.id&&!marketCatalog.some(y=>y.id===x.id))marketCatalog.push(x);});
   if(!demo.marketHistory||!Array.isArray(demo.marketHistory))demo.marketHistory=[];
@@ -177,9 +183,9 @@
   function marketEsc(s){return escapeText(s);}
   function marketReward(key,amount,label){
     if(demo.marketRewards[key])return 0;
-    demo.marketRewards[key]=true;demo.balance+=amount;
-    demo.marketHistory.push({type:"RECOMPENSA",item:label,amount,date:new Date().toLocaleString("es-ES")});
-    return amount;
+    demo.marketRewards[key]=true;
+    demo.marketHistory.push({type:"RECOMPENSA SIMULADA",item:label,amount:0,date:new Date().toLocaleString("es-ES")});
+    return 0;
   }
   function marketRender(){
     const root=marketRoot();if(!root)return;
@@ -188,14 +194,14 @@
     const categories=["TODOS",...new Set(marketCatalog.map(x=>x.category))];
     const itemCards=items.map(x=>{const qty=Number(demo.marketInventory[x.id])||0;return '<article class="mk-item mk-r-'+rarityClass[x.rarity]+'"><div class="mk-item-art"><span>'+x.icon+'</span><small>'+x.category+'</small><b>'+x.rarity+'</b></div><div class="mk-item-copy"><h4>'+x.name+'</h4><p>'+x.rarity+' · '+x.category+'</p><div class="mk-item-foot"><strong>'+x.price.toLocaleString("es-ES")+' US</strong><button data-mk-buy="'+x.id+'" '+(qty>0?'disabled':'')+'>'+(qty>0?'EN COLECCIÓN':'ADQUIRIR')+'</button></div>'+(qty?'<small class="mk-owned">EN TU INVENTARIO · ×'+qty+'</small>':'')+'</div></article>';}).join("");
     const inventory=marketCatalog.filter(x=>(Number(demo.marketInventory[x.id])||0)>0).map(x=>'<div class="mk-inventory-row"><span class="mk-mini-icon">'+x.icon+'</span><div><b>'+x.name+'</b><small>'+x.rarity+' · '+x.category+'</small></div><strong>×'+demo.marketInventory[x.id]+'</strong><button data-mk-list="'+x.id+'">PUBLICAR</button></div>').join("");
-    const listings=active.map(x=>{const item=marketItem(x.itemId);return item?'<div class="mk-listing"><span>'+item.icon+'</span><div><b>'+item.name+'</b><small>Precio '+x.price+' US · Comisión 5% · '+x.date+'</small></div><strong>'+x.price+' US</strong><button data-mk-sell="'+x.id+'">SIMULAR VENTA</button><button data-mk-cancel="'+x.id+'">RETIRAR</button></div>':'';}).join("");
+    const listings=active.map(x=>{const item=marketItem(x.itemId);return item?'<div class="mk-listing"><span>'+item.icon+'</span><div><b>'+item.name+'</b><small>Precio '+x.price+' US · Comisión 5% · '+x.date+'</small></div><strong>'+x.price+' US</strong><button data-mk-sell="'+x.id+'">VER COMUNIDAD</button><button data-mk-cancel="'+x.id+'">RETIRAR</button></div>':'';}).join("");
     const history=demo.marketHistory.slice(-8).reverse().map(x=>'<div class="mk-history-row"><span>'+marketEsc(x.type)+'</span><b>'+marketEsc(x.item)+'</b><small>'+marketEsc(x.date)+'</small><strong>'+(x.amount>0?'+'+x.amount:'')+' US</strong></div>').join("");
     const evo=rarityOrder.slice(0,6).map((r,i)=>'<div class="mk-evo-step"><span class="mk-rarity mk-r-'+rarityClass[r]+'">'+r+'</span><b>3 artículos</b><span>→</span><span class="mk-rarity mk-r-'+rarityClass[rarityOrder[i+1]]+'">'+rarityOrder[i+1]+'</span></div>').join("");
     root.innerHTML='<div class="mk-dashboard"><div><small>CAPITAL DISPONIBLE</small><strong>'+demo.balance.toLocaleString("es-ES")+' <em>US</em></strong></div><div><small>ARTÍCULOS</small><strong>'+owned+' / '+marketCatalog.length+'</strong></div><div><small>PUBLICACIONES ACTIVAS</small><strong>'+active.length+'</strong></div></div>'+
     '<div class="mk-hero"><div><span>✦ MERCADO ÍMPETU · SERIE 01</span><h3>Construye una<br><b>colección legendaria.</b></h3><p>50 artículos de siete rarezas. Colecciona, combina y comercia en el universo Ímpetu.</p><small>3 ARTÍCULOS DEL NIVEL INFERIOR → 1 DEL SIGUIENTE</small></div><div class="mk-hero-gem">♛</div></div>'+
     '<div class="mk-tabs"><button data-mk-tab="tienda" class="'+(marketTab==="tienda"?'active':'')+'">TIENDA</button><button data-mk-tab="coleccion" class="'+(marketTab==="coleccion"?'active':'')+'">MI COLECCIÓN</button><button data-mk-tab="comercio" class="'+(marketTab==="comercio"?'active':'')+'">COMERCIO</button><button data-mk-tab="academia" class="'+(marketTab==="academia"?'active':'')+'">ACADEMIA</button></div>'+
     (marketTab==="tienda"||marketTab==="coleccion"?'<div class="mk-section-head"><div><small>CATÁLOGO ÍMPETU</small><h3>'+(marketTab==="tienda"?'Vitrina exclusiva':'Tus artículos')+'</h3></div><span>'+items.length+' RESULTADOS</span></div><div class="mk-filters">'+categories.map(x=>'<button data-mk-filter="'+x+'" class="'+(marketFilter===x?'active':'')+'">'+x+'</button>').join("")+'</div><div class="mk-grid">'+(itemCards||'<p class="mk-empty">No hay artículos en esta categoría todavía.</p>')+'</div>':
-    marketTab==="comercio"?'<div class="mk-section-head"><div><small>INTERCAMBIO · MODO LOCAL</small><h3>Centro de comercio</h3></div><span>COMISIÓN 5%</span></div><p class="mk-note">Publica una pieza de tu colección y prueba el flujo de venta. En esta fase las publicaciones solo existen en tu navegador: no son visibles para otros jugadores.</p><div class="mk-trade-grid"><section class="mk-panel"><h4>Tu inventario · '+owned+' piezas</h4>'+(inventory||'<p class="mk-empty">Compra artículos primero para poder publicarlos.</p>')+'</section><section class="mk-panel"><h4>Tus publicaciones · '+active.length+'</h4>'+(listings||'<p class="mk-empty">No tienes publicaciones activas.</p>')+'</section></div><div class="mk-panel"><h4>Historial reciente</h4>'+(history||'<p class="mk-empty">Aún no hay movimientos.</p>')+'</div><p class="mk-note">Comisión prevista: 5% por venta. Ejemplo: venta por 500 US → comisión 25 US → vendedor recibe 475 US. Las ventas entre cuentas reales requieren backend, cuentas verificadas y controles antifraude.</p>':
+    marketTab==="comercio"?'<div class="mk-section-head"><div><small>INTERCAMBIO · MERCADO GLOBAL</small><h3>Centro de comercio</h3></div><span>COMISIÓN 5%</span></div><p class="mk-note">Publica una pieza de tu colección desde Comunidad. Las publicaciones y las ventas se registran en el servidor y son visibles para otros jugadores.</p><div class="mk-trade-grid"><section class="mk-panel"><h4>Tu inventario · '+owned+' piezas</h4>'+(inventory||'<p class="mk-empty">Compra artículos primero para poder publicarlos.</p>')+'</section><section class="mk-panel"><h4>Tus publicaciones · '+active.length+'</h4>'+(listings||'<p class="mk-empty">No tienes publicaciones activas.</p>')+'</section></div><div class="mk-panel"><h4>Historial reciente</h4>'+(history||'<p class="mk-empty">Aún no hay movimientos.</p>')+'</div><p class="mk-note">Comisión prevista: 5% por venta. Ejemplo: venta por 500 US → comisión 25 US → vendedor recibe 475 US. Las ventas entre cuentas reales requieren backend, cuentas verificadas y controles antifraude.</p>':
     '<div class="mk-academy"><div class="mk-section-head"><div><small>APRENDE A COMERCIAR</small><h3>Academia del Mercado</h3></div><span>GUÍA 01</span></div><p>Conoce las reglas antes de invertir tus US de demostración.</p><div class="mk-academy-grid">'+rarityOrder.map((r,i)=>'<article class="mk-rarity-card mk-r-'+rarityClass[r]+'"><span>✦</span><b>'+r+'</b><small>'+(["Piezas iniciales y frecuentes.","Apariciones menos comunes.","Piezas de colección especiales.","Artículos de alto valor.","Coleccionables destacados.","Piezas extremadamente escasas.","Ediciones singulares; no se fabrican."][i])+'</small></article>').join("")+'</div><section class="mk-panel"><h4>Evolución de artículos</h4><p>Combina tres unidades del mismo artículo y rareza para intentar crear una pieza del siguiente nivel. La demostración usa una receta fija: no hay azar ni pérdida adicional.</p>'+evo+'<p class="mk-note">La rareza ÚNICO no se puede fabricar. Los artículos ÚNICOS solo se obtendrán mediante ediciones especiales administradas en futuras temporadas.</p><button data-mk-tab="evolucion">ABRIR TALLER DE EVOLUCIÓN</button></section><section class="mk-panel"><h4>Compra, venta y protección</h4><ul><li>Revisa nombre, rareza y precio antes de comprar.</li><li>Una publicación bloquea temporalmente esa unidad.</li><li>Puedes retirar una publicación que siga activa.</li><li>La comisión prevista para ventas entre jugadores es del 5%.</li><li>No se permiten cuentas propias, operaciones falsas ni premios duplicados.</li><li>Las subastas temporizadas se habilitarán cuando exista servidor y cuentas reales.</li></ul></section></div>'+
     (marketTab==="evolucion"?'<div class="mk-section-head"><div><small>TALLER DE EVOLUCIÓN</small><h3>Fusiona tu colección</h3></div><span>3 → 1</span></div><div class="mk-evolution-grid">'+marketCatalog.filter(x=>x.rarity!=="ÚNICO").map(x=>{const next=rarityOrder[rarityOrder.indexOf(x.rarity)+1];const qty=Number(demo.marketInventory[x.id])||0;return '<div class="mk-evolution-row"><span>'+x.icon+'</span><div><b>'+x.name+'</b><small>'+x.rarity+' → '+next+'</small></div><strong>×'+qty+'</strong><button data-mk-evolve="'+x.id+'" '+(qty<3?'disabled':'')+'>EVOLUCIONAR</button></div>';}).join("")+'</div><p class="mk-note">La evolución consume tres unidades idénticas y entrega una pieza de la rareza siguiente. No aplica a artículos ÚNICOS.</p>':'') );
 
@@ -210,42 +216,26 @@
     const styleCards=styles.map(x=>'<button class="mk-style-card '+(style===x[0]?'is-selected':'')+'" data-mk-style="'+x[0]+'"><span>'+x[2]+'</span><b>'+x[1]+'</b><small>'+(style===x[0]?'ACTIVO':x[3]+' US')+'</small></button>').join("");
     return '<section class="mk-panel mk-feature-panel"><div class="mk-section-head"><div><small>EDICIÓN DESTACADA</small><h3>Artículo legendario de la semana</h3></div><span>SELECCIÓN ÍMPETU</span></div><div class="mk-weekly"><span>♛</span><div><b>Corona del Fundador</b><small>LEGENDARIO · PIEZA EMBLEMÁTICA</small><p>Una pieza destacada para elevar tu colección.</p></div><strong>320 US</strong><button data-mk-buy="crown" '+((demo.marketInventory.crown||0)>0?'disabled':'')+'>' + ((demo.marketInventory.crown||0)>0?'EN COLECCIÓN':'ADQUIRIR') + '</button></div></section>'+
     '<section class="mk-panel mk-feature-panel"><div class="mk-section-head"><div><small>RECOMPENSAS SORPRESA</small><h3>Cofres Ímpetu</h3></div><span>CONTENIDO ALEATORIO</span></div><p>Abre un cofre y recibe un artículo del catálogo. Las probabilidades son iguales entre las rarezas disponibles y se muestran antes de comprar.</p><div class="mk-chest-row"><span>▣</span><div><b>Cofre de Coleccionista</b><small>120 US · Artículo aleatorio · Sin premios monetarios</small></div><button data-mk-chest>COMPRAR Y ABRIR</button></div><small class="mk-odds">Probabilidades: Común 20% · Poco común 20% · Raro 20% · Épico 15% · Legendario 15% · Mítico 10%. Únicos excluidos.</small></section>'+
-    '<section class="mk-panel mk-feature-panel"><div class="mk-section-head"><div><small>DESAFÍO DE COLECCIÓN</small><h3>Tríada de los Fundadores</h3></div><span>'+owned+'/3</span></div><p>Reúne la Corona del Fundador, el Cristal de Energía y el Trofeo de Oro.</p><div class="mk-collection-track"><i style="width:'+(owned/3*100)+'%"></i></div><div class="mk-collection-items">'+ownedIds.map((id,i)=>{const item=marketItem(id);const has=(demo.marketInventory[id]||0)>0;return '<span class="'+(has?'is-owned':'')+'">'+(has?'✓':'◇')+' '+item.name+'</span>';}).join("")+'</div><button data-mk-collection '+(!complete||claimed?'disabled':'')+'>'+(claimed?'RECOMPENSA RECLAMADA':complete?'RECLAMAR +150 US':'COMPLETA LA COLECCIÓN')+'</button><small class="mk-odds">Recompensa única de demostración: +150 US. No es dinero retirable.</small></section>'+
+    '<section class="mk-panel mk-feature-panel"><div class="mk-section-head"><div><small>DESAFÍO DE COLECCIÓN</small><h3>Tríada de los Fundadores</h3></div><span>'+owned+'/3</span></div><p>Reúne la Corona del Fundador, el Cristal de Energía y el Trofeo de Oro.</p><div class="mk-collection-track"><i style="width:'+(owned/3*100)+'%"></i></div><div class="mk-collection-items">'+ownedIds.map((id,i)=>{const item=marketItem(id);const has=(demo.marketInventory[id]||0)>0;return '<span class="'+(has?'is-owned':'')+'">'+(has?'✓':'◇')+' '+item.name+'</span>';}).join("")+'</div><button data-mk-collection '+(!complete||claimed?'disabled':'')+'>'+(claimed?'RECOMPENSA RECLAMADA':complete?'RECLAMAR +150 US':'COMPLETA LA COLECCIÓN')+'</button><small class="mk-odds">Recompensa única del juego: +150 US. No es dinero real ni retirable.</small></section>'+
     '<section class="mk-panel mk-feature-panel"><div class="mk-section-head"><div><small>IDENTIDAD DE JUGADOR</small><h3>Personaliza tu vitrina</h3></div><span>ASPECTO LOCAL</span></div><p>Elige un estilo visual para tu espacio de colección.</p><div class="mk-style-grid">'+styleCards+'</div></section>'+
     '<section class="mk-panel mk-feature-panel"><div class="mk-section-head"><div><small>ACTIVIDAD COMERCIAL</small><h3>Ranking de comerciantes</h3></div><span>PERFIL LOCAL</span></div><div class="mk-rank-row"><span>♛</span><div><b>Tu perfil · Comerciante Ímpetu</b><small>'+marketCount()+' artículos en colección · '+sold+' ventas simuladas</small></div><strong>'+((marketCount()*10)+(sold*25))+' pts</strong></div><p class="mk-odds">Este marcador solo refleja tu actividad en este navegador. La clasificación entre jugadores se activará al conectar cuentas y servidor.</p></section>';
   }
     if(marketTab==="tienda")root.insertAdjacentHTML("beforeend",marketExtrasHtml());
     root.querySelectorAll("[data-mk-tab]").forEach(b=>b.addEventListener("click",()=>{marketTab=b.dataset.mkTab;marketRender();if(marketTab==="evolucion"){const workshop=root.querySelector(".mk-evolution-grid");if(workshop)workshop.scrollIntoView({behavior:"smooth",block:"start"});}}));
     root.querySelectorAll("[data-mk-filter]").forEach(b=>b.addEventListener("click",()=>{marketFilter=b.dataset.mkFilter;marketRender();}));
-    root.querySelectorAll("[data-mk-buy]").forEach(b=>b.addEventListener("click",()=>{const item=marketItem(b.dataset.mkBuy);if(!item||demo.balance<item.price)return notify("Saldo insuficiente en US de demostración.");demo.balance-=item.price;demo.marketInventory[item.id]=(Number(demo.marketInventory[item.id])||0)+1;demo.marketHistory.push({type:"COMPRA",item:item.name,amount:-item.price,date:new Date().toLocaleString("es-ES")});saveDemo();marketRender();renderDemo();notify(item.name+" añadido a tu colección.");}));
-    root.querySelectorAll("[data-mk-list]").forEach(b=>b.addEventListener("click",()=>{const item=marketItem(b.dataset.mkList);if(!item||(demo.marketInventory[item.id]||0)<1)return;const price=prompt("¿A qué precio quieres publicar "+item.name+"? (US ficticios)",String(item.price));if(price===null)return;const n=Math.floor(Number(price));if(!Number.isFinite(n)||n<1||n>1000000)return notify("Introduce un precio válido entre 1 y 1,000,000 US.");demo.marketInventory[item.id]--;demo.marketListings.push({id:"local-"+Date.now()+"-"+item.id,itemId:item.id,price:n,status:"ACTIVA",date:new Date().toLocaleDateString("es-ES")});demo.marketHistory.push({type:"PUBLICACIÓN",item:item.name,amount:0,date:new Date().toLocaleString("es-ES")});saveDemo();marketRender();renderDemo();notify("Artículo publicado en tu mercado local.");}));
-    root.querySelectorAll("[data-mk-sell]").forEach(b=>b.addEventListener("click",()=>{const listing=demo.marketListings.find(x=>x.id===b.dataset.mkSell&&x.status==="ACTIVA");if(!listing)return;const item=marketItem(listing.itemId);const fee=Math.ceil(listing.price*.05),net=listing.price-fee;listing.status="VENDIDA";demo.balance+=net;demo.marketHistory.push({type:"VENTA SIMULADA",item:item?item.name:"Artículo",amount:net,date:new Date().toLocaleString("es-ES")});const sold=demo.marketListings.filter(x=>x.status==="VENDIDA").length;let bonus=0;if(sold>=1)bonus+=marketReward("firstSale",30,"Primera venta");if(sold>=5)bonus+=marketReward("fiveSales",60,"5 ventas");if(sold>=10)bonus+=marketReward("tenSales",100,"10 ventas");saveDemo();marketRender();renderDemo();notify("Venta simulada: +"+net+" US netos · comisión "+fee+" US"+(bonus?" · bonificación +"+bonus+" US":"")+".");}));
-    root.querySelectorAll("[data-mk-cancel]").forEach(b=>b.addEventListener("click",()=>{const listing=demo.marketListings.find(x=>x.id===b.dataset.mkCancel&&x.status==="ACTIVA");if(!listing)return;listing.status="RETIRADA";demo.marketInventory[listing.itemId]=(Number(demo.marketInventory[listing.itemId])||0)+1;saveDemo();marketRender();renderDemo();notify("Publicación retirada; artículo devuelto al inventario.");}));
+    root.querySelectorAll("[data-mk-buy]").forEach(b=>b.addEventListener("click",async()=>{const item=marketItem(b.dataset.mkBuy);if(!item)return;const result=await runEconomyAction("market_buy",{id:item.id});if(result){marketRender();notify(item.name+" comprado y guardado en tu cuenta.");}}));
+    root.querySelectorAll("[data-mk-list]").forEach(b=>b.addEventListener("click",()=>navigate("comunidad")));
+    root.querySelectorAll("[data-mk-sell]").forEach(b=>b.addEventListener("click",()=>navigate("comunidad")));
+    root.querySelectorAll("[data-mk-cancel]").forEach(b=>b.addEventListener("click",()=>navigate("comunidad")));
 
-    root.querySelectorAll("[data-mk-chest]").forEach(b=>b.addEventListener("click",()=>{
-      const cost=120;if(demo.balance<cost)return notify("Saldo insuficiente para abrir el cofre.");
-      const pool=marketCatalog.filter(x=>x.rarity!=="ÚNICO");
-      const rarityWeights=[["COMÚN",20],["POCO COMÚN",20],["RARO",20],["ÉPICO",15],["LEGENDARIO",15],["MÍTICO",10]];
-      const roll=Math.random()*100;let cursor=0,chosenRarity="COMÚN";
-      for(const [rarity,weight] of rarityWeights){cursor+=weight;if(roll<cursor){chosenRarity=rarity;break;}}
-      const choices=pool.filter(x=>x.rarity===chosenRarity);const item=choices[Math.floor(Math.random()*choices.length)];
-      if(!item)return notify("No se pudo abrir el cofre. Inténtalo de nuevo.");
-      demo.balance-=cost;demo.marketInventory[item.id]=(Number(demo.marketInventory[item.id])||0)+1;
-      demo.marketHistory.push({type:"COFRE ABIERTO",item:item.name,amount:-cost,date:new Date().toLocaleString("es-ES")});
-      saveDemo();marketRender();renderDemo();notify("¡Cofre abierto! Obtuviste "+item.name+" · "+item.rarity+".");
-    }));
-    root.querySelectorAll("[data-mk-collection]").forEach(b=>b.addEventListener("click",()=>{
-      const ids=["crown","crystal","trophy_gold"];if(demo.marketRewards.founderSet||!ids.every(id=>(demo.marketInventory[id]||0)>0))return;
-      demo.marketRewards.founderSet=true;demo.balance+=150;demo.marketHistory.push({type:"COLECCIÓN COMPLETA",item:"Tríada de los Fundadores",amount:150,date:new Date().toLocaleString("es-ES")});
-      saveDemo();marketRender();renderDemo();notify("¡Colección completada! +150 US de demostración.");
-    }));
+    root.querySelectorAll("[data-mk-chest]").forEach(b=>b.addEventListener("click",async()=>{const result=await runEconomyAction("market_chest_open");if(result){const item=marketItem(result.market_item_id);marketRender();notify("¡Cofre abierto! "+(item?item.name:"Artículo")+" añadido a tu colección.");}}));
+    root.querySelectorAll("[data-mk-collection]").forEach(b=>b.addEventListener("click",async()=>{const result=await runEconomyAction("market_collection_claim");if(result){marketRender();notify("¡Colección completada! +"+result.amount+" US acreditados.");}}));
     root.querySelectorAll("[data-mk-style]").forEach(b=>b.addEventListener("click",()=>{
       const cost={imperial:120,neon:160,celestial:220}[b.dataset.mkStyle];if(!cost)return;
       if(demo.marketStyle===b.dataset.mkStyle)return notify("Ese estilo ya está activo.");
-      if(demo.balance<cost)return notify("Saldo insuficiente para personalizar tu vitrina.");
-      demo.balance-=cost;demo.marketStyle=b.dataset.mkStyle;saveDemo();marketRender();renderDemo();notify("Estilo de vitrina actualizado.");
+      runEconomyAction("market_style_buy",{id:b.dataset.mkStyle}).then(result=>{if(result){marketRender();notify("Estilo de vitrina adquirido.");}});return;
     }));
-    root.querySelectorAll("[data-mk-evolve]").forEach(b=>b.addEventListener("click",()=>{const item=marketItem(b.dataset.mkEvolve),qty=Number(demo.marketInventory[b.dataset.mkEvolve])||0;if(!item||item.rarity==="ÚNICO"||qty<3)return;const next=rarityOrder[rarityOrder.indexOf(item.rarity)+1];if(!next)return;demo.marketInventory[item.id]-=3;const evolvedId="evolved-"+item.id+"-"+next.toLowerCase().replaceAll(" ","-");let evolved=marketCatalog.find(x=>x.id===evolvedId);if(!evolved){evolved={...item,id:evolvedId,name:item.name+" · "+next,rarity:next,price:Math.round(item.price*2.2)};marketCatalog.push(evolved);}demo.marketInventory[evolvedId]=(Number(demo.marketInventory[evolvedId])||0)+1;if(!demo.marketEvolvedItems.some(x=>x.id===evolvedId))demo.marketEvolvedItems.push(evolved);demo.marketHistory.push({type:"EVOLUCIÓN",item:item.name+" → "+evolved.name,amount:0,date:new Date().toLocaleString("es-ES")});saveDemo();marketRender();renderDemo();notify("¡Evolución completada! Has creado "+evolved.name+".");}));
+    root.querySelectorAll("[data-mk-evolve]").forEach(b=>b.addEventListener("click",async()=>{const item=marketItem(b.dataset.mkEvolve);if(!item)return;const result=await runEconomyAction("market_evolve",{id:item.id});if(result){const evolved=marketItem(result.market_item_id);marketRender();notify("¡Evolución completada! Has creado "+(evolved?.name||"un nuevo artículo")+".");}}));
   }
   function renderMarket(){marketRender();}
   function renderDemo(){
@@ -275,6 +265,97 @@
     renderEmpire();
     renderMarket();
   }
+
+  // Comunidad multijugador: todas las operaciones sociales usan la API autenticada del servidor.
+  let communityData=null, communityBusy=false;
+  const socialEscape=value=>escapeText(value??"");
+  async function socialAction(action,payload={}) {
+    if(!serverReady||!window.IMPETU_API){notify("Abre Ímpetu US desde Telegram para conectar tu cuenta.");return null;}
+    if(communityBusy){notify("Espera a que termine la operación.");return null;}
+    communityBusy=true;
+    try{return await window.IMPETU_API(action,payload);}
+    catch(error){notify(error.message||"No se pudo completar la operación.");return null;}
+    finally{communityBusy=false;}
+  }
+  function renderCommunity(data) {
+    communityData=data||communityData||{};
+    const code=byId("referralCode");if(code)code.textContent=communityData.referral_code||"—";
+    const stats=byId("referralStats");if(stats)stats.textContent=(communityData.referral_count||0)+" invitados · "+(communityData.qualified_referrals||0)+" cualificados";
+    const alliance=byId("allianceSummary"),a=communityData.alliance;
+    if(alliance){alliance.textContent=a&&a.id?"ALIANZA: "+a.name+" · "+a.members+" miembros · INVITACIÓN "+a.invite_code:"Todavía no perteneces a una alianza.";}
+    if(byId("leaveAlliance"))byId("leaveAlliance").hidden=!(a&&a.id&&a.role!=="leader");
+    if(byId("disbandAlliance"))byId("disbandAlliance").hidden=!(a&&a.id&&a.role==="leader");
+    const select=byId("marketItemSelect");
+    if(select){
+      const current=select.value,inv=demo.marketInventory||{};
+      select.innerHTML='<option value="">Selecciona un artículo de tu colección</option>'+marketCatalog.filter(item=>(Number(inv[item.id])||0)>0).map(item=>'<option value="'+socialEscape(item.id)+'">'+socialEscape(item.name)+' · disponibles ×'+Number(inv[item.id])+'</option>').join("");
+      if([...select.options].some(o=>o.value===current))select.value=current;
+    }
+    const listingHtml=(communityData.market_listings||[]).map(l=>{
+      const item=marketItem(l.item_id),name=item?.name||l.item_id,icon=item?.icon||"◇";
+      return '<div class="social-listing"><span>'+icon+'</span><div><b>'+socialEscape(name)+'</b><small>Vendedor · '+socialEscape(l.seller_player_id.slice(0,8))+'…</small></div><strong>'+Number(l.price_us).toLocaleString("es-ES")+' US</strong><button data-social-buy="'+l.id+'">COMPRAR</button></div>';
+    }).join("");
+    const myHtml=(communityData.my_listings||[]).map(l=>{
+      const item=marketItem(l.item_id);
+      return '<div class="social-listing"><span>'+(item?.icon||"◇")+'</span><div><b>'+socialEscape(item?.name||l.item_id)+'</b><small>Reservado · '+new Date(l.created_at).toLocaleDateString("es-ES")+'</small></div><strong>'+Number(l.price_us).toLocaleString("es-ES")+' US</strong><button data-social-cancel="'+l.id+'">RETIRAR</button></div>';
+    }).join("");
+    if(byId("globalMarketListings"))byId("globalMarketListings").innerHTML=listingHtml||'<p class="social-empty">No hay publicaciones disponibles.</p>';
+    if(byId("myMarketListings"))byId("myMarketListings").innerHTML=myHtml||'<p class="social-empty">No tienes publicaciones activas.</p>';
+    document.querySelectorAll("[data-social-buy]").forEach(button=>button.addEventListener("click",async()=>{
+      const result=await socialAction("market_buy_listing",{listing_id:button.dataset.socialBuy});
+      if(result){const state=await window.IMPETU_API("load");applyServerState(state);await loadCommunity();notify("Compra completada. Artículo añadido a tu inventario.");}
+    }));
+    document.querySelectorAll("[data-social-cancel]").forEach(button=>button.addEventListener("click",async()=>{
+      const result=await socialAction("market_cancel",{listing_id:button.dataset.socialCancel});
+      if(result){const state=await window.IMPETU_API("load");applyServerState(state);await loadCommunity();notify("Publicación retirada y artículo devuelto.");}
+    }));
+  }
+  async function loadLeaderboard(){
+    const root=byId("leaderboardRows");if(root)root.innerHTML="<p>Actualizando clasificación…</p>";
+    const data=await socialAction("leaderboard");
+    if(!data||!root)return;
+    const rows=data.rows||[];
+    root.innerHTML=rows.length?'<div class="social-table-head"><span>#</span><span>JUGADOR</span><span>XP</span><span>NIVEL</span></div>'+rows.map(row=>'<div class="social-table-row"><b>'+row.rank+'</b><span>'+socialEscape(row.player_name)+'</span><strong>'+Number(row.xp).toLocaleString("es-ES")+'</strong><span>LVL '+row.level+'</span></div>').join(""):'<p class="social-empty">Aún no hay jugadores en la clasificación.</p>';
+  }
+  async function loadCommunity(){
+    if(!serverReady||!window.IMPETU_API){notify("Esperando la verificación de Telegram.");return;}
+    const data=await socialAction("social_dashboard");
+    if(data)renderCommunity(data);
+    await loadLeaderboard();
+  }
+  byId("copyReferralCode")?.addEventListener("click",()=>{
+    const code=communityData?.referral_code;if(!code)return;
+    const text="Únete a Ímpetu US y usa mi código de referido: "+code;
+    if(navigator.clipboard?.writeText)navigator.clipboard.writeText(text).then(()=>notify("Código de referido copiado.")).catch(()=>notify("Código: "+code));
+    else notify("Código: "+code);
+  });
+  byId("attachReferral")?.addEventListener("click",async()=>{
+    const input=byId("referralInput"),code=input?.value.trim();if(!code)return notify("Escribe un código de referido.");
+    const result=await socialAction("referral_attach",{code});if(result){input.value="";await loadCommunity();notify("Código vinculado. El bono se activa tras tu primera actividad recompensada.");}
+  });
+  byId("createAlliance")?.addEventListener("click",async()=>{
+    const input=byId("allianceName"),name=input?.value.trim();if(!name)return notify("Escribe el nombre de la alianza.");
+    const result=await socialAction("alliance_create",{name});if(result){input.value="";await loadCommunity();notify("Alianza creada. Código: "+result.invite_code);}
+  });
+  byId("joinAlliance")?.addEventListener("click",async()=>{
+    const input=byId("allianceInvite"),invite_code=input?.value.trim();if(!invite_code)return notify("Escribe el código de invitación.");
+    const result=await socialAction("alliance_join",{invite_code});if(result){input.value="";await loadCommunity();notify("Te has unido a "+result.name+".");}
+  });
+  byId("leaveAlliance")?.addEventListener("click",async()=>{
+    const result=await socialAction("alliance_leave");if(result){await loadCommunity();notify("Has salido de la alianza.");}
+  });
+  byId("disbandAlliance")?.addEventListener("click",async()=>{
+    if(!window.confirm("¿Cerrar definitivamente tu alianza? Se eliminará la membresía de todos sus integrantes."))return;
+    const result=await socialAction("alliance_disband");if(result){await loadCommunity();notify("La alianza ha sido cerrada.");}
+  });
+  byId("refreshLeaderboard")?.addEventListener("click",loadLeaderboard);
+  byId("publishMarketItem")?.addEventListener("click",async()=>{
+    const item_id=byId("marketItemSelect")?.value,price_us=Number(byId("marketPriceInput")?.value);
+    if(!item_id||!Number.isSafeInteger(price_us)||price_us<1)return notify("Selecciona un artículo y un precio entero válido.");
+    const result=await socialAction("market_list",{item_id,price_us});
+    if(result){byId("marketPriceInput").value="";const state=await window.IMPETU_API("load");applyServerState(state);await loadCommunity();notify("Artículo publicado. Queda reservado en el servidor.");}
+  });
+
   const badgeCatalog=[
     {id:"first",icon:"🏅",name:"Primera victoria"},
     {id:"five",icon:"⚒️",name:"Constancia"},
@@ -314,7 +395,7 @@
     byId("arcadeProgress").style.width="0%";
     byId("workEnergyCost").textContent=config.energy+" puntos";
     byId("workReward").textContent="+"+config.reward+" US";
-    byId("workPreviewFoot").textContent="Minijuego de prueba local. Los US son ficticios y no representan dinero real ni retirables.";
+    byId("workPreviewFoot").textContent="Completa el minijuego para recibir US en tu billetera del juego. Los US no son dinero real ni retirables.";
     preview.hidden=false;
     const workView=byId("workView");
     const energyPanel=workView?.querySelector(".work-status");
@@ -331,12 +412,14 @@
     byId("arcadeMessage").textContent="MINIJUEGO: "+gameNames[gameId];
     renderReadyGame();renderDemo();
   });
-  function finishWork(){
+  async function finishWork(){
     clearInterval(workInterval);workInterval=null;running=false;
-    const config=workCatalog[selectedJob];demo.energy=Math.max(0,demo.energy-config.energy);demo.balance+=config.reward;
+    const config=workCatalog[selectedJob];
+    const result=await runEconomyAction("work_complete",{job:selectedJob,task:selectedTask,xp_bonus:25,challenge_id:window.IMPETU_WORK_CHALLENGE});if(!result)return;window.IMPETU_WORK_CHALLENGE=null;
+    demo.energy=Number(result.energy??demo.energy);
     const record={job:selectedJob,task:selectedTask,reward:config.reward,when:new Date().toLocaleString("es-ES")};
     demo.completed.push(record);demo.history.push(record);saveDemo();
-    byId("workPreviewFoot").textContent="Resultado local de prueba: +"+config.reward+" US ficticios. No representan dinero real, no se transfieren y no se pueden retirar.";
+    byId("workPreviewFoot").textContent="Resultado: +"+config.reward+" US en la billetera del juego. No representan dinero real ni son retirables.";
     notify("Jornada completada: +"+config.reward+" US de prueba. Energía restante: "+demo.energy+".");
     renderDemo();
   }
@@ -454,7 +537,7 @@
     gameErrors++;gameCombo=0;if(byId("arcadeCombo"))byId("arcadeCombo").textContent="COMBO x0";remaining=Math.max(1,remaining-seconds);
     byId("arcadeMessage").textContent=message+" · -"+seconds+" s";
   }
-  function finishArcade(success){
+  async function finishArcade(success){
     clearInterval(workInterval);clearTimeout(targetTimeout);workInterval=null;targetTimeout=null;running=false;
     if(success){
       const config=workCatalog[selectedJob];
@@ -467,9 +550,12 @@
       demo.streak=demo.lastWorkDate===yesterday?(demo.streak||0)+1:demo.lastWorkDate===today?(demo.streak||1):1;
       demo.lastWorkDate=today;demo.bestStreak=Math.max(demo.bestStreak||0,demo.streak);
       demo.xp=(demo.xp||0)+xpEarned;
-      demo.energy=Math.max(0,demo.energy-config.energy);demo.balance+=config.reward;
       const dailyBonus=selectedTask===getDailyTask()&&!demo.dailyDone;
-      if(dailyBonus){demo.dailyDone=true;demo.xp+=25;awardBadge("daily");}
+      const rewardResult=await runEconomyAction("work_complete",{job:selectedJob,task:selectedTask,xp_bonus:xpEarned+(dailyBonus?25:0),challenge_id:window.IMPETU_WORK_CHALLENGE});
+      if(!rewardResult){byId("arcadeMessage").textContent="RETO SUPERADO, PERO LA RECOMPENSA NO SE ACREDITÓ. INTENTA DE NUEVO.";byId("workPreviewFoot").textContent="No se modificó tu billetera. Contacta soporte si el problema continúa.";renderDemo();return;}
+      window.IMPETU_WORK_CHALLENGE=null;
+      demo.energy=Number(rewardResult.energy??demo.energy);
+      if(dailyBonus){demo.dailyDone=true;awardBadge("daily");}
       const record={job:selectedJob,task:selectedTask,reward:config.reward,xp:xpEarned+(dailyBonus?25:0),accuracy,elapsed,errors:gameErrors,combo:gameBestCombo,score:Math.max(0,Math.round(accuracy*0.8+Math.max(0,remaining)*2+gameBestCombo*3)),when:new Date().toLocaleString("es-ES")};
       const newRecord=record.score>(demo.bestScore||0);if(newRecord)demo.bestScore=record.score;
       demo.completed.push(record);demo.history.push(record);
@@ -481,18 +567,21 @@
       if(newRecord)awardBadge("record");
       saveDemo();
       byId("arcadeMessage").textContent="¡RETO SUPERADO! +"+config.reward+" US · +"+record.xp+" XP";
-      byId("workPreviewFoot").textContent="RESULTADO · "+record.score+" PUNTOS · "+accuracy+"% PRECISIÓN · "+elapsed+" s · "+gameErrors+" ERRORES · MEJOR COMBO x"+gameBestCombo+" · +"+record.xp+" XP"+(dailyBonus?" · BONO DIARIO +25 XP":"")+". US de demostración local, no dinero real ni retirables.";
-      notify("¡Victoria! +"+config.reward+" US de prueba y +"+record.xp+" XP. Racha: "+demo.streak+".");
+      byId("workPreviewFoot").textContent="RESULTADO · "+record.score+" PUNTOS · "+accuracy+"% PRECISIÓN · "+elapsed+" s · "+gameErrors+" ERRORES · MEJOR COMBO x"+gameBestCombo+" · +"+record.xp+" XP"+(dailyBonus?" · BONO DIARIO +25 XP":"")+". US acreditados en la billetera del juego; no son dinero real ni retirables.";
+      notify("¡Victoria! +"+config.reward+" US acreditados en tu billetera y +"+record.xp+" XP. Racha: "+demo.streak+".");
     }else{
+      if(window.IMPETU_WORK_CHALLENGE){const challenge=window.IMPETU_WORK_CHALLENGE;window.IMPETU_WORK_CHALLENGE=null;runEconomyAction("work_cancel",{challenge_id:challenge});}
       byId("arcadeMessage").textContent="TIEMPO AGOTADO · INTÉNTALO OTRA VEZ";
       byId("workPreviewFoot").textContent="RETO NO SUPERADO · "+gameErrors+" errores · "+Math.max(0,Math.round((Date.now()-gameStartedAt)/1000))+" s. No se descontó energía ni se añadieron recompensas.";
       notify("Se acabó el tiempo. No se añadieron US ni XP y conservas tu energía.");
     }
     renderDemo();
   }
-  byId("startWorkButton")?.addEventListener("click",()=>{
+  byId("startWorkButton")?.addEventListener("click",async()=>{
     if(running||!selectedJob||!selectedTask)return;
     const config=workCatalog[selectedJob];if(demo.energy<config.energy){notify("No tienes energía suficiente para este reto.");return;}
+    const startResult=await runEconomyAction("work_start",{job:selectedJob});if(!startResult)return;
+    window.IMPETU_WORK_CHALLENGE=startResult.challenge_id;
     syncDaily();gameErrors=0;gameCombo=0;gameBestCombo=0;if(byId("arcadeCombo"))byId("arcadeCombo").textContent="COMBO x0";gameStartedAt=Date.now();running=true;const level=Math.floor((demo.xp||0)/100)+1;remaining=Math.max(12,gameTimers[gameMode]-Math.min(8,level-1));initGame();
     byId("arcadeMessage").textContent="¡A JUGAR! COMPLETA EL OBJETIVO";
     renderDemo();
@@ -580,7 +669,8 @@
   });
   byId("resetWorkButton")?.addEventListener("click",()=>{
     if(running){clearInterval(workInterval);clearTimeout(targetTimeout);workInterval=null;targetTimeout=null;running=false;}
-    demo={balance:500,energy:100,completed:[],history:[],xp:0,streak:0,bestStreak:0,bestScore:0,badges:[],lastWorkDate:"",dailyDate:localDateKey(),dailyDone:false};saveDemo();selectedJob=null;selectedTask=null;
+    if(window.IMPETU_WORK_CHALLENGE){const challenge=window.IMPETU_WORK_CHALLENGE;window.IMPETU_WORK_CHALLENGE=null;runEconomyAction("work_cancel",{challenge_id:challenge});}
+    demo={...demo,completed:[],history:[],xp:0,streak:0,bestStreak:0,bestScore:0,badges:[],lastWorkDate:"",dailyDate:localDateKey(),dailyDone:false};saveDemo();selectedJob=null;selectedTask=null;
     document.querySelectorAll(".work-card").forEach(card=>card.classList.remove("is-selected"));
     byId("workPreview").hidden=true;notify("Prueba reiniciada. Saldo y energía de demostración restaurados.");renderDemo();
   });
@@ -591,14 +681,13 @@
   });
 
   byId("empireCity")?.addEventListener("click",event=>{const btn=event.target.closest("[data-city-business]");if(!btn)return;const id=btn.dataset.cityBusiness;const card=byId("businessGrid")?.querySelector('[data-empire-card="'+id+'"]');if(card){card.scrollIntoView({behavior:"smooth",block:"center"});card.classList.add("city-highlight");setTimeout(()=>card.classList.remove("city-highlight"),1400);}});
-  document.querySelectorAll("[data-special-buy]").forEach(button=>button.addEventListener("click",()=>{const id=button.dataset.specialBuy,b=specialCatalog[id];if(!b||demo.specialOwned[id])return;if(demo.balance<b.price){notify("Te faltan "+(b.price-demo.balance)+" US ficticios para construir.");return;}demo.balance-=b.price;demo.specialOwned[id]=true;saveDemo();renderDemo();notify("¡"+b.name+" ya forma parte de tu ciudad!");}));
-  document.querySelectorAll("[data-claim-mission]").forEach(button=>button.addEventListener("click",()=>{const id=button.dataset.claimMission,rewards={first:80,district:180,innovation:250},owned=empireTotals().owned,ready=id==="first"?owned.length>=1:id==="district"?owned.length>=3:(demo.empireOwned.tech||0)>0;if(!ready||demo.empireMissions[id])return;demo.empireMissions[id]=true;demo.balance+=rewards[id];saveDemo();renderDemo();notify("Misión completada: +"+rewards[id]+" US de demostración.");}));
-  byId("allianceCreate")?.addEventListener("click",()=>{if(demo.localAlliance)return;demo.localAlliance="PIONEROS ÍMPETU";saveDemo();renderDemo();notify("Insignia de alianza local creada. La función multijugador llegará al conectar cuentas y servidor.");});
-  byId("eventClaim")?.addEventListener("click",()=>{if(demo.expansionEventClaimed||empireTotals().owned.length<2)return;demo.expansionEventClaimed=true;demo.balance+=120;saveDemo();renderDemo();notify("Evento completado: +120 US de demostración.");});
+  document.querySelectorAll("[data-special-buy]").forEach(button=>button.addEventListener("click",async()=>{const id=button.dataset.specialBuy,b=specialCatalog[id];if(!b||demo.specialOwned[id])return;const result=await runEconomyAction("special_buy",{id});if(result)notify("¡"+b.name+" ya forma parte de tu ciudad!");}));
+  document.querySelectorAll("[data-claim-mission]").forEach(button=>button.addEventListener("click",async()=>{const id=button.dataset.claimMission;if(demo.empireMissions[id])return;const result=await runEconomyAction("mission_claim",{id});if(result)notify("Misión completada: +"+result.amount+" US.");}));
+  byId("allianceCreate")?.addEventListener("click",()=>navigate("comunidad"));
+  byId("eventClaim")?.addEventListener("click",async()=>{if(demo.expansionEventClaimed)return;const result=await runEconomyAction("event_claim");if(result)notify("Evento completado: +"+result.amount+" US.");});
 
-    byId("empireCollectButton")?.addEventListener("click",()=>{
-    const totals=empireTotals();if(totals.pending<1){notify("Aún no hay ingresos completos para cobrar.");return;}
-    demo.balance+=totals.pending;demo.empireLastClaim=Date.now();saveDemo();renderDemo();notify("Has cobrado "+totals.pending+" US ficticios de tus empresas.");
+    byId("empireCollectButton")?.addEventListener("click",async()=>{
+    const result=await runEconomyAction("business_collect");if(result)notify("Has cobrado "+result.amount+" US de tus empresas.");
   });
   document.querySelectorAll("[data-mission]").forEach(button=>button.addEventListener("click",()=>notify(button.dataset.mission+": misión de demostración. Todavía no se registra progreso ni se entregan premios.")));
   document.querySelectorAll("[data-reward]").forEach(button=>button.addEventListener("click",()=>notify("Esta campaña solo podrá activarse cuando su presupuesto esté confirmado y reservado.")));

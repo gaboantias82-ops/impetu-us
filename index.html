@@ -9,9 +9,12 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="style.css?v=20261210-social2">
   <script src="https://telegram.org/js/telegram-web-app.js"></script>
-  <script defer src="app.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="supabase-config.js"></script>
+  <script defer src="app.js?v=20261210-social2"></script>
+  <script defer src="telegram-auth.js?v=20261210-wallet5"></script>
 </head>
 <body>
   <div class="app-shell">
@@ -22,6 +25,8 @@
       </a>
       <button class="profile-entry" id="profileButton" type="button" aria-label="Abrir mi perfil"><span class="profile-entry-avatar">G</span><span class="profile-entry-label"><small>MI CUENTA</small><strong>PERFIL</strong></span><span class="profile-entry-arrow">↗</span></button>
     </header>
+
+    <div class="deployment-test-buddy" id="deploymentTestBuddy" aria-label="Personaje animado de prueba" style="position:fixed!important;z-index:999999!important;right:14px!important;top:88px!important;display:flex!important;visibility:visible!important;opacity:1!important;align-items:center!important;gap:7px!important;padding:9px 13px!important;border:2px solid #e2b75e!important;border-radius:999px!important;background:#11151d!important;color:#ffe2a1!important;font:900 11px Arial,sans-serif!important;box-shadow:0 5px 22px #000b!important;pointer-events:none!important"><span class="buddy-emoji" style="font-size:29px!important">🧑‍🚀</span><span class="buddy-label" style="white-space:nowrap!important">ÍMPETU EN LÍNEA</span></div>
 
     <main>
       <section class="welcome" data-home-content>
@@ -71,8 +76,9 @@
           <button class="action-card" data-action="misiones"><span class="action-icon">◎</span><span class="action-title">Misiones</span><span class="action-desc">Cumple objetivos y progresa</span><b>VER MISIONES ↗</b></button>
           <button class="action-card" data-action="negocios"><span class="action-icon">▥</span><span class="action-title">Negocios</span><span class="action-desc">Construye fuentes de ingreso</span><b>MI IMPERIO ↗</b></button>
           <button class="action-card" data-action="mercado"><span class="action-icon">⇄</span><span class="action-title">Mercado</span><span class="action-desc">Intercambia con jugadores</span><b>EXPLORAR ↗</b></button>
-          <button class="action-card" data-action="ranking"><span class="action-icon">♛</span><span class="action-title">Clasificación</span><span class="action-desc">Escala hasta la cima</span><b>VER RANKING ↗</b></button>
+          <button class="action-card" data-action="comunidad"><span class="action-icon">♛</span><span class="action-title">Comunidad</span><span class="action-desc">Referidos, alianzas y ranking global</span><b>ENTRAR ↗</b></button>
           <button class="action-card" data-action="recompensas"><span class="action-icon">✧</span><span class="action-title">Recompensas</span><span class="action-desc">Consulta premios y logros</span><b>DESCUBRIR ↗</b></button>
+          <button class="action-card" data-action="patrocinadores"><span class="action-icon">◈</span><span class="action-title">Patrocinadores</span><span class="action-desc">Ofertas y oportunidades verificadas</span><b>EXPLORAR ↗</b></button>
           <button class="action-card energy-action" data-action="energia"><span class="action-icon">⚡</span><span class="action-title">Energía</span><span class="action-desc">Administra tu energía diaria</span><b>VER ENERGÍA ↗</b></button>
         </div>
       </section>
@@ -80,7 +86,7 @@
 
       <section class="section-block business-view panel" id="businessView" hidden>
         <div class="section-heading"><div><p class="eyebrow">CONSTRUYE TU IMPERIO</p><h2>Distrito empresarial</h2></div><span class="phase-tag">MODO DEMO</span></div>
-        <p class="business-intro">Empieza desde cero, adquiere empresas, mejora sus niveles y construye una red de negocios. Cada compra y cada ingreso de esta versión son simulaciones locales.</p>
+        <p class="business-intro">Empieza desde cero, adquiere empresas y mejora sus niveles. Tus compras, ingresos y recompensas se validan y guardan en tu cuenta de Ímpetu US.</p>
         <div class="empire-future-hero">
           <div class="empire-future-copy">
             <span class="empire-live-tag"><i></i> VISIÓN DE EXPANSIÓN · 2040</span>
@@ -389,11 +395,25 @@
         <div id="marketMount"></div>
         <button class="back-home" data-action="inicio">← VOLVER AL INICIO</button>
       </section>
+
+      <section class="section-block panel social-view" id="communityView" hidden>
+        <div class="section-heading"><div><p class="eyebrow">RED ÍMPETU · MULTIJUGADOR</p><h2>Comunidad global</h2></div><span class="phase-tag">SERVIDOR</span></div>
+        <p class="tab-intro">Referidos, alianzas, clasificación y comercio conectados a tu cuenta. Los movimientos se validan en Supabase; las monedas US siguen siendo puntos internos del juego.</p>
+        <div class="social-grid">
+          <article class="social-card"><small>INVITA Y CRECE</small><h3>Programa de referidos</h3><p>Comparte tu código. Cuando un invitado se registre con él y complete su primera actividad recompensada, ambos reciben 100 US una sola vez.</p><div class="social-code" id="referralCode">Cargando código…</div><button id="copyReferralCode" type="button">COPIAR CÓDIGO</button><div class="social-inline-form"><input id="referralInput" maxlength="32" placeholder="Código de quien te invitó"><button id="attachReferral" type="button">VINCULAR</button></div><small id="referralStats">Consultando referidos…</small></article>
+          <article class="social-card"><small>JUEGA EN EQUIPO</small><h3>Alianzas</h3><p>Crea una alianza o únete con un código. Cada jugador solo puede pertenecer a una alianza a la vez.</p><div id="allianceSummary" class="social-summary">Cargando alianza…</div><div class="social-inline-form"><input id="allianceName" maxlength="32" placeholder="Nombre de tu alianza"><button id="createAlliance" type="button">CREAR</button></div><div class="social-inline-form"><input id="allianceInvite" maxlength="32" placeholder="Código de invitación"><button id="joinAlliance" type="button">UNIRME</button></div><div class="social-inline-actions"><button id="leaveAlliance" class="social-secondary" type="button" hidden>ABANDONAR ALIANZA</button><button id="disbandAlliance" class="social-secondary" type="button" hidden>CERRAR ALIANZA</button></div></article>
+        </div>
+        <div class="social-card social-leaderboard"><div class="section-heading"><div><small>LOS MEJORES DEL UNIVERSO ÍMPETU</small><h3>Clasificación global</h3></div><button id="refreshLeaderboard" type="button">ACTUALIZAR</button></div><div id="leaderboardRows" class="social-table"><p>Consultando clasificación del servidor…</p></div></div>
+        <div class="social-card social-market"><div class="section-heading"><div><small>INTERCAMBIO ENTRE JUGADORES</small><h3>Mercado global</h3></div><span class="phase-tag">5% COMISIÓN</span></div><p>Publica un artículo de tu inventario y fija un precio en US. Al venderse, el artículo pasa al comprador y el vendedor recibe el 95% del precio.</p><div class="social-market-form"><select id="marketItemSelect"><option value="">Selecciona un artículo de tu colección</option></select><input id="marketPriceInput" type="number" min="1" max="1000000000" step="1" placeholder="Precio en US"><button id="publishMarketItem" type="button">PUBLICAR</button></div><h4>Publicaciones disponibles</h4><div id="globalMarketListings"><p>Consultando mercado…</p></div><h4>Mis publicaciones</h4><div id="myMarketListings"><p>No tienes publicaciones activas.</p></div></div>
+        <p class="social-footnote">La clasificación ordena por XP y luego por saldo interno. El mercado opera solo con monedas internas US; no representa USD, USDT ni USDC. Las publicaciones reservan el artículo hasta que se venda o se retire.</p>
+        <button class="back-home" data-action="inicio">← VOLVER AL INICIO</button>
+      </section>
+
       <section class="section-block profile-view panel" id="profileView" hidden>
         <div class="section-heading"><div><p class="eyebrow">IDENTIDAD DEL JUGADOR</p><h2>Mi perfil</h2></div><span class="phase-tag">NIVEL 01</span></div>
         <div class="profile-hero profile-hero-3d">
           <div class="profile-avatar-wrap"><div class="profile-avatar-glow"></div><div class="profile-big-avatar" id="profileInitial">G</div><img id="profilePhoto" class="profile-photo" alt="Foto de perfil" hidden><span class="profile-avatar-crown">✦</span></div>
-          <div class="profile-identity"><small>PRESIDENTE DEL IMPERIO</small><h3 id="profileName">Nuevo jugador</h3><span class="profile-rank">ASPIRANTE · NIVEL 1</span><div class="profile-id">MIEMBRO FUNDADOR <b>·</b> ÍMPETU US</div></div>
+          <div class="profile-identity"><small>PRESIDENTE DEL IMPERIO</small><h3 id="profileName">Nuevo jugador</h3><span class="profile-rank">ASPIRANTE · NIVEL 1</span><div class="profile-id">ID DE TELEGRAM: <b id="telegramId">VERIFICANDO…</b></div></div>
           <span class="profile-level-orb">01</span>
         </div>
         <div class="profile-xp-card"><div class="profile-xp-head"><span>PROGRESO DE EXPERIENCIA</span><strong>0 <em>/ 100 XP</em></strong></div><div class="profile-xp-track"><i></i></div><small>Completa trabajos y misiones para subir de nivel.</small></div>
@@ -495,6 +515,24 @@
         </div>
         <button class="back-home" data-action="inicio">← VOLVER AL INICIO</button>
       </section>
+
+      <section class="section-block sponsor-center-view panel" id="sponsorsView" hidden>
+        <div class="section-heading"><div><p class="eyebrow">CENTRO DE OPORTUNIDADES</p><h2>Patrocinadores</h2></div><span class="phase-tag">EN PREPARACIÓN</span></div>
+        <p class="tab-intro">Aquí aparecerán campañas reales de empresas colaboradoras. Solo se habilitarán ofertas cuando el proveedor haya aprobado la cuenta, el seguimiento y las condiciones de recompensa.</p>
+        <div class="sponsor-wallet-grid">
+          <article><small>GANANCIAS REALES</small><strong>— <em>USD</em></strong><span>Sin proveedor conectado</span></article>
+          <article><small>DISPONIBLE PARA RETIRO</small><strong>— <em>USD</em></strong><span>No hay pagos habilitados</span></article>
+          <article><small>CONVERSIONES</small><strong>0</strong><span>Esperando integración</span></article>
+        </div>
+        <div class="sponsor-status-panel"><span class="sponsor-status-dot"></span><div><b>La cuenta de patrocinador aún no está conectada</b><p>Los enlaces de registro te llevan a la documentación oficial. Completa el registro directamente con cada proveedor y confirma que acepta tu modalidad de publicación y tus métodos de cobro antes de compartir credenciales.</p></div></div>
+        <div class="sponsor-provider-grid">
+          <article class="sponsor-provider-card"><div class="sponsor-provider-top"><span class="sponsor-provider-logo">B</span><span class="sponsor-provider-state">POR SOLICITAR</span></div><h3>BitLabs</h3><p>Encuestas y ofertas. La integración requiere cuenta de publisher, identificador de aplicación y configuración de callbacks para verificar conversiones.</p><ul><li>Confirmar aprobación de publisher.</li><li>Confirmar países y tráfico aceptados.</li><li>Confirmar liquidación, moneda, mínimo y red cripto disponible.</li></ul><a href="https://developer.bitlabs.ai/docs/getting-started" target="_blank" rel="noopener noreferrer">Ver documentación oficial ↗</a></article>
+          <article class="sponsor-provider-card"><div class="sponsor-provider-top"><span class="sponsor-provider-logo">A</span><span class="sponsor-provider-state">POR SOLICITAR</span></div><h3>ayeT-Studios</h3><p>Offerwall y campañas de rendimiento. Antes de integrarlo hay que validar la experiencia dentro de Telegram WebView y la firma de sus callbacks.</p><ul><li>Solicitar acceso de publisher.</li><li>Validar integración web y compatibilidad.</li><li>Confirmar términos y pagos admitidos.</li></ul><a href="https://www.ayetstudios.com/products/offerwall" target="_blank" rel="noopener noreferrer">Ver programa oficial ↗</a></article>
+          <article class="sponsor-provider-card"><div class="sponsor-provider-top"><span class="sponsor-provider-logo">A+</span><span class="sponsor-provider-state">ELEGIBILIDAD PENDIENTE</span></div><h3>AppLixir</h3><p>Vídeos recompensados para juegos HTML5. Su programa de publishers tiene requisitos de volumen; hay que comprobar si el proyecto califica.</p><ul><li>Consultar requisitos de tráfico.</li><li>Solicitar evaluación de publisher.</li><li>Confirmar formato web y condiciones de pago.</li></ul><a href="https://www.applixir.com/faq/" target="_blank" rel="noopener noreferrer">Consultar requisitos oficiales ↗</a></article>
+        </div>
+        <div class="sponsor-process-panel"><div class="section-heading"><div><p class="eyebrow">CÓMO SE VALIDARÁN LOS PREMIOS</p><h3>Protección de cada conversión</h3></div><span class="phase-tag">SERVIDOR</span></div><div class="sponsor-process-steps"><div><b>01</b><strong>Actividad</strong><p>El jugador completa una oferta aceptada.</p></div><div><b>02</b><strong>Confirmación</strong><p>El proveedor envía un callback firmado.</p></div><div><b>03</b><strong>Revisión</strong><p>Se valida firma, importe, duplicados y estado.</p></div><div><b>04</b><strong>Recompensa</strong><p>Se registra el saldo real solo tras aprobación.</p></div></div><p class="sponsor-legal-note">Las monedas US del juego no representan dólares ni criptomonedas. Las ganancias reales tendrán un registro independiente. Esta pantalla es informativa: no ofrece tareas activas, no acredita saldos y no procesa retiros.</p></div>
+        <button class="back-home" data-action="inicio">← VOLVER AL INICIO</button>
+      </section>
     </main>
 
     <nav class="bottom-nav" aria-label="Navegación principal">
@@ -502,7 +540,7 @@
       <button class="nav-item" data-action="trabajar"><span>⚒</span><small>TRABAJO</small></button>
       <button class="nav-item" data-action="negocios"><span>▥</span><small>IMPERIO</small></button>
       <button class="nav-item" data-action="mercado"><span>⇄</span><small>MERCADO</small></button>
-      <button class="nav-item" data-action="tareas"><span>◈</span><small>TAREAS</small></button>
+      <button class="nav-item" data-action="patrocinadores"><span>◈</span><small>PATROCINIOS</small></button>
       <button class="nav-item" data-action="misiones"><span>◎</span><small>MISIONES</small></button>
       <button class="nav-item" data-action="retiros"><span>⇧</span><small>RETIROS</small></button>
     </nav>
