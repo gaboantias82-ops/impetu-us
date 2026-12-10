@@ -35,7 +35,7 @@ Deno.test("verifies mocked TRC20 and BEP20 deposits without real funds", async (
             logs: [{ address: contractBsc, removed: false, topics: [transferTopic, "0x" + "0".repeat(64), recipientTopic], data: "0xde0b6b3a7640000" }] };
           break;
         case "eth_blockNumber": result = "0x78"; break;
-        case "eth_getBlockByNumber": result = { hash: "0xabc" }; break;
+        case "eth_getBlockByNumber": result = request.params[0] === "finalized" ? { number: "0x78" } : { hash: "0xabc" }; break;
         default: throw new Error("Unexpected BSC RPC method: " + request.method);
       }
       return asJson({ jsonrpc: "2.0", id: 1, result });
