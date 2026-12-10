@@ -2,11 +2,21 @@ import { createClient } from "npm:@supabase/supabase-js@2";
 
 const cors = {
   "Access-Control-Allow-Origin": "*",
-  "Access-Control-Allow-Headers": "authorization, apikey, content-type",
+  "Access-Control-Allow-Headers": "authorization, apikey, x-client-info, content-type",
   "Access-Control-Allow-Methods": "POST, OPTIONS",
 };
 const reply = (body: unknown, status = 200) =>
-  new Response(JSON.stringify(body), { status, headers: { ...cors, "Content-Type": "application/json" } });
+  new Response(JSON.stringify(body), {
+    status,
+    headers: { ...cors, "Content-Type": "application/json", "Cache-Control": "no-store" },
+  });
+
+const validTxHash = (value: string) => /^[a-fA-F0-9]{64}$/.test(value);
+const validAmount = (value: unknown) => {
+  const raw = typeof value === "string" || typeof value === "number" ? String(value).trim() : "";
+  if (!/^(?:0|[1-9]\d{0,11})(?:\.\d{1,8})?$/.test(raw)) return null;
+  return Number(raw) > 0 ? raw : null;
+};
 
 Deno.serve(async (req) => {
   if (req.method === "OPTIONS") return new Response("ok", { headers: cors });
@@ -35,7 +45,8 @@ Deno.serve(async (req) => {
     if (playerError || !player || player.status !== "active") return reply({ error: "Jugador no activo" }, 403);
 
     const body = await req.json();
-    const action = String(body?.action || "");
+    if (!body || typeof body !== "object" || Array.isArray(body)) return reply({ error: "Solicitud no válida" }, 400);
+    const action = typeof body.action === "string" ? body.action : "";
 
     if (action === "deposit_info") {
       const { data: cfg, error } = await admin.from("treasury_config")
@@ -53,49 +64,68 @@ Deno.serve(async (req) => {
       }});
     }
 
+    if (action === "deposit_history") {
+      const { data, error } = await admin.from("deposit_requests")
+        .select("id,network,amount_usdt,tx_hash,status,credited_amount_usdt,created_at,reviewed_at,verified_confirmations")
+        .eq("player_id", player.id).order("created_at", { ascending: false }).limit(25);
+      if (error) return reply({ error: "No se pudo consultar el historial de depósitos." }, 500);
+      return reply({ ok: true, data: data || [] });
+    }
+
     if (action === "deposit_submit") {
       const { data: cfg, error: cfgError } = await admin.from("treasury_config")
         .select("deposit_intake_enabled").eq("id", true).single();
-      if (cfgError || !cfg?.deposit_intake_enabled) return reply({ error: "Los depósitos aún no están habilitados para el público." }, 423);
+      if (cfgError || !cfg?.deposit_intake_enabled) {
+        return reply({ error: "Los depósitos aún no están habilitados para el público." }, 423);
+      }
 
-      const network = String(body?.network || "");
-      const txHash = String(body?.txHash || "").trim();
-      const amount = Number(body?.amountUsdt);
+      const network = typeof body.network === "string" ? body.network : "";
+      const txHash = typeof body.txHash === "string" ? body.txHash.trim().toLowerCase() : "";
+      const amountUsdt = validAmount(body.amountUsdt);
       if (!["TRC20","BEP20"].includes(network)) return reply({ error: "Red no válida" }, 400);
-      if (!txHash || txHash.length > 160 || !Number.isFinite(amount) || amount <= 0) return reply({ error: "TXID o importe no válido" }, 400);
+      if (!validTxHash(txHash)) return reply({ error: "El TXID debe tener 64 caracteres hexadecimales." }, 400);
+      if (!amountUsdt) return reply({ error: "Importe USDT no válido (máximo 8 decimales)." }, 400);
 
       const { data, error } = await admin.from("deposit_requests").insert({
-        player_id: player.id, network, amount_usdt: amount, tx_hash: txHash, status: "pending"
-      }).select("id,status,network,amount_usdt,created_at").single();
+        player_id: player.id, network, amount_usdt: amountUsdt, tx_hash: txHash, status: "pending"
+      }).select("id,status,network,amount_usdt,tx_hash,created_at").single();
       if (error) {
         if (error.code === "23505") return reply({ error: "Este TXID ya fue registrado." }, 409);
         return reply({ error: "No se pudo registrar el depósito." }, 400);
       }
-      return reply({ ok: true, data });
+      return reply({ ok: true, data }, 201);
     }
 
     if (action === "deposit_review") {
-      const { data: adminRow } = await admin.from("admin_users").select("role,is_active")
-        .eq("user_id", auth.user.id).maybeSingle();
-      if (!adminRow?.is_active || !["owner","admin","finance"].includes(adminRow.role)) {
+      const { data: adminRow, error: adminError } = await admin.from("admin_users")
+        .select("role,is_active").eq("user_id", auth.user.id).maybeSingle();
+      if (adminError || !adminRow?.is_active || !["super_admin","admin","finance"].includes(adminRow.role)) {
         return reply({ error: "Solo tesorería autorizada puede revisar depósitos." }, 403);
+      }
+      const depositId = typeof body.depositId === "string" ? body.depositId : "";
+      if (!/^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(depositId)) {
+        return reply({ error: "Identificador de depósito no válido." }, 400);
+      }
+      const confirmations = Number(body.confirmations);
+      if (body.approve === true && (!Number.isInteger(confirmations) || confirmations < 0 || confirmations > 1000000)) {
+        return reply({ error: "Número de confirmaciones no válido." }, 400);
       }
       const { data, error } = await admin.rpc("impetu_review_deposit", {
         p_admin_user_id: auth.user.id,
-        p_deposit_id: body?.depositId,
-        p_approve: body?.approve === true,
-        p_tx_verified: body?.txVerified === true,
-        p_network_verified: body?.networkVerified === true,
-        p_recipient_verified: body?.recipientVerified === true,
-        p_confirmations: Number(body?.confirmations || 0),
-        p_admin_note: typeof body?.note === "string" ? body.note.slice(0, 1000) : null,
+        p_deposit_id: depositId,
+        p_approve: body.approve === true,
+        p_tx_verified: body.txVerified === true,
+        p_network_verified: body.networkVerified === true,
+        p_recipient_verified: body.recipientVerified === true,
+        p_confirmations: Number.isInteger(confirmations) ? confirmations : 0,
+        p_admin_note: typeof body.note === "string" ? body.note.slice(0, 1000) : null,
       });
-      if (error) return reply({ error: error.message }, 400);
+      if (error) return reply({ error: "No se pudo procesar la revisión del depósito." }, 400);
       return reply({ ok: true, data });
     }
 
     return reply({ error: "Acción no permitida" }, 400);
-  } catch (error) {
-    return reply({ error: error instanceof Error ? error.message : "Error interno" }, 400);
+  } catch {
+    return reply({ error: "Solicitud no válida o error interno." }, 400);
   }
 });
