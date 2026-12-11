@@ -386,14 +386,14 @@
 
       <section class="section-block panel social-view" id="communityView" hidden>
         <div class="section-heading"><div><p class="eyebrow">RED ÍMPETU · MULTIJUGADOR</p><h2>Comunidad global</h2></div><span class="phase-tag">SERVIDOR</span></div>
-        <p class="tab-intro">Referidos, alianzas, clasificación y comercio conectados a tu cuenta. Los movimientos se validan en Supabase; las monedas US siguen siendo puntos internos del juego.</p>
+        <p class="tab-intro">Referidos, alianzas, clasificación y comercio conectados a tu cuenta. Los movimientos se validan en Supabase. El saldo US se mantiene separado del saldo USDT; el saldo elegible podrá convertirse conforme a las reglas y cuando la tesorería esté habilitada.</p>
         <div class="social-grid">
           <article class="social-card"><small>INVITA Y CRECE</small><h3>Programa de referidos</h3><p>Comparte tu código. Cuando un invitado se registre con él y complete su primera actividad recompensada, ambos reciben 100 US una sola vez.</p><div class="social-code" id="referralCode">Cargando código…</div><button id="copyReferralCode" type="button">COPIAR CÓDIGO</button><div class="social-inline-form"><input id="referralInput" maxlength="32" placeholder="Código de quien te invitó"><button id="attachReferral" type="button">VINCULAR</button></div><small id="referralStats">Consultando referidos…</small></article>
           <article class="social-card"><small>JUEGA EN EQUIPO</small><h3>Alianzas</h3><p>Crea una alianza o únete con un código. Cada jugador solo puede pertenecer a una alianza a la vez.</p><div id="allianceSummary" class="social-summary">Cargando alianza…</div><div class="social-inline-form"><input id="allianceName" maxlength="32" placeholder="Nombre de tu alianza"><button id="createAlliance" type="button">CREAR</button></div><div class="social-inline-form"><input id="allianceInvite" maxlength="32" placeholder="Código de invitación"><button id="joinAlliance" type="button">UNIRME</button></div><div class="social-inline-actions"><button id="leaveAlliance" class="social-secondary" type="button" hidden>ABANDONAR ALIANZA</button><button id="disbandAlliance" class="social-secondary" type="button" hidden>CERRAR ALIANZA</button></div></article>
         </div>
         <div class="social-card social-leaderboard"><div class="section-heading"><div><small>LOS MEJORES DEL UNIVERSO ÍMPETU</small><h3>Clasificación global</h3></div><button id="refreshLeaderboard" type="button">ACTUALIZAR</button></div><div id="leaderboardRows" class="social-table"><p>Consultando clasificación del servidor…</p></div></div>
         <div class="social-card social-market"><div class="section-heading"><div><small>INTERCAMBIO ENTRE JUGADORES</small><h3>Mercado global</h3></div><span class="phase-tag">5% COMISIÓN</span></div><p>Publica un artículo de tu inventario y fija un precio en US. Al venderse, el artículo pasa al comprador y el vendedor recibe el 95% del precio.</p><div class="social-market-form"><select id="marketItemSelect"><option value="">Selecciona un artículo de tu colección</option></select><input id="marketPriceInput" type="number" min="1" max="1000000000" step="1" placeholder="Precio en US"><button id="publishMarketItem" type="button">PUBLICAR</button></div><h4>Publicaciones disponibles</h4><div id="globalMarketListings"><p>Consultando mercado…</p></div><h4>Mis publicaciones</h4><div id="myMarketListings"><p>No tienes publicaciones activas.</p></div></div>
-        <p class="social-footnote">La clasificación ordena por XP y luego por saldo interno. El mercado opera solo con monedas internas US; no representa USD, USDT ni USDC. Las publicaciones reservan el artículo hasta que se venda o se retire.</p>
+        <p class="social-footnote">La clasificación ordena por XP y luego por saldo US del juego. El mercado utiliza US para intercambios internos; el saldo elegible podrá convertirse a USDT conforme a las reglas vigentes cuando la conversión esté habilitada. Las publicaciones reservan el artículo hasta que se venda o se retire.</p>
         <button class="back-home" data-action="inicio">← VOLVER AL INICIO</button>
       </section>
 
@@ -406,7 +406,7 @@
         </div>
         <div class="profile-xp-card"><div class="profile-xp-head"><span>PROGRESO DE EXPERIENCIA</span><strong id="profileXpValue">0 <em>/ 100 XP</em></strong></div><div class="profile-xp-track"><i id="profileXpProgress"></i></div><small id="profileXpHint">Tu experiencia se sincroniza desde el servidor.</small></div>
         <div class="profile-metrics">
-          <div class="profile-metric-card"><span class="metric-3d-icon">✦</span><small>CAPITAL DISPONIBLE</small><strong id="profileCapital">— <em>US</em></strong><span class="metric-caption">Saldo real de tu billetera</span></div>
+          <div class="profile-metric-card"><span class="metric-3d-icon">✦</span><small>CAPITAL DISPONIBLE</small><strong id="profileCapital">— <em>US</em></strong><span class="metric-caption">Saldo US de tu cuenta de juego</span></div>
           <div class="profile-metric-card"><span class="metric-3d-icon">⌁</span><small>EXPERIENCIA</small><strong id="profileXpTotal">— <em>XP</em></strong><span class="metric-caption">XP acumulada en el juego</span></div>
           <div class="profile-metric-card"><span class="metric-3d-icon">♛</span><small>RÉCORD</small><strong id="profileReputation">— <em>PTS</em></strong><span class="metric-caption">Mejor puntuación registrada</span></div>
         </div>
@@ -422,7 +422,7 @@
           <div class="profile-badge locked"><span>✧</span><strong>Primera victoria</strong><small>Pendiente</small></div>
         </div>
         <div class="profile-details"><div><span>Estado de cuenta</span><b id="profileAccountStatus">Esperando autenticación</b></div><div><span>Miembro desde</span><b id="profileCreatedAt">—</b></div><div><span>Racha actual</span><b id="profileStreak">—</b></div><div><span>Mejor racha</span><b id="profileBestStreak">—</b></div></div>
-        <p class="profile-footnote">Los saldos y estadísticas se consultan de tu cuenta autenticada y de los registros del servidor. Los US son unidades internas del juego.</p>
+        <p class="profile-footnote">Los saldos y estadísticas se consultan de tu cuenta autenticada y de los registros del servidor. Los US se utilizan dentro del juego; el saldo que cumpla las reglas de elegibilidad podrá convertirse a USDT cuando la conversión y la tesorería estén habilitadas.</p>
         <button class="back-home" data-action="inicio">← VOLVER AL INICIO</button>
       </section>
 
