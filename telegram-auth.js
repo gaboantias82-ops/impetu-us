@@ -18,8 +18,13 @@
   }
 
   const supabase = window.supabase.createClient(config.url, config.anonKey);
+  let authInFlight = false;
+  let authReady = false;
   const run = async () => {
+    if (authReady || authInFlight) return;
+    authInFlight = true;
     setStatus("VERIFICANDO...");
+    try {
     const response = await fetch(config.functionUrl, {
       method: "POST",
       headers: {
@@ -73,13 +78,21 @@
       if (!response.ok || !body.ok) throw new Error(body.error || "No se pudo completar la operación.");
       return body.data;
     };
+    authReady = true;
     setStatus("CUENTA VERIFICADA");
     window.dispatchEvent(new Event("impetu:account-ready"));
     if (telegram.HapticFeedback) telegram.HapticFeedback.notificationOccurred("success");
+    } finally {
+      authInFlight = false;
+    }
   };
 
-  run().catch((error) => {
+  const handleAuthError = (error) => {
     console.error("Ímpetu Telegram registration:", error);
-    setStatus("ERROR DE CONEXIÓN");
+    setStatus(/expiró|expirada/i.test(error?.message || "") ? "VUELVE A ABRIR EL JUEGO" : "ERROR · TOCA PERFIL PARA REINTENTAR");
+  };
+  document.getElementById("profileButton")?.addEventListener("click", () => {
+    if (!authReady && !authInFlight) run().catch(handleAuthError);
   });
+  run().catch(handleAuthError);
 })();

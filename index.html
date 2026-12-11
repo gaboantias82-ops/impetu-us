@@ -9,12 +9,12 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="style.css?v=20261210-perf2">
+  <link rel="stylesheet" href="style.css?v=20261210-marketfix1">
   <script src="https://telegram.org/js/telegram-web-app.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="supabase-config.js"></script>
-  <script defer src="app.js?v=20261210-perf2"></script>
-  <script defer src="telegram-auth.js?v=20261210-neo3d3"></script>
+  <script defer src="app.js?v=20261210-polish1"></script>
+  <script defer src="telegram-auth.js?v=20261210-polish5"></script>
 </head>
 <body>
   <div class="app-shell">
@@ -81,7 +81,7 @@
 
 
       <section class="section-block business-view panel" id="businessView" hidden>
-        <div class="section-heading"><div><p class="eyebrow">CONSTRUYE TU IMPERIO</p><h2>Distrito empresarial</h2></div><span class="phase-tag">MODO DEMO</span></div>
+        <div class="section-heading"><div><p class="eyebrow">CONSTRUYE TU IMPERIO</p><h2>Distrito empresarial</h2></div><span class="phase-tag">ECONOMÍA DEL JUEGO</span></div>
         <p class="business-intro">Empieza desde cero, adquiere empresas y mejora sus niveles. Tus compras, ingresos y recompensas se validan y guardan en tu cuenta de Ímpetu US.</p>
         <div class="empire-future-hero">
           <div class="empire-future-copy">
@@ -104,7 +104,7 @@
         <div class="empire-coming-soon">
           <div class="coming-soon-symbol">✦</div>
           <div><span class="coming-soon-label">TRANSMISIÓN DEL FUTURO</span><h3>Esto es solo el comienzo.</h3><p>Se vienen nuevas construcciones, distritos futuristas, expansiones visuales y mejoras para llevar tu Imperio a otro nivel.</p></div>
-          <span class="coming-soon-pill">PRÓXIMAMENTE</span>
+          <span class="coming-soon-pill">EXPANSIONES FUTURAS</span>
         </div>
 
         <section class="empire-command panel" aria-label="Centro de mando del imperio">
@@ -139,7 +139,7 @@
           </div>
         </section>
         <section class="empire-missions panel">
-          <div class="empire-subhead"><div><p class="eyebrow">OBJETIVOS DE EXPANSIÓN</p><h3>Misiones empresariales</h3><p>Completa hitos para ganar recompensas de demostración.</p></div><span class="phase-tag">PROGRESO LOCAL</span></div>
+          <div class="empire-subhead"><div><p class="eyebrow">OBJETIVOS DE EXPANSIÓN</p><h3>Misiones empresariales</h3><p>Completa hitos para ganar recompensas dentro del juego.</p></div><span class="phase-tag">PROGRESO DE CUENTA</span></div>
           <div class="empire-mission-list">
             <article class="empire-mission" data-empire-mission="first"><span>01</span><div><b>Primer paso empresarial</b><small>Adquiere tu primer negocio.</small><div class="mission-track"><i id="missionFirstProgress"></i></div></div><strong>+80 US</strong><button data-claim-mission="first">RECLAMAR</button></article>
             <article class="empire-mission" data-empire-mission="district"><span>02</span><div><b>Expande el distrito</b><small>Adquiere 3 negocios diferentes.</small><div class="mission-track"><i id="missionDistrictProgress"></i></div></div><strong>+180 US</strong><button data-claim-mission="district">RECLAMAR</button></article>
@@ -147,8 +147,8 @@
           </div>
         </section>
         <div class="empire-social-grid">
-          <section class="empire-alliance panel"><p class="eyebrow">RED DE EMPRESARIOS</p><h3>Alianzas empresariales</h3><p>Prepara tu insignia de alianza. La conexión entre jugadores se activará cuando exista el sistema de cuentas y servidor.</p><div class="alliance-emblem">✦</div><strong id="allianceStatus">SIN ALIANZA</strong><button id="allianceCreate">CREAR ALIANZA DE PRUEBA</button><small>Modo local de demostración · No conecta jugadores reales.</small></section>
-          <section class="empire-event panel"><p class="eyebrow">EVENTO DE EXPANSIÓN</p><h3>Operación Ciudad Futuro</h3><span class="event-countdown">EVENTO DE DEMOSTRACIÓN</span><p>Adquiere al menos 2 negocios y reclama un impulso de capital para tu próxima expansión.</p><div class="event-progress"><i id="eventProgress"></i></div><b id="eventProgressText">0 / 2 negocios</b><button id="eventClaim">RECLAMAR +120 US</button><small id="eventStatus">Recompensa de prueba · Una vez por perfil local.</small></section>
+          <section class="empire-alliance panel"><p class="eyebrow">RED DE EMPRESARIOS</p><h3>Alianzas empresariales</h3><p>Crea una alianza, invita jugadores y construye tu red empresarial desde la comunidad.</p><div class="alliance-emblem">✦</div><strong id="allianceStatus">SIN ALIANZA</strong><button id="allianceCreate">GESTIONAR ALIANZAS</button><small>Alianzas conectadas a cuentas verificadas de Telegram.</small></section>
+          <section class="empire-event panel"><p class="eyebrow">EVENTO DE EXPANSIÓN</p><h3>Operación Ciudad Futuro</h3><span class="event-countdown">EVENTO DE EXPANSIÓN</span><p>Adquiere al menos 2 negocios y reclama un impulso de capital para tu próxima expansión.</p><div class="event-progress"><i id="eventProgress"></i></div><b id="eventProgressText">0 / 2 negocios</b><button id="eventClaim">RECLAMAR +120 US</button><small id="eventStatus">Recompensa única por cuenta.</small></section>
         </div>
         <div class="empire-overview">
           <div><small>CAPITAL DISPONIBLE</small><strong><span id="empireBalance">500</span> US</strong></div>
@@ -193,7 +193,7 @@
 <article class="business-card empire-card" data-empire-card="tower">
 <div class="business-art empire-art tower-art"><span>🏢</span><i></i><i></i><i></i><small class="empire-art-label">ÍMPETU</small></div>
 <div class="business-info"><span class="business-type">GRAN EMPRESA</span><h3>Torre corporativa</h3><p>El símbolo de un imperio empresarial.</p><div class="business-numbers"><span>INVERSIÓN<strong>3500 US</strong></span><span>INGRESO BASE<strong>180 US/h</strong></span></div><div class="empire-card-state" data-empire-state="tower">DISPONIBLE</div><button class="business-detail" data-empire-action="buy" data-empire-id="tower">ADQUIRIR NEGOCIO ↗</button></div></article></div>
-        <p class="business-footnote">ECONOMÍA DE DEMOSTRACIÓN: las compras, mejoras e ingresos solo modifican el saldo local de este navegador. No son dinero real, no se transfieren y no se pueden retirar.</p>
+        <p class="business-footnote">Los US acumulados podrán ser elegibles para conversión a USDT conforme a las reglas de conversión, validación y disponibilidad de tesorería de ÍMPETU.</p>
         <button class="back-home" data-action="inicio">← VOLVER AL CENTRO DE OPERACIONES</button>
       </section>
       <section class="section-block energy-view panel" id="energyView" hidden>
@@ -208,13 +208,13 @@
             <div class="energy-label"><span>RESERVA GRATUITA</span><strong>100 / 100</strong></div>
             <div class="energy-track"><span></span></div>
             <p>Recuperación automática propuesta: <b>+10 puntos por hora</b>, hasta alcanzar el máximo.</p>
-            <span class="energy-demo">EJEMPLO VISUAL · SIN DATOS REALES AÚN</span>
+            <span class="energy-demo">ENERGÍA DE TU CUENTA</span>
           </div>
         </div>
         <div class="energy-reserve">
           <div class="reserve-symbol">✦</div>
           <div><small>RESERVA DE RECARGA</small><strong>0 puntos</strong><p>Las recargas opcionales se guardarán por separado para no desperdiciarlas.</p></div>
-          <span class="reserve-tag">PRÓXIMAMENTE</span>
+          <span class="reserve-tag">RECARGAS NO DISPONIBLES</span>
         </div>
         <div class="energy-rules">
           <h3>Cómo funcionará</h3>
@@ -225,9 +225,9 @@
         <div class="energy-packs">
           <div><p class="eyebrow">RECARGAS OPCIONALES</p><h3>Potencia extra</h3></div>
           <div class="energy-pack-grid">
-            <div class="energy-pack"><strong>+50</strong><small>ENERGÍA</small><span>Próximamente</span></div>
-            <div class="energy-pack"><strong>+150</strong><small>ENERGÍA</small><span>Próximamente</span></div>
-            <div class="energy-pack"><strong>+300</strong><small>ENERGÍA</small><span>Próximamente</span></div>
+            <div class="energy-pack"><strong>+50</strong><small>ENERGÍA</small><span>No disponible</span></div>
+            <div class="energy-pack"><strong>+150</strong><small>ENERGÍA</small><span>No disponible</span></div>
+            <div class="energy-pack"><strong>+300</strong><small>ENERGÍA</small><span>No disponible</span></div>
           </div>
           <p class="energy-footnote">No hay pagos ni compras activas en esta versión. Los precios y las condiciones se definirán antes de habilitar cualquier recarga.</p>
         </div>
@@ -288,7 +288,7 @@
         </div>
         <div class="work-badges-panel"><div><small>COLECCIÓN DEL OPERADOR</small><strong>Insignias de mérito</strong></div><div class="work-badges" id="workBadges"></div></div>
         <div class="work-preview" id="workPreview" hidden aria-live="polite">
-          <div class="work-preview-head"><span class="work-preview-orbit">⚒</span><div><small>SIMULADOR INTERACTIVO DE JORNADA</small><h3 id="workPreviewTitle">Tu próxima actividad</h3></div><span class="work-preview-tag">MODO PRUEBA</span></div>
+          <div class="work-preview-head"><span class="work-preview-orbit">⚒</span><div><small>SIMULADOR INTERACTIVO DE JORNADA</small><h3 id="workPreviewTitle">Tu próxima actividad</h3></div><span class="work-preview-tag">JORNADA ÍMPETU</span></div>
           <p id="workPreviewText">Selecciona una jornada para comenzar.</p>
           <div class="work-task-picker" id="workTaskPicker"></div>
           <div class="work-arcade" id="workArcade">
@@ -302,12 +302,12 @@
             <div class="arcade-progress"><i id="arcadeProgress"></i></div>
             <p class="arcade-instruction">Cada nivel tiene un desafío distinto. Completa el objetivo antes de que el tiempo llegue a cero.</p>
           </div>
-          <div class="work-run-meta"><span>TIEMPO DE PRUEBA <b id="workTimer">20 s</b></span><span>ENERGÍA <b id="workEnergyCost">—</b></span><span>RECOMPENSA <b id="workReward">—</b></span></div>
-          <div class="work-run-actions"><button class="work-button" id="startWorkButton" disabled>ELIGE UNA ACTIVIDAD</button><button class="work-reset-button" id="resetWorkButton" type="button">REINICIAR PRUEBA</button></div>
-          <div class="work-preview-foot" id="workPreviewFoot">Modo de prueba local: los US y la energía son datos de demostración de este navegador. No representan dinero ni se pueden retirar.</div>
+          <div class="work-run-meta"><span>DURACIÓN <b id="workTimer">20 s</b></span><span>ENERGÍA <b id="workEnergyCost">—</b></span><span>RECOMPENSA <b id="workReward">—</b></span></div>
+          <div class="work-run-actions"><button class="work-button" id="startWorkButton" disabled>ELIGE UNA ACTIVIDAD</button><button class="work-reset-button" id="resetWorkButton" type="button">CERRAR JORNADA</button></div>
+          <div class="work-preview-foot" id="workPreviewFoot">Las jornadas se validan en tu cuenta. Los US acumulados podrán ser elegibles para conversión a USDT cuando el sistema de conversión y la tesorería estén habilitados.</div>
         </div>
-        <div class="work-test-log" id="workTestLog"><div class="work-test-log-head"><div><small>CONTROL DE CALIDAD</small><h3>Registro de tus jornadas</h3></div><span id="workCompletedCount">0 COMPLETADAS</span></div><div class="work-test-log-body" id="workTestLogBody">Aún no has completado ninguna jornada de prueba.</div></div>
-        <div class="work-note"><span>ⓘ</span><p>Modo arcade de prueba: superar el reto añade US ficticios al saldo local y consume energía de prueba. No son fondos reales ni retirables; el servidor seguro validará las jornadas en una fase posterior.</p></div>
+        <div class="work-test-log" id="workTestLog"><div class="work-test-log-head"><div><small>CONTROL DE CALIDAD</small><h3>Registro de tus jornadas</h3></div><span id="workCompletedCount">0 COMPLETADAS</span></div><div class="work-test-log-body" id="workTestLogBody">Aún no has completado ninguna jornada.</div></div>
+        <div class="work-note"><span>ⓘ</span><p>Cada jornada válida se registra en tu cuenta y actualiza tu energía y progreso. Los US acumulados podrán ser elegibles para conversión a USDT conforme a las condiciones vigentes del programa.</p></div>
         <button class="back-home" data-action="inicio">← VOLVER AL CENTRO DE OPERACIONES</button>
       </section>
 
@@ -326,25 +326,25 @@
         </div>
         <p class="missions-footnote" id="missionNote">El progreso se consulta desde tu cuenta.</p>
         <div class="mission-category funded-mission-category">
-          <div class="mission-category-head"><div><p class="eyebrow">PRÓXIMAMENTE</p><h3>Retos diarios, semanales y patrocinados</h3></div><span>NO ACTIVADOS</span></div>
-          <p class="missions-intro">Se habilitarán cuando sus condiciones, validación y presupuesto estén conectados al servidor. No mostramos botones de reclamo para objetivos que todavía no registran progreso.</p>
+          <div class="mission-category-head"><div><p class="eyebrow">NUEVOS OBJETIVOS</p><h3>Retos diarios, semanales y patrocinados</h3></div><span>NO ACTIVADOS</span></div>
+          <p class="missions-intro">Los nuevos retos se incorporarán cuando sus reglas y recompensas estén configuradas y verificadas en el servidor.</p>
         </div>
         <button class="back-home" data-action="inicio">← VOLVER AL INICIO</button>
       </section>
 
-      <div class="notice" data-home-content><span>ⓘ</span><p>Esta es una versión visual de demostración. Las monedas, progresos y premios reales se activarán al conectar el servidor seguro del juego.</p></div>
+      <div class="notice" data-home-content><span>ⓘ</span><p>Tu progreso y saldo US se sincronizan con tu cuenta. El saldo elegible podrá convertirse a USDT cuando se habilite el sistema y se cumplan sus condiciones.</p></div>
 
       <section class="section-block rewards-view panel" id="rewardsView" hidden>
-        <div class="section-heading"><div><p class="eyebrow">PREMIOS Y LOGROS</p><h2>Centro de recompensas</h2></div><span class="phase-tag">EN DESARROLLO</span></div>
+        <div class="section-heading"><div><p class="eyebrow">PREMIOS Y LOGROS</p><h2>Centro de recompensas</h2></div><span class="phase-tag">LOGROS Y RECOMPENSAS</span></div>
         <p class="tab-intro">Aquí encontrarás los premios, logros y reconocimientos de ÍMPETU US. Las recompensas financiadas se publicarán únicamente cuando sus fondos estén confirmados y reservados.</p>
-        <div class="withdrawal-preview"><div><span class="holo-icon">✧</span><div><small>RECOMPENSAS</small><h3>Tu progreso, tus logros</h3><p>Consulta tus objetivos y participa en eventos cuando estén disponibles. Esta versión es una demostración y todavía no entrega premios reales.</p></div></div><div class="withdrawal-status">PREMIOS CANJEABLES NO ACTIVADOS</div></div>
+        <div class="withdrawal-preview"><div><span class="holo-icon">✧</span><div><small>RECOMPENSAS</small><h3>Tu progreso, tus logros</h3><p>Tus logros y avances se registran en el juego. Las recompensas canjeables se anunciarán cuando cuenten con fondos confirmados.</p></div></div><div class="withdrawal-status">RECOMPENSAS CANJEABLES EN PREPARACIÓN</div></div>
         <button class="back-home" data-action="inicio">← VOLVER AL INICIO</button>
       </section>
       <section class="section-block withdrawals-view panel" id="withdrawalsView" hidden>
-        <div class="section-heading"><div><p class="eyebrow">ECONOMÍA · CONVERSIÓN Y TESORERÍA</p><h2>Retiros y cofres</h2></div><span class="phase-tag">SISTEMA EN PREPARACIÓN</span></div>
+        <div class="section-heading"><div><p class="eyebrow">ECONOMÍA · CONVERSIÓN Y TESORERÍA</p><h2>Retiros y cofres</h2></div><span class="phase-tag">TESORERÍA EN CONFIGURACIÓN</span></div>
         <p class="tab-intro">ÍMPETU US mantiene dos conceptos separados: las monedas US para progresar dentro del juego y el módulo de conversión/retiros, que se habilitará cuando la tesorería y las verificaciones estén operativas.</p>
         <div class="balance-separation">
-          <article><small>MONEDA DEL JUEGO</small><strong>US · saldo interno</strong><p>Se utiliza para inversiones, mejoras y progreso dentro de ÍMPETU US.</p><span>ECONOMÍA INTERNA DEL JUEGO</span></article>
+          <article><small>MONEDA DEL JUEGO</small><strong>US · saldo interno</strong><p>Se utiliza para inversiones, mejoras y progreso dentro de ÍMPETU US.</p><span>SALDO US · CONVERSIÓN SUJETA A CONDICIONES</span></article>
           <article><small>CONVERSIÓN DE REFERENCIA</small><strong>1.000 US = 1 USDT</strong><p>Conversión prevista sobre saldo elegible. Retiro mínimo: 10 USDT brutos.</p><span>NO ACTIVADO TODAVÍA</span></article>
         </div>
         <div class="withdrawal-preview">
@@ -353,24 +353,24 @@
         </div>
         <div class="chest-disclosure withdrawal-fee-disclosure">
           <strong>REQUISITO PARA SOLICITAR UN RETIRO</strong>
-          <p><b>Mínimo: 10 USDT brutos disponibles</b> en tu saldo elegible, más <b>1 USDT adicional para el desbloqueo</b>, que el jugador transfiere por separado a la cuenta oficial de ÍMPETU US.</p>
-          <p>El 1 USDT de desbloqueo <b>no se descuenta</b> de los 10 USDT brutos del retiro. Se aplica una deducción del <b>20 % por mantenimiento</b> sobre el importe bruto solicitado; no se aplica la antigua deducción adicional del 10 %. Por ejemplo, de 10 USDT brutos se descuentan 2 USDT por mantenimiento y se reciben 8 USDT, aparte del 1 USDT de desbloqueo transferido por separado. Antes de realizar cualquier transferencia, la aplicación mostrará la cuenta oficial, la red correcta y el procedimiento verificable. No envíes fondos a direcciones no confirmadas.</p>
+          <p><b>Mínimo: 10 USDT brutos disponibles.</b> Además, se requiere una transferencia separada de desbloqueo equivalente al <b>10 % del importe bruto solicitado</b> (por ejemplo: 1 USDT para retirar 10 USDT; 10 USDT para retirar 100 USDT).</p>
+          <p>El desbloqueo equivale al <b>10 % del importe bruto</b> y se transfiere por separado; no se descuenta del retiro. Se mantiene el <b>20 % por mantenimiento</b> sobre el importe bruto. Ejemplo: de 10 USDT brutos se descuentan 2 USDT por mantenimiento y quedan 8 USDT netos; además, se transfiere 1 USDT por desbloqueo. Para 100 USDT, el desbloqueo separado sería 10 USDT. Antes de cualquier transferencia, la aplicación deberá mostrar la dirección oficial, la red y el procedimiento verificable. No envíes fondos a direcciones no confirmadas.</p>
         </div>
         <p class="missions-footnote">El módulo es informativo por ahora: no acepta solicitudes ni envía criptomonedas. Antes de activarlo se conectará la tesorería, se validarán saldo y dirección, se verificará la red seleccionada y se registrará cada operación con comprobante/TXID.</p>
         <div class="chest-store">
           <div class="chest-store-heading"><div><small>TIENDA DE COFRES · 10 NIVELES</small><h3>Abre tu próximo impulso</h3><p>Cada cofre entrega una cantidad aleatoria de US dentro del rango publicado. El resultado se mostrará antes de confirmar y quedará registrado en tu historial.</p></div><span class="chest-emblem">✦</span></div>
           <div class="chest-disclosure"><strong>Probabilidad, transparencia y límite diario</strong><p>Todos los valores enteros dentro del rango de cada cofre tendrán la misma probabilidad. Cada jugador podrá comprar como máximo 3 unidades de cada nivel de cofre al día (hasta 30 cofres diarios si compra los 10 niveles). El límite se reinicia cada día. La recompensa es aleatoria y no garantiza recuperar el precio ni obtener ganancias. Los cofres y sus pagos todavía no están habilitados.</p></div>
           <div class="chest-grid">
-            <article class="chest-card"><small>COFRE NIVEL 1</small><h4>Iniciación</h4><strong class="chest-price">$1</strong><p>Recompensa posible</p><b>1.000–1.500 US</b><button type="button" disabled>PRÓXIMAMENTE</button></article>
-            <article class="chest-card"><small>COFRE NIVEL 2</small><h4>Impulso</h4><strong class="chest-price">$2</strong><p>Recompensa posible</p><b>2.000–3.000 US</b><button type="button" disabled>PRÓXIMAMENTE</button></article>
-            <article class="chest-card"><small>COFRE NIVEL 3</small><h4>Avance</h4><strong class="chest-price">$3</strong><p>Recompensa posible</p><b>3.000–4.500 US</b><button type="button" disabled>PRÓXIMAMENTE</button></article>
-            <article class="chest-card"><small>COFRE NIVEL 4</small><h4>Progreso</h4><strong class="chest-price">$4</strong><p>Recompensa posible</p><b>4.000–6.000 US</b><button type="button" disabled>PRÓXIMAMENTE</button></article>
-            <article class="chest-card"><small>COFRE NIVEL 5</small><h4>Expansión</h4><strong class="chest-price">$5</strong><p>Recompensa posible</p><b>5.000–7.500 US</b><button type="button" disabled>PRÓXIMAMENTE</button></article>
-            <article class="chest-card"><small>COFRE NIVEL 6</small><h4>Dominio</h4><strong class="chest-price">$6</strong><p>Recompensa posible</p><b>6.000–9.000 US</b><button type="button" disabled>PRÓXIMAMENTE</button></article>
-            <article class="chest-card"><small>COFRE NIVEL 7</small><h4>Élite</h4><strong class="chest-price">$7</strong><p>Recompensa posible</p><b>7.000–10.500 US</b><button type="button" disabled>PRÓXIMAMENTE</button></article>
-            <article class="chest-card"><small>COFRE NIVEL 8</small><h4>Supremo</h4><strong class="chest-price">$8</strong><p>Recompensa posible</p><b>8.000–12.000 US</b><button type="button" disabled>PRÓXIMAMENTE</button></article>
-            <article class="chest-card"><small>COFRE NIVEL 9</small><h4>Legendario</h4><strong class="chest-price">$9</strong><p>Recompensa posible</p><b>9.000–13.500 US</b><button type="button" disabled>PRÓXIMAMENTE</button></article>
-            <article class="chest-card chest-premium"><small>COFRE NIVEL 10</small><h4>ÍMPETU máximo</h4><strong class="chest-price">$10</strong><p>Recompensa posible</p><b>10.000–15.000 US</b><button type="button" disabled>PRÓXIMAMENTE</button></article>
+            <article class="chest-card"><small>COFRE NIVEL 1</small><h4>Iniciación</h4><strong class="chest-price">$1</strong><p>Recompensa posible</p><b>1.000–1.500 US</b><button type="button" disabled>NO DISPONIBLE</button></article>
+            <article class="chest-card"><small>COFRE NIVEL 2</small><h4>Impulso</h4><strong class="chest-price">$2</strong><p>Recompensa posible</p><b>2.000–3.000 US</b><button type="button" disabled>NO DISPONIBLE</button></article>
+            <article class="chest-card"><small>COFRE NIVEL 3</small><h4>Avance</h4><strong class="chest-price">$3</strong><p>Recompensa posible</p><b>3.000–4.500 US</b><button type="button" disabled>NO DISPONIBLE</button></article>
+            <article class="chest-card"><small>COFRE NIVEL 4</small><h4>Progreso</h4><strong class="chest-price">$4</strong><p>Recompensa posible</p><b>4.000–6.000 US</b><button type="button" disabled>NO DISPONIBLE</button></article>
+            <article class="chest-card"><small>COFRE NIVEL 5</small><h4>Expansión</h4><strong class="chest-price">$5</strong><p>Recompensa posible</p><b>5.000–7.500 US</b><button type="button" disabled>NO DISPONIBLE</button></article>
+            <article class="chest-card"><small>COFRE NIVEL 6</small><h4>Dominio</h4><strong class="chest-price">$6</strong><p>Recompensa posible</p><b>6.000–9.000 US</b><button type="button" disabled>NO DISPONIBLE</button></article>
+            <article class="chest-card"><small>COFRE NIVEL 7</small><h4>Élite</h4><strong class="chest-price">$7</strong><p>Recompensa posible</p><b>7.000–10.500 US</b><button type="button" disabled>NO DISPONIBLE</button></article>
+            <article class="chest-card"><small>COFRE NIVEL 8</small><h4>Supremo</h4><strong class="chest-price">$8</strong><p>Recompensa posible</p><b>8.000–12.000 US</b><button type="button" disabled>NO DISPONIBLE</button></article>
+            <article class="chest-card"><small>COFRE NIVEL 9</small><h4>Legendario</h4><strong class="chest-price">$9</strong><p>Recompensa posible</p><b>9.000–13.500 US</b><button type="button" disabled>NO DISPONIBLE</button></article>
+            <article class="chest-card chest-premium"><small>COFRE NIVEL 10</small><h4>ÍMPETU máximo</h4><strong class="chest-price">$10</strong><p>Recompensa posible</p><b>10.000–15.000 US</b><button type="button" disabled>NO DISPONIBLE</button></article>
           </div>
         </div>
         <p class="missions-footnote">Esta tienda es una vista previa. No se aceptan pagos ni se entregan recompensas todavía. Antes de activar compras se integrará un proveedor de pago seguro, se validarán las transacciones en el servidor y se publicarán las condiciones completas de compra, probabilidades y reembolsos.</p>
@@ -378,22 +378,22 @@
       </section>
       
       <section class="section-block market-view panel" id="marketView" hidden>
-        <div class="section-heading"><div><p class="eyebrow">CENTRO COMERCIAL · ÍMPETU</p><h2>Mercado Ímpetu</h2></div><span class="phase-tag">MERCADO · DEMO LOCAL</span></div>
-        <p class="tab-intro">Colecciona, evoluciona y comercia artículos. Esta versión es una simulación local: todavía no conecta jugadores ni mueve dinero real.</p>
+        <div class="section-heading"><div><p class="eyebrow">CENTRO COMERCIAL · ÍMPETU</p><h2>Mercado Ímpetu</h2></div><span class="phase-tag">MERCADO DE JUGADORES</span></div>
+        <p class="tab-intro">Colecciona, evoluciona y comercia artículos. Las compras y publicaciones entre jugadores se registran en tu cuenta mediante el servidor.</p>
         <div id="marketMount"></div>
         <button class="back-home" data-action="inicio">← VOLVER AL INICIO</button>
       </section>
 
       <section class="section-block panel social-view" id="communityView" hidden>
         <div class="section-heading"><div><p class="eyebrow">RED ÍMPETU · MULTIJUGADOR</p><h2>Comunidad global</h2></div><span class="phase-tag">SERVIDOR</span></div>
-        <p class="tab-intro">Referidos, alianzas, clasificación y comercio conectados a tu cuenta. Los movimientos se validan en Supabase; las monedas US siguen siendo puntos internos del juego.</p>
+        <p class="tab-intro">Referidos, alianzas, clasificación y comercio conectados a tu cuenta. Los movimientos se validan en Supabase. El saldo US se mantiene separado del saldo USDT; el saldo elegible podrá convertirse conforme a las reglas y cuando la tesorería esté habilitada.</p>
         <div class="social-grid">
           <article class="social-card"><small>INVITA Y CRECE</small><h3>Programa de referidos</h3><p>Comparte tu código. Cuando un invitado se registre con él y complete su primera actividad recompensada, ambos reciben 100 US una sola vez.</p><div class="social-code" id="referralCode">Cargando código…</div><button id="copyReferralCode" type="button">COPIAR CÓDIGO</button><div class="social-inline-form"><input id="referralInput" maxlength="32" placeholder="Código de quien te invitó"><button id="attachReferral" type="button">VINCULAR</button></div><small id="referralStats">Consultando referidos…</small></article>
           <article class="social-card"><small>JUEGA EN EQUIPO</small><h3>Alianzas</h3><p>Crea una alianza o únete con un código. Cada jugador solo puede pertenecer a una alianza a la vez.</p><div id="allianceSummary" class="social-summary">Cargando alianza…</div><div class="social-inline-form"><input id="allianceName" maxlength="32" placeholder="Nombre de tu alianza"><button id="createAlliance" type="button">CREAR</button></div><div class="social-inline-form"><input id="allianceInvite" maxlength="32" placeholder="Código de invitación"><button id="joinAlliance" type="button">UNIRME</button></div><div class="social-inline-actions"><button id="leaveAlliance" class="social-secondary" type="button" hidden>ABANDONAR ALIANZA</button><button id="disbandAlliance" class="social-secondary" type="button" hidden>CERRAR ALIANZA</button></div></article>
         </div>
         <div class="social-card social-leaderboard"><div class="section-heading"><div><small>LOS MEJORES DEL UNIVERSO ÍMPETU</small><h3>Clasificación global</h3></div><button id="refreshLeaderboard" type="button">ACTUALIZAR</button></div><div id="leaderboardRows" class="social-table"><p>Consultando clasificación del servidor…</p></div></div>
         <div class="social-card social-market"><div class="section-heading"><div><small>INTERCAMBIO ENTRE JUGADORES</small><h3>Mercado global</h3></div><span class="phase-tag">5% COMISIÓN</span></div><p>Publica un artículo de tu inventario y fija un precio en US. Al venderse, el artículo pasa al comprador y el vendedor recibe el 95% del precio.</p><div class="social-market-form"><select id="marketItemSelect"><option value="">Selecciona un artículo de tu colección</option></select><input id="marketPriceInput" type="number" min="1" max="1000000000" step="1" placeholder="Precio en US"><button id="publishMarketItem" type="button">PUBLICAR</button></div><h4>Publicaciones disponibles</h4><div id="globalMarketListings"><p>Consultando mercado…</p></div><h4>Mis publicaciones</h4><div id="myMarketListings"><p>No tienes publicaciones activas.</p></div></div>
-        <p class="social-footnote">La clasificación ordena por XP y luego por saldo interno. El mercado opera solo con monedas internas US; no representa USD, USDT ni USDC. Las publicaciones reservan el artículo hasta que se venda o se retire.</p>
+        <p class="social-footnote">La clasificación ordena por XP y luego por saldo US del juego. El mercado utiliza US para intercambios internos; el saldo elegible podrá convertirse a USDT conforme a las reglas vigentes cuando la conversión esté habilitada. Las publicaciones reservan el artículo hasta que se venda o se retire.</p>
         <button class="back-home" data-action="inicio">← VOLVER AL INICIO</button>
       </section>
 
@@ -406,7 +406,7 @@
         </div>
         <div class="profile-xp-card"><div class="profile-xp-head"><span>PROGRESO DE EXPERIENCIA</span><strong id="profileXpValue">0 <em>/ 100 XP</em></strong></div><div class="profile-xp-track"><i id="profileXpProgress"></i></div><small id="profileXpHint">Tu experiencia se sincroniza desde el servidor.</small></div>
         <div class="profile-metrics">
-          <div class="profile-metric-card"><span class="metric-3d-icon">✦</span><small>CAPITAL DISPONIBLE</small><strong id="profileCapital">— <em>US</em></strong><span class="metric-caption">Saldo real de tu billetera</span></div>
+          <div class="profile-metric-card"><span class="metric-3d-icon">✦</span><small>CAPITAL DISPONIBLE</small><strong id="profileCapital">— <em>US</em></strong><span class="metric-caption">Saldo US de tu cuenta de juego</span></div>
           <div class="profile-metric-card"><span class="metric-3d-icon">⌁</span><small>EXPERIENCIA</small><strong id="profileXpTotal">— <em>XP</em></strong><span class="metric-caption">XP acumulada en el juego</span></div>
           <div class="profile-metric-card"><span class="metric-3d-icon">♛</span><small>RÉCORD</small><strong id="profileReputation">— <em>PTS</em></strong><span class="metric-caption">Mejor puntuación registrada</span></div>
         </div>
@@ -422,12 +422,12 @@
           <div class="profile-badge locked"><span>✧</span><strong>Primera victoria</strong><small>Pendiente</small></div>
         </div>
         <div class="profile-details"><div><span>Estado de cuenta</span><b id="profileAccountStatus">Esperando autenticación</b></div><div><span>Miembro desde</span><b id="profileCreatedAt">—</b></div><div><span>Racha actual</span><b id="profileStreak">—</b></div><div><span>Mejor racha</span><b id="profileBestStreak">—</b></div></div>
-        <p class="profile-footnote">Los saldos y estadísticas se consultan de tu cuenta autenticada y de los registros del servidor. Los US son unidades internas del juego.</p>
+        <p class="profile-footnote">Los saldos y estadísticas se consultan de tu cuenta autenticada y de los registros del servidor. Los US se utilizan dentro del juego; el saldo que cumpla las reglas de elegibilidad podrá convertirse a USDT cuando la conversión y la tesorería estén habilitadas.</p>
         <button class="back-home" data-action="inicio">← VOLVER AL INICIO</button>
       </section>
 
       <section class="section-block futuristic-view panel" id="tasksView" hidden>
-        <div class="section-heading"><div><p class="eyebrow">CENTRO DE OPORTUNIDADES</p><h2>Actividades y comunidad</h2></div><span class="phase-tag">VITRINA DEMO</span></div>
+        <div class="section-heading"><div><p class="eyebrow">CENTRO DE OPORTUNIDADES</p><h2>Actividades y comunidad</h2></div><span class="phase-tag">COMUNIDAD Y REFERIDOS</span></div>
         <div class="ads-hero holo-panel" hidden>
           <span class="ads-orb">◈</span><p class="eyebrow">CONTENIDO PATROCINADO</p>
           <h3>Misiones de marcas<br><b>en un solo lugar.</b></h3>
@@ -442,7 +442,7 @@
         </div>
         <div class="futuristic-subpanel"><span class="holo-icon">⚖</span><div><strong>Reglas claras</strong><p>Las recompensas, límites diarios, verificación y privacidad se definirán antes de activar campañas. Ninguna tarea de esta maqueta genera dinero ni monedas.</p></div></div>
         <div class="task-referral-block holo-panel">
-          <div class="task-referral-heading"><span class="task-referral-icon">♧</span><div><small>CRECE CON TU COMUNIDAD</small><h3>Sistema de referidos</h3></div><span class="task-referral-tag">AL FINAL · DEMO</span></div>
+          <div class="task-referral-heading"><span class="task-referral-icon">♧</span><div><small>CRECE CON TU COMUNIDAD</small><h3>Sistema de referidos</h3></div><span class="task-referral-tag">PROGRAMA DE REFERIDOS</span></div>
           <p class="task-referral-lead">Invita personas reales a ÍMPETU US y consulta el recorrido de cada invitación, desde el registro hasta la validación de una posible recompensa.</p>
           <div class="task-referral-code"><small>TU ENLACE PERSONAL</small><strong>SE GENERARÁ AL ACTIVAR TU CUENTA</strong><span>También tendrás un código corto para compartir.</span></div>
           <div class="task-referral-stats">
@@ -466,7 +466,7 @@
             <div><strong>Recompensas transparentes</strong><p>Mostraremos por separado los premios pendientes, aprobados y entregados. El monto, el límite de invitaciones y los requisitos exactos se publicarán antes de activar el programa.</p></div>
             <div><strong>Protección contra trampas</strong><p>No se premiarán cuentas duplicadas, invitaciones propias, bots ni registros falsos. Las decisiones quedarán registradas para evitar pagos repetidos.</p></div>
           </div>
-          <p class="task-referral-note">VERSIÓN DEMO: todavía no se generan enlaces personales ni se acreditan monedas o dinero. El sistema real necesitará validación en el servidor y un historial verificable.</p>
+          <p class="task-referral-note">Los códigos y las invitaciones se validan desde el servidor. Las recompensas se acreditan solo cuando se cumplen las condiciones publicadas.</p>
         </div>
         <button class="back-home" data-action="inicio">← VOLVER AL INICIO</button>
       </section>
@@ -485,7 +485,7 @@
           <article class="sponsor-provider-card"><div class="sponsor-provider-top"><span class="sponsor-provider-logo">A</span><span class="sponsor-provider-state">POR SOLICITAR</span></div><h3>ayeT-Studios</h3><p>Offerwall y campañas de rendimiento. Antes de integrarlo hay que validar la experiencia dentro de Telegram WebView y la firma de sus callbacks.</p><ul><li>Solicitar acceso de publisher.</li><li>Validar integración web y compatibilidad.</li><li>Confirmar términos y pagos admitidos.</li></ul><a href="https://www.ayetstudios.com/products/offerwall" target="_blank" rel="noopener noreferrer">Ver programa oficial ↗</a></article>
           <article class="sponsor-provider-card"><div class="sponsor-provider-top"><span class="sponsor-provider-logo">A+</span><span class="sponsor-provider-state">ELEGIBILIDAD PENDIENTE</span></div><h3>AppLixir</h3><p>Vídeos recompensados para juegos HTML5. Su programa de publishers tiene requisitos de volumen; hay que comprobar si el proyecto califica.</p><ul><li>Consultar requisitos de tráfico.</li><li>Solicitar evaluación de publisher.</li><li>Confirmar formato web y condiciones de pago.</li></ul><a href="https://www.applixir.com/faq/" target="_blank" rel="noopener noreferrer">Consultar requisitos oficiales ↗</a></article>
         </div>
-        <div class="sponsor-process-panel"><div class="section-heading"><div><p class="eyebrow">CÓMO SE VALIDARÁN LOS PREMIOS</p><h3>Protección de cada conversión</h3></div><span class="phase-tag">SERVIDOR</span></div><div class="sponsor-process-steps"><div><b>01</b><strong>Actividad</strong><p>El jugador completa una oferta aceptada.</p></div><div><b>02</b><strong>Confirmación</strong><p>El proveedor envía un callback firmado.</p></div><div><b>03</b><strong>Revisión</strong><p>Se valida firma, importe, duplicados y estado.</p></div><div><b>04</b><strong>Recompensa</strong><p>Se registra el saldo real solo tras aprobación.</p></div></div><p class="sponsor-legal-note">Las monedas US del juego no representan dólares ni criptomonedas. Las ganancias reales tendrán un registro independiente. Esta pantalla es informativa: no ofrece tareas activas, no acredita saldos y no procesa retiros.</p></div>
+        <div class="sponsor-process-panel"><div class="section-heading"><div><p class="eyebrow">CÓMO SE VALIDARÁN LOS PREMIOS</p><h3>Protección de cada conversión</h3></div><span class="phase-tag">SERVIDOR</span></div><div class="sponsor-process-steps"><div><b>01</b><strong>Actividad</strong><p>El jugador completa una oferta aceptada.</p></div><div><b>02</b><strong>Confirmación</strong><p>El proveedor envía un callback firmado.</p></div><div><b>03</b><strong>Revisión</strong><p>Se valida firma, importe, duplicados y estado.</p></div><div><b>04</b><strong>Recompensa</strong><p>Se registra el saldo real solo tras aprobación.</p></div></div><p class="sponsor-legal-note">El saldo US y los movimientos reales de USDT se registran por separado. El saldo US elegible podrá convertirse conforme a las reglas del programa cuando la conversión esté habilitada. Esta pantalla es informativa: no ofrece tareas activas, no acredita saldos y no procesa retiros.</p></div>
         <button class="back-home" data-action="inicio">← VOLVER AL INICIO</button>
       </section>
     </main>
