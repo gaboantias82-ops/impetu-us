@@ -153,3 +153,12 @@ Estado: **PRELANZAMIENTO — NO PUBLICAR A PRODUCCIÓN TODAVÍA**
 - El análisis de esquema confirmó compatibilidad inicial de columnas y constraints de `deposit_requests`, `cash_wallets`, `cash_ledger_entries` y `admin_audit_logs`; falta aplicar las migraciones en un entorno de staging y ejecutar pruebas de RPC/función contra ese esquema.
 - El panel conserva pagos de retiros deshabilitados (solo lectura). No se han configurado secretos, registrado administrador, activado intake/auto-crédito ni movido fondos.
 - Commit de endurecimiento BSC: `34ae434a3eecebdfd3492d6eda2d322d1220f3ff`; fixture: `219d5d8a65a0e976d686c32baf1c92e2acbf88a6`; workflow CI: `4abe0f3cf9f7521238adf277194e8edde0434f60`.
+
+
+### Hallazgos adicionales de interfaz y manejo de errores — 2026-12-10
+- Se detectaron cuatro textos dinámicos en `app.js` que todavía decían que las recompensas US "no son dinero real ni retirables". Se actualizaron para explicar que el saldo elegible podrá convertirse a USDT cuando se habilite la conversión y se cumplan las reglas. También se corrigió el pie de la recompensa de colección.
+- Se cambió el manejo de excepciones inesperadas de `deposit-api`: ahora registra el error en logs del servidor y responde con mensaje genérico HTTP 500, sin filtrar mensajes internos al cliente.
+- Se verificó en la base oficial que las tablas de jugadores, billeteras, depósitos, retiros y auditoría tienen las columnas y relaciones consultadas por el panel; todas las tablas financieras revisadas tienen RLS activo. La función `impetu_review_deposit` aún no existe, como se espera antes de aplicar la migración 008.
+- El primer CI detectó errores TypeScript y falló. Tras las correcciones, una ejecución posterior de GitHub Actions quedó **SUCCESS**: `deno check` y pruebas simuladas TRC20/BEP20 pasaron en el commit `cd50526f9f0d7c3b2389594015b0299057e7eed8`. Después se añadieron un caso negativo para TXID BSC discordante y verificaciones de sintaxis JavaScript; la siguiente ejecución debe validar esos últimos cambios.
+- No se ha aplicado ninguna migración, desplegado `deposit-api`, creado un administrador, configurado secretos ni habilitado depósitos. La creación de un branch Supabase de staging requiere aprobación explícita del costo de USD 0.01344 por hora.
+- Vercel rechazó un nuevo preview por límite de API/despliegues gratuitos alcanzado (código 402; reintentar tras 24 horas). No se modificaron límites, plan ni controles del equipo.
