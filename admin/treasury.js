@@ -66,7 +66,7 @@ $("runDiagnostics").onclick=async()=>{
   if(data?.error||data?.ok===false)throw new Error(data.error||"Las redes no superaron la comprobación");
   const d=data.diagnostics||{};
   setMessage("diagnosticMsg",(d.tron?.ok?"TRONGrid: OK":"TRONGrid: ERROR")+" · "+(d.bsc?.ok?"BNB Smart Chain: OK":"BNB Smart Chain: ERROR")+" · "+(data.intakeEnabled?"Recepción habilitada":"Recepción no habilitada")+". El crédito automático sigue desactivado.");
-  await load();
+  busy=false;await load();
  }catch(e){setMessage("diagnosticMsg",e.message)}finally{busy=false;$("runDiagnostics").disabled=false}
 };
 const {data:{session}}=await supabase.auth.getSession();
