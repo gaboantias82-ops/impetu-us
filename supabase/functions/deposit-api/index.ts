@@ -68,8 +68,8 @@ Deno.serve(async (req) => {
       }
       if (action === "payout_queue") {
         const { data, error: payoutQueueError } = await db.from("cash_payout_requests")
-          .select("id,player_id,asset_code,network,amount,destination_address,status,created_at,review_note,gross_amount_us,maintenance_fee_usdt,unlock_fee_usdt,unlock_status,unlock_tx_hash,transaction_hash,reviewed_at,paid_at,players(display_name,username,telegram_id)")
-          .in("status", ["requested", "under_review", "approved", "processing"])
+          .select("id,player_id,asset_code,network,amount,destination_address,status,created_at,review_note,gross_amount_us,maintenance_fee_usdt,unlock_fee_usdt,unlock_status,unlock_tx_hash,unlock_refund_status,unlock_refund_tx_hash,unlock_refunded_at,transaction_hash,reviewed_at,paid_at,players(display_name,username,telegram_id)")
+          .or("status.in.(requested,under_review,approved,processing),and(status.eq.rejected,unlock_status.eq.verified,unlock_refund_status.eq.pending)")
           .order("created_at", { ascending: true }).limit(100);
         if (payoutQueueError) return reply({ error: "No se pudo consultar la cola de retiros." }, 500);
         return reply({ ok: true, data: data || [] });
@@ -77,11 +77,11 @@ Deno.serve(async (req) => {
       if (action === "payout_review") {
         const payoutId = typeof body.payoutId === "string" ? body.payoutId : "";
         const payoutAction = typeof body.payoutAction === "string" ? body.payoutAction : "";
-        if (!isUuid(payoutId) || !["approve", "reject", "paid"].includes(payoutAction)) {
+        if (!isUuid(payoutId) || !["approve", "reject", "paid", "refund_unlock"].includes(payoutAction)) {
           return reply({ error: "Solicitud de operación de retiro no válida." }, 400);
         }
         let transactionHash: string | null = null;
-        if (payoutAction === "paid") {
+        if (payoutAction === "paid" || payoutAction === "refund_unlock") {
           const { data: payout, error: payoutError } = await db.from("cash_payout_requests")
             .select("network,status").eq("id", payoutId).maybeSingle();
           if (payoutError || !payout) return reply({ error: "Retiro no encontrado." }, 404);
@@ -89,6 +89,15 @@ Deno.serve(async (req) => {
             ? body.transactionHash.replace(/^0x/i, "") : "");
           if (!normalized) return reply({ error: "TXID de pago manual no válido." }, 400);
           transactionHash = payout.network === "BEP20" ? "0x" + normalized : normalized;
+        }
+        if (payoutAction === "refund_unlock") {
+          const { data, error } = await db.rpc("impetu_admin_refund_payout_unlock", {
+            p_admin_user_id: auth.user.id, p_payout_id: payoutId,
+            p_transaction_hash: transactionHash,
+            p_note: typeof body.note === "string" ? body.note.slice(0, 1000) : null,
+          });
+          if (error) return reply({ error: error.message || "No se pudo registrar el reembolso." }, 400);
+          return reply({ ok: true, data });
         }
         const { data, error } = await db.rpc("impetu_admin_review_payout", {
           p_admin_user_id: auth.user.id, p_payout_id: payoutId, p_action: payoutAction,
