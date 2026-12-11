@@ -28,6 +28,7 @@
   };
   const networkAddress = (network) => treasuryInfo?.networks?.[network]?.address || "";
   const showUnlock = (payout) => {
+    if(!treasuryInfo?.intakeEnabled){setText("payoutFormMessage","La recepción está desactivada. No envíes el desbloqueo hasta que tesorería valide las redes.");return;}
     activePayout = payout;
     const address = networkAddress(payout.network);
     $("payoutUnlockPanel").hidden = false;
@@ -52,7 +53,10 @@
       ]);
       treasuryInfo=info.data;
       availableUS=Number(balance.data?.balanceUS || 0);
-      setText("payoutTreasuryStatus","Saldo disponible: "+money(availableUS)+" US · Pagos manuales");
+      const intakeEnabled=Boolean(treasuryInfo?.intakeEnabled);
+      const createButton=$("payoutCreateButton");
+      if(createButton){createButton.disabled=!intakeEnabled;createButton.textContent=intakeEnabled?"Crear solicitud de retiro":"Tesorería en comprobación";}
+      setText("payoutTreasuryStatus","Saldo disponible: "+money(availableUS)+" US · "+(intakeEnabled?"Redes verificadas · pagos manuales":"Recepción desactivada · no envíes fondos"));
       const host=$("payoutPlayerHistory");
       host.replaceChildren();
       if (!history.data?.length) { host.textContent="Todavía no tienes solicitudes de retiro."; return; }
