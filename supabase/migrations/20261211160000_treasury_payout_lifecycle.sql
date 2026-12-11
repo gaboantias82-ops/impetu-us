@@ -126,6 +126,7 @@ declare
   v_cfg public.treasury_config%rowtype;
   v_recipient text;
   v_contract text;
+  v_min_confirmations integer;
   v_ledger_id bigint;
 begin
   select * into v_req from public.cash_payout_requests where id=p_payout_id and player_id=p_player_id for update;
@@ -140,6 +141,7 @@ begin
   if not found then raise exception 'Configuración de tesorería no disponible'; end if;
   v_recipient := case when v_req.network='TRC20' then v_cfg.trc20_address else v_cfg.bep20_address end;
   v_contract := case when v_req.network='TRC20' then 'TR7NHqjeKQxGTCi8q8ZY4pL8otSzgjLj6t' else '0x55d398326f99059fF775485246999027B3197955' end;
+  v_min_confirmations := case when v_req.network='TRC20' then v_cfg.min_trc20_confirmations else v_cfg.min_bep20_confirmations end;
 
   if coalesce((p_evidence->>'verified')::boolean,false) is not true
      or lower(p_evidence->>'txHash')<>lower(p_tx_hash)
@@ -149,9 +151,9 @@ begin
      or (v_req.network='TRC20' and p_evidence->>'tokenContract'<>v_contract)
      or (v_req.network='BEP20' and lower(p_evidence->>'tokenContract')<>lower(v_contract))
      or coalesce((p_evidence->>'amount')::numeric,-1)<>v_req.unlock_fee_usdt
-     or coalesce((p_evidence->>'confirmations')::integer,0)<case when v_req.network='TRC20' then v_cfg.min_trc20_confirmations else v_cfg.min_bep20_confirmations end
+     or coalesce((p_evidence->>'confirmations')::integer,0)<v_min_confirmations
      or p_confirmations is null
-     or p_confirmations<case when v_req.network='TRC20' then v_cfg.min_trc20_confirmations else v_cfg.min_bep20_confirmations end
+     or p_confirmations<v_min_confirmations
      or coalesce(p_verification_source,'') not in ('trongrid_solidified_trc20','bsc_json_rpc_receipt')
      or (v_req.network='TRC20' and p_verification_source<>'trongrid_solidified_trc20')
      or (v_req.network='BEP20' and p_verification_source<>'bsc_json_rpc_receipt') then
@@ -159,7 +161,8 @@ begin
   end if;
 
   select * into v_wallet from public.wallets where player_id=p_player_id for update;
-  if not found or v_wallet.balance_us<v_req.gross_amount_us then
+  if not found then raise exception 'Billetera del jugador no encontrada'; end if;
+  if v_wallet.balance_us<v_req.gross_amount_us then
     raise exception 'El saldo disponible cambió y ya no cubre el retiro';
   end if;
 
