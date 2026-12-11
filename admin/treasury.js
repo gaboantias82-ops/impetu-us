@@ -56,5 +56,18 @@ function escapeHtml(s){return s.replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;","
 $("loginForm").addEventListener("submit",async e=>{e.preventDefault();setMessage("loginMsg","Validando acceso…");const {error}=await supabase.auth.signInWithPassword({email:$("email").value,password:$("password").value});if(error){setMessage("loginMsg",error.message);return}try{await call("treasury_summary");showDashboard();await load()}catch(err){await supabase.auth.signOut();setMessage("loginMsg",err.message)}});
 $("logout").onclick=async()=>{await supabase.auth.signOut();showLogin()};
 $("refresh").onclick=load;
+$("runDiagnostics").onclick=async()=>{
+ if(busy)return;
+ if(!confirm("Se consultarán TRONGrid y BNB Smart Chain. Si ambas redes responden correctamente, se habilitará la recepción de solicitudes de depósito. El crédito seguirá siendo manual. ¿Continuar?"))return;
+ busy=true;setMessage("diagnosticMsg","Comprobando conexiones y configuración…");$("runDiagnostics").disabled=true;
+ try{
+  const {data,error}=await supabase.functions.invoke("treasury-diagnostics",{body:{action:"enable_intake"}});
+  if(error)throw new Error(error.message||"No se pudo ejecutar el diagnóstico");
+  if(data?.error||data?.ok===false)throw new Error(data.error||"Las redes no superaron la comprobación");
+  const d=data.diagnostics||{};
+  setMessage("diagnosticMsg",(d.tron?.ok?"TRONGrid: OK":"TRONGrid: ERROR")+" · "+(d.bsc?.ok?"BNB Smart Chain: OK":"BNB Smart Chain: ERROR")+" · "+(data.intakeEnabled?"Recepción habilitada":"Recepción no habilitada")+". El crédito automático sigue desactivado.");
+  await load();
+ }catch(e){setMessage("diagnosticMsg",e.message)}finally{busy=false;$("runDiagnostics").disabled=false}
+};
 const {data:{session}}=await supabase.auth.getSession();
 if(session){try{await call("treasury_summary");showDashboard();await load()}catch{await supabase.auth.signOut();showLogin()}}
