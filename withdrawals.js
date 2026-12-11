@@ -65,6 +65,12 @@
         item.style.cssText="padding:12px 0;border-top:1px solid rgba(160,180,210,.2)";
         const gross=p.gross_amount_us ? money(Number(p.gross_amount_us)/1000)+" USDT bruto" : "Importe bruto no disponible";
         item.innerHTML=`<strong>${money(p.amount)} USDT netos</strong><div>${escapeHtml(p.network)} · ${escapeHtml(statusLabel(p))}</div><small>${gross} · Mantenimiento: ${money(p.maintenance_fee_usdt)} USDT · Desbloqueo: ${money(p.unlock_fee_usdt)} USDT</small>${p.transaction_hash?`<div>TXID pago: <span class="mono">${escapeHtml(p.transaction_hash)}</span></div>`:""}`;
+        if (p.status==="rejected" && p.unlock_status==="verified") {
+          const refund=document.createElement("div");
+          refund.textContent="Reembolso del desbloqueo: "+(p.unlock_refund_status==="refunded"?"registrado":"pendiente de reembolso manual");
+          item.append(refund);
+          if(p.unlock_refund_tx_hash){const tx=document.createElement("div");tx.textContent="TXID reembolso: "+p.unlock_refund_tx_hash;tx.className="mono";item.append(tx);}
+        }
         if (p.status==="under_review" && p.unlock_status==="pending") {
           const button=document.createElement("button");
           button.type="button";button.className="secondary";button.textContent="Continuar verificación de desbloqueo";
