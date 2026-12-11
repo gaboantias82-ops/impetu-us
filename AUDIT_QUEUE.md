@@ -170,3 +170,8 @@ Estado: **PRELANZAMIENTO — NO PUBLICAR A PRODUCCIÓN TODAVÍA**
 - PR de revisión: #5, abierto como borrador; PR #4 quedó cerrado por estar basado en una rama divergente. No hay merge.
 - CI de la rama limpia: **SUCCESS** en el commit `9e099c51e280e4a41aa5dd3d76e286b520c729fd`: chequeo de sintaxis de `app.js` y `admin/treasury.js`, `deno check` de la Edge Function y tests simulados TRC20/BEP20 (incluido rechazo de TXID BSC discordante).
 - Checkpoint maestro sigue **IMPETU-001**. No marcar IMPETU-002 hasta completar staging, pruebas de integración y preview.
+
+
+### Dependencias y cierre de revisión de código — 2026-12-11
+- Se fijó `@supabase/supabase-js` a la versión exacta `2.120.0` tanto en la Edge Function como en el panel privado, evitando resolver automáticamente cualquier versión futura de la rama 2.x.
+- Esta fijación no cambia la arquitectura ni activa operaciones reales. La ejecución CI final deberá confirmar que la versión exacta resuelve y compila.
