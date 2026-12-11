@@ -50,7 +50,7 @@ begin
  end if;
  if coalesce((p_verification_evidence->>'verified')::boolean,false) is not true
    or (p_verification_evidence->>'txHash') is distinct from v_req.tx_hash
-   or (p_verification_evidence->>'network') is distinct from case when v_req.network='TRC20' then 'TRC20' else 'BEP20' end
+   or (p_verification_evidence->>'network') is distinct from (case when v_req.network='TRC20' then 'TRC20' else 'BEP20' end)
    or (v_req.network='TRC20' and (p_verification_evidence->>'recipient') is distinct from v_cfg.trc20_address)
    or (v_req.network='BEP20' and lower(p_verification_evidence->>'recipient') is distinct from lower(v_cfg.bep20_address))
    or (v_req.network='TRC20' and (p_verification_evidence->>'tokenContract') is distinct from 'TR7NHqjeKQxGTCi8q8ZY4pL8otSzgjLj6t')
