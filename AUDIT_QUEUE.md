@@ -111,3 +111,54 @@ Estado: **PRELANZAMIENTO — NO PUBLICAR A PRODUCCIÓN TODAVÍA**
 - Para completar el verificador: validar TX en exploradores/RPC de cada red, chain/token contract exacto, dirección receptora, evento Transfer, importe y decimales por red, éxito/finalidad, confirmaciones, duplicados e idempotencia; mantener el crédito automático apagado hasta pruebas.
 - Referencias de contratos a validar antes de fijarlos: TRON USDT TRC20 y BNB Smart Chain BEP20. BingX admite BEP20 según su documentación, pero el contrato/token que efectivamente se envía debe confirmarse para evitar acreditar tokens homónimos o incompatibles. La dirección receptora BEP20 del proyecto no es el contrato del token.
 - No incrementar el checkpoint a IMPETU-002 hasta completar y probar el verificador, el panel y las correcciones de interfaz en preview. No activar depósitos ni pagos reales.
+
+
+## Trabajo en curso — implementación blockchain y panel (2026-12-10)
+- Rama de trabajo aislada: `feat/impetu-blockchain-treasury-2026-12-10`, creada desde el checkpoint IMPETU-001; no desplegar ni fusionar todavía.
+- Confirmación del propietario: BingX permite enviar USDT por BNB Smart Chain (BEP20). El contrato que se valida en BSC se fija como Binance-Peg USDT/BSC-USD `0x55d398326f99059fF775485246999027B3197955`; confirmar nuevamente contra la transacción real de prueba antes de activar.
+- Implementado en código: verificador de solo lectura TRON TRC20 y BNB Smart Chain BEP20; comprueba TXID, éxito, contrato, evento Transfer, destinatario, importe, confirmaciones y bloque canónico BSC. TRON consulta transacción solidificada y eventos por TXID.
+- Implementado en código: Edge Function `deposit-api` con acciones de jugador y acciones administrativas; la aprobación ignora flags del navegador y vuelve a verificar en servidor antes de llamar al RPC de contabilidad.
+- Implementado en código: migraciones 007/008 para tesorería desactivada y RPC de aprobación que exige evidencia blockchain, conserva evidencia en ledger/auditoría y mantiene separados US virtual y USDT.
+- Implementado en código: panel privado `admin/treasury.html` y `admin/treasury.js`, con login Supabase, control de rol en servidor, resumen, cola, verificación, aprobación y rechazo.
+- Secretos pendientes para despliegue: `TRONGRID_API_KEY` y `BSC_RPC_URL`; no se han creado ni solicitado aún. No hacen falta claves privadas ni fondos reales para desarrollo.
+- Pendiente de validar: ejecutar pruebas Deno/TypeScript y pruebas de integración contra TXIDs históricos públicos en ambas redes; revisar la compatibilidad exacta de esquema/migraciones contra la base oficial; confirmar contrato BSC con TXID real de BingX; registrar el UUID Auth real del administrador al preparar despliegue.
+- Estado de infraestructura: migraciones no aplicadas, función no desplegada, admin_users no poblado, panel no publicado, intake=false y auto_credit=false. No se han movido fondos.
+- Checkpoint sigue siendo IMPETU-001 hasta completar validaciones. No declarar IMPETU-002 aún.
+
+
+### Ampliación del panel (mismo trabajo en curso)
+- Se añadió supervisión de retiros abiertos desde `cash_payout_requests` en modo solo lectura; no se aprobó ni pagó ningún retiro.
+- El resumen administrativo ahora muestra estado de recepción, auto-crédito, direcciones TRC20/BEP20 y umbrales de confirmación. Las opciones no se pueden activar desde el navegador.
+- Se fijó la comparación de direcciones TRON como Base58 sensible a mayúsculas/minúsculas; el verificador normaliza también formatos hexadecimales de eventos.
+- BNB Smart Chain requiere ahora que el recibo pertenezca al bloque canónico y que el bloque figure como `finalized`, además de las confirmaciones mínimas.
+- Se añadió prueba de integración simulada para TRON y BSC que no envía fondos ni consulta la red. El archivo está creado, pero no se ejecutó porque el entorno de trabajo no tiene Deno instalado; la prueba queda pendiente de correr con `deno test --allow-env supabase/functions/deposit-api/blockchain_test.ts`.
+- Se consultó el esquema remoto sin modificarlo: existen `cash_payout_requests`, `cash_wallets`, `cash_ledger_entries`, `deposit_requests`, `admin_users` y `admin_audit_logs`; `treasury_config` aún no existe. Se ajustó el RPC para que el identificador de auditoría use UUID.
+- Último commit de implementación antes de esta anotación: `80815906c2cf5be434cc33daad7e9b2a0bede0ff`. Todo permanece en la rama de feature; no hay migraciones aplicadas, función desplegada ni fondos movidos.
+
+
+### Revisión técnica adicional
+- Último commit funcional revisado: `bde2daa46071c076869bfaaeee82c830337dd040`.
+- Se corrigió el formato del TXID BSC sin prefijo `0x` almacenado en la tabla y se normaliza solo al llamar JSON-RPC.
+- El verificador BEP20 consulta en cadena `symbol()` y `decimals()` del contrato fijado, exige USDT/18, chain ID 56, recibo exitoso, evento Transfer al destino exacto, bloque canónico y etiqueta `finalized`.
+- El verificador TRC20 consulta el nodo solidificado, verifica éxito y confirmaciones, y obtiene eventos por TXID confirmado; normaliza direcciones Base58/hex para comparar destinatario y contrato.
+- Se verificó sintaxis del JavaScript del panel con Node `--check`. No se ejecutó la prueba Deno ni la función Edge en Supabase; siguen pendientes por falta de Deno, secrets y despliegue.
+
+
+### Revisión y endurecimiento adicional — 2026-12-10
+- Se actualizó la copia de `index.html` de la rama de tesorería con el texto vigente de conversión/retiros desde auditoría; se corrigieron etiquetas que llamaban al saldo US "saldo real de tu billetera" y textos que lo describían como puntos sin conversión posible. Ahora se distingue el saldo US del juego del saldo USDT y se condiciona la conversión a elegibilidad, reglas y habilitación.
+- El retiro informativo conserva el mínimo de 10 USDT brutos, mantenimiento del 20% y desbloqueo separado del 10% del bruto (no se resta del retiro).
+- Se endureció el verificador BEP20: además del TXID solicitado, exige coincidencia del hash devuelto por `eth_getTransactionByHash` y del `transactionHash` del recibo. Se ajustó el fixture de prueba.
+- Se añadió GitHub Actions para ejecutar `deno check` y las pruebas simuladas de TRON/BSC en cada push de esta rama y en PR hacia la rama audit. La primera ejecución está en curso; todavía no se declara prueba aprobada.
+- Auditoría remota Supabase: existen las tablas base requeridas, no existe aún `treasury_config`, `admin_users` tiene 0 registros y la función `deposit-api` no está desplegada. No se aplicaron migraciones ni se alteró la base.
+- El análisis de esquema confirmó compatibilidad inicial de columnas y constraints de `deposit_requests`, `cash_wallets`, `cash_ledger_entries` y `admin_audit_logs`; falta aplicar las migraciones en un entorno de staging y ejecutar pruebas de RPC/función contra ese esquema.
+- El panel conserva pagos de retiros deshabilitados (solo lectura). No se han configurado secretos, registrado administrador, activado intake/auto-crédito ni movido fondos.
+- Commit de endurecimiento BSC: `34ae434a3eecebdfd3492d6eda2d322d1220f3ff`; fixture: `219d5d8a65a0e976d686c32baf1c92e2acbf88a6`; workflow CI: `4abe0f3cf9f7521238adf277194e8edde0434f60`.
+
+
+### Hallazgos adicionales de interfaz y manejo de errores — 2026-12-10
+- Se detectaron cuatro textos dinámicos en `app.js` que todavía decían que las recompensas US "no son dinero real ni retirables". Se actualizaron para explicar que el saldo elegible podrá convertirse a USDT cuando se habilite la conversión y se cumplan las reglas. También se corrigió el pie de la recompensa de colección.
+- Se cambió el manejo de excepciones inesperadas de `deposit-api`: ahora registra el error en logs del servidor y responde con mensaje genérico HTTP 500, sin filtrar mensajes internos al cliente.
+- Se verificó en la base oficial que las tablas de jugadores, billeteras, depósitos, retiros y auditoría tienen las columnas y relaciones consultadas por el panel; todas las tablas financieras revisadas tienen RLS activo. La función `impetu_review_deposit` aún no existe, como se espera antes de aplicar la migración 008.
+- El primer CI detectó errores TypeScript y falló. Tras las correcciones, una ejecución posterior de GitHub Actions quedó **SUCCESS**: `deno check` y pruebas simuladas TRC20/BEP20 pasaron en el commit `cd50526f9f0d7c3b2389594015b0299057e7eed8`. Después se añadieron un caso negativo para TXID BSC discordante y verificaciones de sintaxis JavaScript; la siguiente ejecución debe validar esos últimos cambios.
+- No se ha aplicado ninguna migración, desplegado `deposit-api`, creado un administrador, configurado secretos ni habilitado depósitos. La creación de un branch Supabase de staging requiere aprobación explícita del costo de USD 0.01344 por hora.
+- Vercel rechazó un nuevo preview por límite de API/despliegues gratuitos alcanzado (código 402; reintentar tras 24 horas). No se modificaron límites, plan ni controles del equipo.
