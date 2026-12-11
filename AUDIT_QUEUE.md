@@ -114,7 +114,7 @@ Estado: **PRELANZAMIENTO — NO PUBLICAR A PRODUCCIÓN TODAVÍA**
 
 
 ## Trabajo en curso — implementación blockchain y panel (2026-12-10)
-- Rama de trabajo aislada: `feat/impetu-blockchain-treasury-2026-12-10`, creada desde el checkpoint IMPETU-001; no desplegar ni fusionar todavía.
+- Rama de trabajo aislada inicial: `feat/impetu-blockchain-treasury-2026-12-10`; integración limpia actual: `feat/impetu-treasury-integrated-2026-12-10`, creada desde el checkpoint IMPETU-001; no desplegar ni fusionar todavía.
 - Confirmación del propietario: BingX permite enviar USDT por BNB Smart Chain (BEP20). El contrato que se valida en BSC se fija como Binance-Peg USDT/BSC-USD `0x55d398326f99059fF775485246999027B3197955`; confirmar nuevamente contra la transacción real de prueba antes de activar.
 - Implementado en código: verificador de solo lectura TRON TRC20 y BNB Smart Chain BEP20; comprueba TXID, éxito, contrato, evento Transfer, destinatario, importe, confirmaciones y bloque canónico BSC. TRON consulta transacción solidificada y eventos por TXID.
 - Implementado en código: Edge Function `deposit-api` con acciones de jugador y acciones administrativas; la aprobación ignora flags del navegador y vuelve a verificar en servidor antes de llamar al RPC de contabilidad.
@@ -162,3 +162,11 @@ Estado: **PRELANZAMIENTO — NO PUBLICAR A PRODUCCIÓN TODAVÍA**
 - El primer CI detectó errores TypeScript y falló. Tras las correcciones, una ejecución posterior de GitHub Actions quedó **SUCCESS**: `deno check` y pruebas simuladas TRC20/BEP20 pasaron en el commit `cd50526f9f0d7c3b2389594015b0299057e7eed8`. Después se añadieron un caso negativo para TXID BSC discordante y verificaciones de sintaxis JavaScript; la siguiente ejecución debe validar esos últimos cambios.
 - No se ha aplicado ninguna migración, desplegado `deposit-api`, creado un administrador, configurado secretos ni habilitado depósitos. La creación de un branch Supabase de staging requiere aprobación explícita del costo de USD 0.01344 por hora.
 - Vercel rechazó un nuevo preview por límite de API/despliegues gratuitos alcanzado (código 402; reintentar tras 24 horas). No se modificaron límites, plan ni controles del equipo.
+
+
+### Consolidación para revisión — 2026-12-11
+- Rama de integración limpia: `feat/impetu-treasury-integrated-2026-12-10`, creada directamente desde el último checkpoint de auditoría `82fb89446f4510801c4d5203b5c6f83776d87355`; comparación con audit: 12 commits ahead, 0 behind al crearla.
+- Incluye los cambios revisados de tesorería, panel, migraciones, copy de conversión en `index.html` y mensajes dinámicos de recompensa en `app.js`.
+- PR de revisión: #5, abierto como borrador; PR #4 quedó cerrado por estar basado en una rama divergente. No hay merge.
+- CI de la rama limpia: **SUCCESS** en el commit `9e099c51e280e4a41aa5dd3d76e286b520c729fd`: chequeo de sintaxis de `app.js` y `admin/treasury.js`, `deno check` de la Edge Function y tests simulados TRC20/BEP20 (incluido rechazo de TXID BSC discordante).
+- Checkpoint maestro sigue **IMPETU-001**. No marcar IMPETU-002 hasta completar staging, pruebas de integración y preview.
