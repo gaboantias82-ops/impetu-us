@@ -142,6 +142,11 @@ Deno.serve(async (req) => {
     if (playerError || !player || player.status !== "active") return reply({ error: "Jugador no activo" }, 403);
 
     if (action === "payout_submit") {
+      const { data: payoutConfig, error: payoutConfigError } = await db.from("treasury_config")
+        .select("deposit_intake_enabled").eq("id", true).single();
+      if (payoutConfigError || !payoutConfig?.deposit_intake_enabled) {
+        return reply({ error: "La recepción de tesorería aún no está habilitada. No envíes fondos hasta que el panel confirme las redes." }, 423);
+      }
       const grossRaw = typeof body.grossAmountUs === "string" || typeof body.grossAmountUs === "number"
         ? String(body.grossAmountUs).trim() : "";
       if (!/^[0-9]{1,15}$/.test(grossRaw)) return reply({ error: "Importe bruto en US no válido." }, 400);
@@ -160,6 +165,11 @@ Deno.serve(async (req) => {
       return reply({ ok: true, data }, 201);
     }
     if (action === "payout_unlock_submit") {
+      const { data: payoutConfig, error: payoutConfigError } = await db.from("treasury_config")
+        .select("deposit_intake_enabled").eq("id", true).single();
+      if (payoutConfigError || !payoutConfig?.deposit_intake_enabled) {
+        return reply({ error: "La recepción de tesorería está desactivada. No envíes el pago de desbloqueo." }, 423);
+      }
       const payoutId = typeof body.payoutId === "string" ? body.payoutId : "";
       const txHash = normalizeTxHash(typeof body.txHash === "string" ? body.txHash.replace(/^0x/i, "") : "");
       if (!isUuid(payoutId) || !txHash) return reply({ error: "Solicitud o TXID de desbloqueo no válido." }, 400);
