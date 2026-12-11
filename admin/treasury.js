@@ -49,11 +49,17 @@ async function load(){
    details.innerHTML=`<strong>${escapeHtml(String(player))} · Neto: ${money(p.amount,p.asset_code)}</strong>
     <div class="status">${escapeHtml(p.network)} · ${escapeHtml(p.status)} · Desbloqueo: ${escapeHtml(p.unlock_status || "sin datos")}</div>
     <div>Bruto: ${gross} · Mantenimiento 20%: ${money(p.maintenance_fee_usdt)} · Desbloqueo 10%: ${money(p.unlock_fee_usdt)}</div>
+    <div>Reembolso desbloqueo: ${escapeHtml(p.unlock_refund_status || "no corresponde")}${p.unlock_refund_tx_hash ? " · TXID: " + escapeHtml(p.unlock_refund_tx_hash) : ""}${p.unlock_refunded_at ? " · Registrado: " + new Date(p.unlock_refunded_at).toLocaleString() : ""}</div>
     <div class="mono">Destino: ${escapeHtml(p.destination_address)}</div>
     ${p.unlock_tx_hash?`<div class="mono">TXID desbloqueo: ${escapeHtml(p.unlock_tx_hash)}</div>`:""}
     ${p.transaction_hash?`<div class="mono">TXID pago: ${escapeHtml(p.transaction_hash)}</div>`:""}
     <small>Creado: ${new Date(p.created_at).toLocaleString()}${p.paid_at?" · Pagado: "+new Date(p.paid_at).toLocaleString():""}</small>`;
    const controls=document.createElement("div");controls.className="actions";
+   if(p.status==="rejected" && p.unlock_status==="verified" && p.unlock_refund_status==="pending"){
+    const refund=document.createElement("button");refund.textContent="Registrar reembolso 10%";
+    refund.onclick=()=>{if(!confirm("Confirma que YA enviaste manualmente al jugador el reembolso exacto de "+money(p.unlock_fee_usdt)+" por la red "+p.network+". Esta acción solo registra el TXID; no transfiere fondos."))return;const tx=prompt("Introduce el TXID de la transferencia de reembolso ya realizada:");if(!tx)return;runAction(async()=>{await call("payout_review",{payoutId:p.id,payoutAction:"refund_unlock",transactionHash:tx,note:"Reembolso manual del desbloqueo registrado desde tesorería"});return "Reembolso manual registrado con TXID."},true)};
+    controls.append(refund);
+   }
    if(p.status==="requested"){
     const approve=document.createElement("button");approve.textContent="Aprobar";
     approve.onclick=()=>{if(confirm("¿Aprobar este retiro? Esto NO envía fondos; solo autoriza el pago manual."))runAction(async()=>{await call("payout_review",{payoutId:p.id,payoutAction:"approve",note:"Aprobado desde tesorería"});return "Retiro aprobado. Ejecuta el pago manualmente cuando corresponda."},true)};
