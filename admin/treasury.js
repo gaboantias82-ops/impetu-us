@@ -1,4 +1,4 @@
-import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
+import { createClient } from "https://esm.sh/@supabase/supabase-js@2.120.0";
 const cfg = window.IMPETU_SUPABASE_CONFIG;
 const supabase = createClient(cfg.url, cfg.anonKey);
 const $ = (id) => document.getElementById(id);
