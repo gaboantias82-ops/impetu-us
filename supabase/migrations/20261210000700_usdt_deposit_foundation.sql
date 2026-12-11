@@ -27,7 +27,22 @@ alter table public.deposit_requests
  add column if not exists verified_confirmations integer not null default 0,
  add column if not exists verified_at timestamptz,
  add column if not exists verification_source text,
- add column if not exists credited_ledger_entry_id uuid references public.cash_ledger_entries(id) on delete restrict;
+ add column if not exists credited_ledger_entry_id uuid;
+
+-- The legacy staging schema linked this column to ledger_entries(bigint).
+-- Do not silently discard legacy references when converting to the cash ledger UUID.
+do $compat_ledger_ref$
+begin
+ if exists(select 1 from public.deposit_requests where credited_ledger_entry_id is not null) then
+  raise exception 'Cannot migrate credited_ledger_entry_id automatically: legacy references exist';
+ end if;
+end
+$compat_ledger_ref$;
+alter table public.deposit_requests drop constraint if exists deposit_requests_credited_ledger_entry_id_fkey;
+alter table public.deposit_requests alter column credited_ledger_entry_id type uuid using null::uuid;
+alter table public.deposit_requests
+ add constraint deposit_requests_credited_ledger_entry_id_fkey
+ foreign key (credited_ledger_entry_id) references public.cash_ledger_entries(id) on delete restrict;
 do $compat$
 begin
  if exists(select 1 from information_schema.columns where table_schema='public' and table_name='deposit_requests' and column_name='amount') then
