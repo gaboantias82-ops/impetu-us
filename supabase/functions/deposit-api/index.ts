@@ -189,6 +189,12 @@ Deno.serve(async (req) => {
       if (error) return reply({ error: error.message || "No se pudo confirmar el desbloqueo." }, 400);
       return reply({ ok: true, verified: true, evidence, data });
     }
+    if (action === "payout_balance") {
+      const { data: wallet, error } = await db.from("wallets").select("balance_us")
+        .eq("player_id", player.id).maybeSingle();
+      if (error) return reply({ error: "No se pudo consultar el saldo disponible." }, 500);
+      return reply({ ok: true, data: { balanceUS: Number(wallet?.balance_us || 0) } });
+    }
     if (action === "payout_history") {
       const { data, error } = await db.from("cash_payout_requests")
         .select("id,asset_code,network,amount,destination_address,status,gross_amount_us,maintenance_fee_usdt,unlock_fee_usdt,unlock_status,unlock_tx_hash,transaction_hash,review_note,created_at,reviewed_at,paid_at")
