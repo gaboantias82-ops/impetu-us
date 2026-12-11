@@ -15,6 +15,7 @@
   <script src="supabase-config.js"></script>
   <script defer src="app.js?v=20261210-polish1"></script>
   <script defer src="telegram-auth.js?v=20261210-polish5"></script>
+<script defer src="withdrawals.js?v=20261211-payout1"></script>
 </head>
 <body>
   <div class="app-shell">
@@ -341,7 +342,7 @@
         <button class="back-home" data-action="inicio">← VOLVER AL INICIO</button>
       </section>
       <section class="section-block withdrawals-view panel" id="withdrawalsView" hidden>
-        <div class="section-heading"><div><p class="eyebrow">ECONOMÍA · CONVERSIÓN Y TESORERÍA</p><h2>Retiros y cofres</h2></div><span class="phase-tag">TESORERÍA EN CONFIGURACIÓN</span></div>
+        <div class="section-heading"><div><p class="eyebrow">ECONOMÍA · CONVERSIÓN Y TESORERÍA</p><h2>Retiros y cofres</h2></div><span class="phase-tag">RETIROS CON VERIFICACIÓN</span></div>
         <p class="tab-intro">ÍMPETU US mantiene dos conceptos separados: las monedas US para progresar dentro del juego y el módulo de conversión/retiros, que se habilitará cuando la tesorería y las verificaciones estén operativas.</p>
         <div class="balance-separation">
           <article><small>MONEDA DEL JUEGO</small><strong>US · saldo interno</strong><p>Se utiliza para inversiones, mejoras y progreso dentro de ÍMPETU US.</p><span>SALDO US · CONVERSIÓN SUJETA A CONDICIONES</span></article>
@@ -349,14 +350,36 @@
         </div>
         <div class="withdrawal-preview">
           <div><span class="holo-icon">⇧</span><div><small>RETIROS EN USDT</small><h3>Redes disponibles previstas</h3><p>El jugador podrá elegir una red para recibir su retiro en su propia dirección de billetera:</p><p><b>USDT · BEP20 (BNB Smart Chain)</b><br><b>USDT · TRC20 (TRON)</b></p></div></div>
-          <div class="withdrawal-status">PAGOS NO ACTIVADOS · VERIFICACIÓN PENDIENTE</div>
+          <div class="withdrawal-status" id="withdrawalTreasuryStatus">SOLICITUDES CON VALIDACIÓN · PAGO MANUAL</div>
         </div>
         <div class="chest-disclosure withdrawal-fee-disclosure">
           <strong>REQUISITO PARA SOLICITAR UN RETIRO</strong>
           <p><b>Mínimo: 10 USDT brutos disponibles.</b> Además, se requiere una transferencia separada de desbloqueo equivalente al <b>10 % del importe bruto solicitado</b> (por ejemplo: 1 USDT para retirar 10 USDT; 10 USDT para retirar 100 USDT).</p>
           <p>El desbloqueo equivale al <b>10 % del importe bruto</b> y se transfiere por separado; no se descuenta del retiro. Se mantiene el <b>20 % por mantenimiento</b> sobre el importe bruto. Ejemplo: de 10 USDT brutos se descuentan 2 USDT por mantenimiento y quedan 8 USDT netos; además, se transfiere 1 USDT por desbloqueo. Para 100 USDT, el desbloqueo separado sería 10 USDT. Antes de cualquier transferencia, la aplicación deberá mostrar la dirección oficial, la red y el procedimiento verificable. No envíes fondos a direcciones no confirmadas.</p>
         </div>
-        <p class="missions-footnote">El módulo es informativo por ahora: no acepta solicitudes ni envía criptomonedas. Antes de activarlo se conectará la tesorería, se validarán saldo y dirección, se verificará la red seleccionada y se registrará cada operación con comprobante/TXID.</p>
+        <section class="chest-disclosure" id="payoutRequestPanel">
+          <strong>SOLICITAR RETIRO · USDT</strong>
+          <p>El retiro se calcula sobre saldo US disponible. 1.000 US equivalen a 1 USDT. Se retiene el 20 % de mantenimiento y el 10 % de desbloqueo se paga aparte. No se envía ningún pago automáticamente.</p>
+          <label for="payoutGrossUS">Importe bruto en US (mínimo 10.000 US)</label>
+          <input id="payoutGrossUS" type="number" min="10000" step="1000" inputmode="numeric" placeholder="Ej. 10000">
+          <label for="payoutNetwork">Red de recepción y desbloqueo</label>
+          <select id="payoutNetwork"><option value="TRC20">USDT · TRC20 (TRON)</option><option value="BEP20">USDT · BEP20 (BNB Smart Chain)</option></select>
+          <label for="payoutDestination">Tu dirección de billetera para recibir USDT</label>
+          <input id="payoutDestination" type="text" autocomplete="off" placeholder="Dirección TRC20 o BEP20">
+          <div id="payoutCalculation" class="missions-footnote">Introduce un importe para calcular el neto y el desbloqueo.</div>
+          <button type="button" id="payoutCreateButton">Crear solicitud de retiro</button>
+          <p id="payoutFormMessage" class="missions-footnote" aria-live="polite"></p>
+          <div id="payoutUnlockPanel" hidden>
+            <strong>VERIFICAR PAGO DE DESBLOQUEO</strong>
+            <p id="payoutUnlockInstructions"></p>
+            <label for="payoutUnlockTx">TXID de la transferencia de desbloqueo</label>
+            <input id="payoutUnlockTx" type="text" autocomplete="off" placeholder="Pega el TXID de la transacción">
+            <button type="button" id="payoutVerifyUnlockButton">Verificar TXID en blockchain</button>
+            <p id="payoutUnlockMessage" class="missions-footnote" aria-live="polite"></p>
+          </div>
+          <div><strong>HISTORIAL DE RETIROS</strong><div id="payoutPlayerHistory" class="missions-footnote">Inicia sesión desde Telegram para consultar tus solicitudes.</div></div>
+        </section>
+        <p class="missions-footnote">La solicitud solo se reserva después de verificar en blockchain el pago de desbloqueo. La aprobación administrativa no transfiere fondos. Los pagos se realizan manualmente y se registran con TXID.</p>
         <div class="chest-store">
           <div class="chest-store-heading"><div><small>TIENDA DE COFRES · 10 NIVELES</small><h3>Abre tu próximo impulso</h3><p>Cada cofre entrega una cantidad aleatoria de US dentro del rango publicado. El resultado se mostrará antes de confirmar y quedará registrado en tu historial.</p></div><span class="chest-emblem">✦</span></div>
           <div class="chest-disclosure"><strong>Probabilidad, transparencia y límite diario</strong><p>Todos los valores enteros dentro del rango de cada cofre tendrán la misma probabilidad. Cada jugador podrá comprar como máximo 3 unidades de cada nivel de cofre al día (hasta 30 cofres diarios si compra los 10 niveles). El límite se reinicia cada día. La recompensa es aleatoria y no garantiza recuperar el precio ni obtener ganancias. Los cofres y sus pagos todavía no están habilitados.</p></div>
