@@ -169,7 +169,7 @@ begin
   update public.wallets set balance_us=balance_us-v_req.gross_amount_us,updated_at=now()
     where id=v_wallet.id returning * into v_wallet;
   insert into public.ledger_entries(player_id,entry_type,amount_us,balance_after,description,idempotency_key,metadata)
-  values(p_player_id,'payout_hold',v_req.gross_amount_us,v_wallet.balance_us,
+  values(p_player_id,'withdrawal_hold',v_req.gross_amount_us,v_wallet.balance_us,
     'Reserva de retiro · '||v_req.id::text,'payout-hold:'||v_req.id::text,
     jsonb_build_object('payout_id',v_req.id,'gross_us',v_req.gross_amount_us,
       'gross_usdt',v_req.gross_amount_us::numeric/1000,'maintenance_fee_usdt',v_req.maintenance_fee_usdt,
@@ -229,7 +229,7 @@ begin
       update public.wallets set balance_us=balance_us+v_req.gross_amount_us,updated_at=now()
         where id=v_wallet.id returning * into v_wallet;
       insert into public.ledger_entries(player_id,entry_type,amount_us,balance_after,description,idempotency_key,metadata)
-      values(v_req.player_id,'payout_release',v_req.gross_amount_us,v_wallet.balance_us,
+      values(v_req.player_id,'withdrawal_release',v_req.gross_amount_us,v_wallet.balance_us,
         'Liberación de reserva de retiro · '||v_req.id::text,'payout-release:'||v_req.id::text,
         jsonb_build_object('payout_id',v_req.id,'reason',left(p_note,1000)));
     end if;
