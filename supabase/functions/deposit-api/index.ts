@@ -44,7 +44,7 @@ Deno.serve(async (req) => {
       if (action === "treasury_summary") {
         const [pending, payouts, wallets, cfg] = await Promise.all([
           db.from("deposit_requests").select("id", { count: "exact", head: true }).eq("status", "pending"),
-          db.from("cash_payout_requests").select("id", { count: "exact", head: true }).in("status", ["requested", "under_review", "approved", "processing"]),
+          db.from("cash_payout_requests").select("id", { count: "exact", head: true }).or("status.in.(requested,under_review,approved,processing),and(status.eq.rejected,unlock_status.eq.verified,unlock_refund_status.eq.pending)"),
           db.from("cash_wallets").select("available_balance,pending_balance").eq("asset_code", "USDT"),
           db.from("treasury_config").select("deposit_intake_enabled,auto_credit_enabled,min_trc20_confirmations,min_bep20_confirmations,trc20_address,bep20_address").eq("id", true).single(),
         ]);
@@ -216,7 +216,7 @@ Deno.serve(async (req) => {
     }
     if (action === "payout_history") {
       const { data, error } = await db.from("cash_payout_requests")
-        .select("id,asset_code,network,amount,destination_address,status,gross_amount_us,maintenance_fee_usdt,unlock_fee_usdt,unlock_status,unlock_tx_hash,transaction_hash,review_note,created_at,reviewed_at,paid_at")
+        .select("id,asset_code,network,amount,destination_address,status,gross_amount_us,maintenance_fee_usdt,unlock_fee_usdt,unlock_status,unlock_tx_hash,unlock_refund_status,unlock_refund_tx_hash,unlock_refunded_at,transaction_hash,review_note,created_at,reviewed_at,paid_at")
         .eq("player_id", player.id).order("created_at", { ascending: false }).limit(25);
       if (error) return reply({ error: "No se pudo consultar el historial de retiros." }, 500);
       return reply({ ok: true, data: data || [] });
