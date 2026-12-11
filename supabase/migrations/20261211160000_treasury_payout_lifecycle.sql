@@ -152,7 +152,9 @@ begin
      or coalesce((p_evidence->>'confirmations')::integer,0)<case when v_req.network='TRC20' then v_cfg.min_trc20_confirmations else v_cfg.min_bep20_confirmations end
      or p_confirmations is null
      or p_confirmations<case when v_req.network='TRC20' then v_cfg.min_trc20_confirmations else v_cfg.min_bep20_confirmations end
-     or p_verification_source not in ('trongrid_solidified_trc20','bsc_json_rpc_receipt') then
+     or coalesce(p_verification_source,'') not in ('trongrid_solidified_trc20','bsc_json_rpc_receipt')
+     or (v_req.network='TRC20' and p_verification_source<>'trongrid_solidified_trc20')
+     or (v_req.network='BEP20' and p_verification_source<>'bsc_json_rpc_receipt') then
     raise exception 'La evidencia de desbloqueo no coincide con la solicitud o no está confirmada';
   end if;
 
