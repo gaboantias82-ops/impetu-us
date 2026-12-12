@@ -33,7 +33,7 @@
     const address = networkAddress(payout.network);
     $("payoutUnlockPanel").hidden = false;
     setText("payoutUnlockInstructions",
-      `Solicitud ${payout.id}. Envía exactamente ${money(payout.unlock_fee_usdt)} USDT por ${payout.network} a esta dirección oficial: ${address || "Dirección no disponible"} . No uses otra red ni envíes un importe distinto. La app verificará la transferencia en blockchain antes de reservar tu saldo.`);
+      `Solicitud ${payout.id}. Envía exactamente ${money(payout.unlock_fee_usdt)} USDT por ${payout.network} a esta dirección oficial: ${address || "Dirección no disponible"} . No uses otra red ni envíes un importe distinto. Tu saldo bruto ya quedó reservado al crear la solicitud; la verificación del desbloqueo solo confirma el pago adicional y no descuenta saldo otra vez.`);
     $("payoutUnlockTx").value = "";
   };
   const statusLabel = (p) => {
@@ -108,7 +108,7 @@
     const button=$("payoutVerifyUnlockButton");button.disabled=true;setText("payoutUnlockMessage","Verificando directamente en blockchain…");
     try {
       const result=await api("payout_unlock_submit",{payoutId:activePayout.id,txHash});
-      setText("payoutUnlockMessage",result.verified?"Desbloqueo verificado. Tu saldo quedó reservado y la solicitud pasó a revisión administrativa.":"No se pudo verificar el TXID.");
+      setText("payoutUnlockMessage",result.verified?"Desbloqueo verificado. Tu saldo ya estaba reservado desde la creación y la solicitud pasó a revisión administrativa.":"No se pudo verificar el TXID.");
       $("payoutUnlockPanel").hidden=true;activePayout=null;await load();
     } catch(error) {setText("payoutUnlockMessage",error.message);}
     finally {button.disabled=false;}
