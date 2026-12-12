@@ -4,16 +4,28 @@ begin;
 
 do $$
 declare
-  v_keep text;
-  v_drop text;
+  v_keep record;
+  v_drop record;
 begin
-  select pg_get_indexdef('public.cash_payout_transaction_hash_uidx'::regclass)
-    into v_keep;
-  select pg_get_indexdef('public.cash_payout_tx_hash_unique'::regclass)
-    into v_drop;
+  select i.indisunique, pg_get_indexdef(i.indexrelid,1,true) as key_def,
+         pg_get_expr(i.indpred,i.indrelid) as predicate
+    into v_keep
+  from pg_index i
+  where i.indexrelid='public.cash_payout_transaction_hash_uidx'::regclass;
 
-  if v_keep is null or v_drop is null or v_keep <> v_drop then
-    raise exception 'Refusing to remove payout TXID index: expected two identical indexes and canonical index is missing or differs';
+  select i.indisunique, pg_get_indexdef(i.indexrelid,1,true) as key_def,
+         pg_get_expr(i.indpred,i.indrelid) as predicate
+    into v_drop
+  from pg_index i
+  where i.indexrelid='public.cash_payout_tx_hash_unique'::regclass;
+
+  if v_keep.indisunique is distinct from true
+     or v_drop.indisunique is distinct from true
+     or v_keep.key_def is distinct from v_drop.key_def
+     or v_keep.predicate is distinct from v_drop.predicate
+     or v_keep.key_def is distinct from 'lower(transaction_hash)'
+     or v_keep.predicate is distinct from '(transaction_hash IS NOT NULL)' then
+    raise exception 'Refusing to remove payout TXID index: indexes are not identical or canonical guard is missing';
   end if;
 end
 $$;
