@@ -91,10 +91,22 @@ $("runDiagnostics").onclick=async()=>{
  busy=true;setMessage("diagnosticMsg","Comprobando conexiones y configuración…");$("runDiagnostics").disabled=true;
  try{
   const {data,error}=await supabase.functions.invoke("treasury-diagnostics",{body:{action:"diagnose"}});
-  if(error)throw new Error(error.message||"No se pudo ejecutar el diagnóstico");
-  if(data?.error||data?.ok===false)throw new Error(data.error||"Las redes no superaron la comprobación");
+  if(error)throw new Error(error.message||"No se pudo ejecutar el diagnóstico. Comprueba la sesión y vuelve a intentarlo.");
+  if(data?.error||data?.ok===false)throw new Error(data.error||"El servidor no pudo completar el diagnóstico.");
   const d=data.diagnostics||{};
-  setMessage("diagnosticMsg",(d.tron?.ok?"TRONGrid: OK":"TRONGrid: ERROR")+" · "+(d.bsc?.ok?"BNB Smart Chain: OK":"BNB Smart Chain: ERROR")+" · "+(data.intakeEnabled?"Recepción ya estaba habilitada":"Recepción permanece desactivada")+". El diagnóstico no cambia controles ni mueve fondos.");
+  const line=(name,n,keyLabel,keyValue)=>{
+   const state=n?.ok?"OK":"ERROR";
+   const credential=keyLabel+": "+(keyValue?"configurada":"FALTA");
+   const address="Dirección: "+(n?.addressConfigured?"configurada":"FALTA");
+   const reason=n?.error?("Motivo: "+String(n.error).slice(0,220)):(!n?.ok?"Motivo: configuración incompleta o proveedor sin respuesta":"Bloque: "+(n.latestSolidifiedBlock??n.latestBlock??"verificado"));
+   return name+": "+state+"\n"+credential+" · "+address+"\n"+reason;
+  };
+  setMessage("diagnosticMsg",
+   line("TRONGrid",d.tron,"Clave API",d.tron?.keyConfigured)+"\n\n"+
+   line("BNB Smart Chain",d.bsc,"Endpoint RPC",d.bsc?.rpcConfigured)+"\n\n"+
+   (data.bothNetworksReady?"Ambas redes respondieron correctamente.":"No se habilitará la recepción: ambas redes deben superar las comprobaciones.")+"\n"+
+   (data.intakeEnabled?"Recepción: HABILITADA":"Recepción: DESACTIVADA")+
+   "\nDiagnóstico de solo lectura: no modifica controles ni mueve fondos.");
   busy=false;await load();
  }catch(e){setMessage("diagnosticMsg",e.message)}finally{busy=false;$("runDiagnostics").disabled=false}
 };
