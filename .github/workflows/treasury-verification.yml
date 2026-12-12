@@ -27,6 +27,7 @@ jobs:
       - name: Check browser JavaScript syntax
         run: |
           node --check app.js
+          node --check supabase-config.js
           node --check telegram-auth.js
           node --check withdrawals.js
           node --input-type=module --check < admin/treasury.js
