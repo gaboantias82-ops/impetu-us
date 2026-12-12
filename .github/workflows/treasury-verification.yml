@@ -1,9 +1,11 @@
 name: Treasury blockchain verification
 
 on:
+  workflow_dispatch:
   push:
     branches:
       - feat/impetu-blockchain-treasury-2026-12-10
+      - feat/treasury-payout-lifecycle
   pull_request:
     branches:
       - audit/impetu-polish-2026-12-10
@@ -17,16 +19,18 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - name: Checkout
-        uses: actions/checkout@v4
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
       - name: Set up Deno
-        uses: denoland/setup-deno@v2
+        uses: denoland/setup-deno@22d081ff2d3a40755e97629de92e3bcbfa7cf2ed # v2
         with:
           deno-version: v2.x
       - name: Check browser JavaScript syntax
         run: |
           node --check app.js
+          node --check telegram-auth.js
+          node --check withdrawals.js
           node --input-type=module --check < admin/treasury.js
       - name: Type-check deposit API and tests
-        run: deno check supabase/functions/deposit-api/index.ts supabase/functions/deposit-api/blockchain_test.ts
+        run: deno check supabase/functions/deposit-api/index.ts supabase/functions/deposit-api/blockchain_test.ts supabase/functions/treasury-diagnostics/index.ts
       - name: Run mocked blockchain verification tests
         run: deno test --allow-env supabase/functions/deposit-api/blockchain_test.ts

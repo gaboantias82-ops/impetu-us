@@ -34,7 +34,7 @@ Deno.serve(async (req) => {
     if (!body || typeof body !== "object" || Array.isArray(body)) return reply({ error: "Solicitud no válida" }, 400);
     const action = typeof body.action === "string" ? body.action : "";
 
-    const adminActions = ["deposit_queue", "deposit_verify", "deposit_review", "payout_queue", "treasury_summary"];
+    const adminActions = ["deposit_queue", "deposit_verify", "deposit_review", "payout_queue", "payout_review", "treasury_summary"];
     if (adminActions.includes(action)) {
       const { data: adminRow, error: adminLookupError } = await db.from("admin_users").select("role,is_active")
         .eq("user_id", auth.user.id).maybeSingle();
@@ -44,7 +44,7 @@ Deno.serve(async (req) => {
       if (action === "treasury_summary") {
         const [pending, payouts, wallets, cfg] = await Promise.all([
           db.from("deposit_requests").select("id", { count: "exact", head: true }).eq("status", "pending"),
-          db.from("cash_payout_requests").select("id", { count: "exact", head: true }).in("status", ["requested", "under_review", "approved", "processing"]),
+          db.from("cash_payout_requests").select("id", { count: "exact", head: true }).or("status.in.(requested,under_review,approved,processing),and(status.eq.rejected,unlock_status.eq.verified,unlock_refund_status.eq.pending)"),
           db.from("cash_wallets").select("available_balance,pending_balance").eq("asset_code", "USDT"),
           db.from("treasury_config").select("deposit_intake_enabled,auto_credit_enabled,min_trc20_confirmations,min_bep20_confirmations,trc20_address,bep20_address").eq("id", true).single(),
         ]);
@@ -68,11 +68,44 @@ Deno.serve(async (req) => {
       }
       if (action === "payout_queue") {
         const { data, error: payoutQueueError } = await db.from("cash_payout_requests")
-          .select("id,player_id,asset_code,network,amount,destination_address,status,created_at,review_note,players(display_name,username,telegram_id)")
-          .in("status", ["requested", "under_review", "approved", "processing"])
+          .select("id,player_id,asset_code,network,amount,destination_address,status,created_at,review_note,gross_amount_us,maintenance_fee_usdt,unlock_fee_usdt,unlock_status,unlock_tx_hash,unlock_refund_status,unlock_refund_tx_hash,unlock_refunded_at,transaction_hash,reviewed_at,paid_at,players(display_name,username,telegram_id)")
+          .or("status.in.(requested,under_review,approved,processing),and(status.eq.rejected,unlock_status.eq.verified,unlock_refund_status.eq.pending)")
           .order("created_at", { ascending: true }).limit(100);
         if (payoutQueueError) return reply({ error: "No se pudo consultar la cola de retiros." }, 500);
         return reply({ ok: true, data: data || [] });
+      }
+      if (action === "payout_review") {
+        const payoutId = typeof body.payoutId === "string" ? body.payoutId : "";
+        const payoutAction = typeof body.payoutAction === "string" ? body.payoutAction : "";
+        if (!isUuid(payoutId) || !["approve", "reject", "paid", "refund_unlock"].includes(payoutAction)) {
+          return reply({ error: "Solicitud de operación de retiro no válida." }, 400);
+        }
+        let transactionHash: string | null = null;
+        if (payoutAction === "paid" || payoutAction === "refund_unlock") {
+          const { data: payout, error: payoutError } = await db.from("cash_payout_requests")
+            .select("network,status").eq("id", payoutId).maybeSingle();
+          if (payoutError || !payout) return reply({ error: "Retiro no encontrado." }, 404);
+          const normalized = normalizeTxHash(typeof body.transactionHash === "string"
+            ? body.transactionHash.replace(/^0x/i, "") : "");
+          if (!normalized) return reply({ error: "TXID de pago manual no válido." }, 400);
+          transactionHash = payout.network === "BEP20" ? "0x" + normalized : normalized;
+        }
+        if (payoutAction === "refund_unlock") {
+          const { data, error } = await db.rpc("impetu_admin_refund_payout_unlock", {
+            p_admin_user_id: auth.user.id, p_payout_id: payoutId,
+            p_transaction_hash: transactionHash,
+            p_note: typeof body.note === "string" ? body.note.slice(0, 1000) : null,
+          });
+          if (error) return reply({ error: error.message || "No se pudo registrar el reembolso." }, 400);
+          return reply({ ok: true, data });
+        }
+        const { data, error } = await db.rpc("impetu_admin_review_payout", {
+          p_admin_user_id: auth.user.id, p_payout_id: payoutId, p_action: payoutAction,
+          p_note: typeof body.note === "string" ? body.note.slice(0, 1000) : null,
+          p_transaction_hash: transactionHash,
+        });
+        if (error) return reply({ error: error.message || "No se pudo actualizar el retiro." }, 400);
+        return reply({ ok: true, data });
       }
       const depositId = typeof body.depositId === "string" ? body.depositId : "";
       if (!isUuid(depositId)) return reply({ error: "Identificador de depósito no válido." }, 400);
@@ -117,6 +150,77 @@ Deno.serve(async (req) => {
       .select("id,status").eq("auth_user_id", auth.user.id).maybeSingle();
     if (playerError || !player || player.status !== "active") return reply({ error: "Jugador no activo" }, 403);
 
+    if (action === "payout_submit") {
+      const { data: payoutConfig, error: payoutConfigError } = await db.from("treasury_config")
+        .select("deposit_intake_enabled").eq("id", true).single();
+      if (payoutConfigError || !payoutConfig?.deposit_intake_enabled) {
+        return reply({ error: "La recepción de tesorería aún no está habilitada. No envíes fondos hasta que el panel confirme las redes." }, 423);
+      }
+      const grossRaw = typeof body.grossAmountUs === "string" || typeof body.grossAmountUs === "number"
+        ? String(body.grossAmountUs).trim() : "";
+      if (!/^[0-9]{1,15}$/.test(grossRaw)) return reply({ error: "Importe bruto en US no válido." }, 400);
+      const grossAmountUs = Number(grossRaw);
+      if (!Number.isSafeInteger(grossAmountUs) || grossAmountUs < 10000) {
+        return reply({ error: "El mínimo de retiro es 10 USDT brutos (10.000 US)." }, 400);
+      }
+      const network = body.network;
+      const destinationAddress = typeof body.destinationAddress === "string" ? body.destinationAddress.trim() : "";
+      const idempotencyKey = typeof body.idempotencyKey === "string" ? body.idempotencyKey : "";
+      const { data, error } = await db.rpc("impetu_create_payout_request", {
+        p_player_id: player.id, p_gross_amount_us: grossAmountUs, p_network: network,
+        p_destination_address: destinationAddress, p_idempotency_key: idempotencyKey,
+      });
+      if (error) return reply({ error: error.message || "No se pudo crear la solicitud de retiro." }, 400);
+      return reply({ ok: true, data }, 201);
+    }
+    if (action === "payout_unlock_submit") {
+      const { data: payoutConfig, error: payoutConfigError } = await db.from("treasury_config")
+        .select("deposit_intake_enabled").eq("id", true).single();
+      if (payoutConfigError || !payoutConfig?.deposit_intake_enabled) {
+        return reply({ error: "La recepción de tesorería está desactivada. No envíes el pago de desbloqueo." }, 423);
+      }
+      const payoutId = typeof body.payoutId === "string" ? body.payoutId : "";
+      const txHash = normalizeTxHash(typeof body.txHash === "string" ? body.txHash.replace(/^0x/i, "") : "");
+      if (!isUuid(payoutId) || !txHash) return reply({ error: "Solicitud o TXID de desbloqueo no válido." }, 400);
+      const { data: payout, error: payoutError } = await db.from("cash_payout_requests")
+        .select("id,network,unlock_fee_usdt,status,unlock_status")
+        .eq("id", payoutId).eq("player_id", player.id).maybeSingle();
+      if (payoutError || !payout) return reply({ error: "Solicitud de retiro no encontrada." }, 404);
+      if (payout.status !== "under_review" || payout.unlock_status !== "pending") {
+        return reply({ error: "Esta solicitud no está esperando el pago de desbloqueo." }, 409);
+      }
+      const { data: cfg, error: cfgError } = await db.from("treasury_config")
+        .select("trc20_address,bep20_address,min_trc20_confirmations,min_bep20_confirmations")
+        .eq("id", true).single();
+      if (cfgError || !cfg) return reply({ error: "Configuración de tesorería no disponible." }, 503);
+      const recipient = payout.network === "TRC20" ? cfg.trc20_address : cfg.bep20_address;
+      const minConfirmations = payout.network === "TRC20" ? cfg.min_trc20_confirmations : cfg.min_bep20_confirmations;
+      const evidence = await verifyIncomingUsdt({
+        network: payout.network as "TRC20" | "BEP20", txHash, recipient,
+        amount: String(payout.unlock_fee_usdt), minConfirmations,
+      });
+      if (!evidence.verified) return reply({ ok: false, verified: false, reason: evidence.reason }, 422);
+      const { data, error } = await db.rpc("impetu_confirm_payout_unlock", {
+        p_player_id: player.id, p_payout_id: payoutId, p_tx_hash: txHash,
+        p_confirmations: evidence.confirmations, p_verification_source: evidence.verificationSource,
+        p_evidence: evidence,
+      });
+      if (error) return reply({ error: error.message || "No se pudo confirmar el desbloqueo." }, 400);
+      return reply({ ok: true, verified: true, evidence, data });
+    }
+    if (action === "payout_balance") {
+      const { data: wallet, error } = await db.from("wallets").select("balance_us")
+        .eq("player_id", player.id).maybeSingle();
+      if (error) return reply({ error: "No se pudo consultar el saldo disponible." }, 500);
+      return reply({ ok: true, data: { balanceUS: Number(wallet?.balance_us || 0) } });
+    }
+    if (action === "payout_history") {
+      const { data, error } = await db.from("cash_payout_requests")
+        .select("id,asset_code,network,amount,destination_address,status,gross_amount_us,maintenance_fee_usdt,unlock_fee_usdt,unlock_status,unlock_tx_hash,unlock_refund_status,unlock_refund_tx_hash,unlock_refunded_at,transaction_hash,review_note,created_at,reviewed_at,paid_at")
+        .eq("player_id", player.id).order("created_at", { ascending: false }).limit(25);
+      if (error) return reply({ error: "No se pudo consultar el historial de retiros." }, 500);
+      return reply({ ok: true, data: data || [] });
+    }
     if (action === "deposit_info") {
       const { data: playerDepositConfig, error: playerDepositConfigError } = await db.from("treasury_config")
         .select("asset_code,trc20_address,bep20_address,deposit_intake_enabled,auto_credit_enabled,min_trc20_confirmations,min_bep20_confirmations")

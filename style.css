@@ -1104,3 +1104,13 @@ button:focus-visible{outline:2px solid #80e5ff;outline-offset:3px}
 /* Ajustes de estabilidad del Mercado en móviles */
 .mk-dashboard>div{min-width:0}.mk-dashboard strong{overflow-wrap:anywhere}.mk-item-copy,.mk-item-foot{min-width:0}.mk-item-copy h4{overflow-wrap:anywhere}.mk-load-more{display:block;width:100%;margin:14px 0 20px;padding:12px;border:1px solid rgba(167,138,255,.45);border-radius:10px;background:linear-gradient(110deg,#392b60,#25213d);color:#e7ddff;font-size:9px;font-weight:900;letter-spacing:.8px}.mk-load-more:active{transform:translateY(1px)}
 @media(max-width:520px){.mk-dashboard{grid-template-columns:repeat(3,minmax(0,1fr))}.mk-dashboard>div{padding:9px 7px}.mk-dashboard small{font-size:6px;letter-spacing:.4px}.mk-dashboard strong{font-size:14px}.mk-hero{padding:16px;gap:7px}.mk-hero>div:first-child{min-width:0}.mk-hero p{font-size:10px}.mk-hero-gem{padding:0;font-size:54px}.mk-tabs{gap:5px}.mk-tabs button{padding:9px 10px;font-size:8px}.mk-item-foot{flex-wrap:wrap;align-items:flex-start}.mk-item-foot button{max-width:100%;white-space:normal}.mk-section-head>span{font-size:7px}}
+
+/* Desglose visible de los cuatro importes del retiro */
+.payout-breakdown{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;margin:12px 0 16px}
+.payout-breakdown article{min-width:0;padding:13px 11px;border:1px solid #66577e;border-radius:12px;background:linear-gradient(145deg,#302e49,#20243a)}
+.payout-breakdown small{display:block;min-height:25px;color:var(--gold2);font-size:8px;line-height:1.45;letter-spacing:.65px}
+.payout-breakdown strong{display:block;margin:7px 0 4px;color:#fff0c5;font:800 16px Manrope;overflow-wrap:anywhere}
+.payout-breakdown span{display:block;color:#aaa4bd;font-size:9px;line-height:1.4}
+.payout-breakdown article:nth-child(3){border-color:#8b7549;background:linear-gradient(145deg,#403824,#25243a)}
+.payout-breakdown article:nth-child(4){border-color:#76618d;background:linear-gradient(145deg,#382d49,#22243a)}
+@media(max-width:380px){.payout-breakdown{gap:7px}.payout-breakdown article{padding:11px 9px}.payout-breakdown strong{font-size:14px}}
