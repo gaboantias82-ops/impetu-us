@@ -87,14 +87,14 @@ $("logout").onclick=async()=>{await supabase.auth.signOut();showLogin()};
 $("refresh").onclick=load;
 $("runDiagnostics").onclick=async()=>{
  if(busy)return;
- if(!confirm("Se consultarán TRONGrid y BNB Smart Chain. Si ambas redes responden correctamente, se habilitará la recepción de solicitudes de depósito. El crédito seguirá siendo manual. ¿Continuar?"))return;
+ if(!confirm("Se consultarán TRONGrid y BNB Smart Chain. Esta prueba NO habilita depósitos ni retiros y NO mueve fondos. ¿Continuar?"))return;
  busy=true;setMessage("diagnosticMsg","Comprobando conexiones y configuración…");$("runDiagnostics").disabled=true;
  try{
-  const {data,error}=await supabase.functions.invoke("treasury-diagnostics",{body:{action:"enable_intake"}});
+  const {data,error}=await supabase.functions.invoke("treasury-diagnostics",{body:{action:"diagnose"}});
   if(error)throw new Error(error.message||"No se pudo ejecutar el diagnóstico");
   if(data?.error||data?.ok===false)throw new Error(data.error||"Las redes no superaron la comprobación");
   const d=data.diagnostics||{};
-  setMessage("diagnosticMsg",(d.tron?.ok?"TRONGrid: OK":"TRONGrid: ERROR")+" · "+(d.bsc?.ok?"BNB Smart Chain: OK":"BNB Smart Chain: ERROR")+" · "+(data.intakeEnabled?"Recepción habilitada":"Recepción no habilitada")+". El crédito automático sigue desactivado.");
+  setMessage("diagnosticMsg",(d.tron?.ok?"TRONGrid: OK":"TRONGrid: ERROR")+" · "+(d.bsc?.ok?"BNB Smart Chain: OK":"BNB Smart Chain: ERROR")+" · "+(data.intakeEnabled?"Recepción ya estaba habilitada":"Recepción permanece desactivada")+". El diagnóstico no cambia controles ni mueve fondos.");
   busy=false;await load();
  }catch(e){setMessage("diagnosticMsg",e.message)}finally{busy=false;$("runDiagnostics").disabled=false}
 };
