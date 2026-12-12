@@ -368,6 +368,12 @@
           <label for="payoutDestination">Tu dirección de billetera para recibir USDT</label>
           <input id="payoutDestination" type="text" autocomplete="off" placeholder="Dirección TRC20 o BEP20">
           <div id="payoutCalculation" class="missions-footnote">Introduce un importe para calcular el neto y el desbloqueo.</div>
+          <div class="payout-breakdown" aria-live="polite" aria-label="Desglose de importes del retiro">
+            <article><small>1 · IMPORTE BRUTO</small><strong id="payoutGrossValue">10.00 USDT</strong><span id="payoutGrossHint">Ejemplo mínimo</span></article>
+            <article><small>2 · MANTENIMIENTO (20%)</small><strong id="payoutMaintenanceValue">2.00 USDT</strong><span>Se descuenta del bruto</span></article>
+            <article><small>3 · RECIBIRÁS (80%)</small><strong id="payoutNetValue">8.00 USDT</strong><span>Importe neto estimado</span></article>
+            <article><small>4 · DESBLOQUEO (10%)</small><strong id="payoutUnlockValue">1.00 USDT</strong><span>Pago adicional separado</span></article>
+          </div>
           <button type="button" id="payoutCreateButton" disabled>Comprobando tesorería…</button>
           <p id="payoutFormMessage" class="missions-footnote" aria-live="polite"></p>
           <div id="payoutUnlockPanel" hidden>
