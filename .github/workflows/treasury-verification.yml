@@ -1,9 +1,11 @@
 name: Treasury blockchain verification
 
 on:
+  workflow_dispatch:
   push:
     branches:
       - feat/impetu-blockchain-treasury-2026-12-10
+      - feat/treasury-payout-lifecycle
   pull_request:
     branches:
       - audit/impetu-polish-2026-12-10
