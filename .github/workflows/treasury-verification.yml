@@ -27,6 +27,6 @@ jobs:
           node --check app.js
           node --input-type=module --check < admin/treasury.js
       - name: Type-check deposit API and tests
-        run: deno check supabase/functions/deposit-api/index.ts supabase/functions/deposit-api/blockchain_test.ts
+        run: deno check supabase/functions/deposit-api/index.ts supabase/functions/deposit-api/blockchain_test.ts supabase/functions/treasury-diagnostics/index.ts
       - name: Run mocked blockchain verification tests
         run: deno test --allow-env supabase/functions/deposit-api/blockchain_test.ts
