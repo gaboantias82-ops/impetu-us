@@ -13,16 +13,26 @@
     if (typeof window.IMPETU_TREASURY_API !== "function") throw new Error("La sesión aún no está lista. Abre ÍMPETU US desde Telegram.");
     return window.IMPETU_TREASURY_API(action,payload);
   };
+  const renderBreakdown = (gross, hint="Calculado según el importe introducido") => {
+    const maintenance=gross*0.20, net=gross-maintenance, unlock=gross*0.10;
+    setText("payoutGrossValue",money(gross)+" USDT");
+    setText("payoutMaintenanceValue",money(maintenance)+" USDT");
+    setText("payoutNetValue",money(net)+" USDT");
+    setText("payoutUnlockValue",money(unlock)+" USDT");
+    setText("payoutGrossHint",hint);
+  };
   const calculation = () => {
     const raw = Number(grossInput.value || 0);
     if (!Number.isSafeInteger(raw) || raw < 10000 || raw % 1000 !== 0) {
       setText("payoutCalculation","Mínimo 10.000 US; usa múltiplos de 1.000 US. 1.000 US = 1 USDT.");
+      if(raw>0){["payoutGrossValue","payoutMaintenanceValue","payoutNetValue","payoutUnlockValue"].forEach(id=>setText(id,"—"));setText("payoutGrossHint","Importe no válido");}
       return null;
     }
     const gross = raw / 1000;
     const maintenance = gross * 0.20;
     const net = gross - maintenance;
     const unlock = gross * 0.10;
+    renderBreakdown(gross);
     setText("payoutCalculation",`Bruto: ${money(gross)} USDT · Mantenimiento 20%: ${money(maintenance)} USDT · Recibirás: ${money(net)} USDT · Desbloqueo adicional 10%: ${money(unlock)} USDT, pagado por separado.${raw>availableUS?" El saldo actual no cubre este importe.":""}`);
     return {raw,gross,maintenance,net,unlock};
   };
@@ -81,6 +91,7 @@
       }
     } catch(error) { setText("payoutFormMessage",error.message); }
   };
+  renderBreakdown(10,"Ejemplo del retiro mínimo · no es saldo disponible");
   grossInput.addEventListener("input",calculation);
   $("payoutCreateButton")?.addEventListener("click",async()=>{
     const calc=calculation();
