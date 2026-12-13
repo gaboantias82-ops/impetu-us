@@ -1,6 +1,6 @@
 (() => {
   const byId=id=>document.getElementById(id);
-  const requestId=()=>{try{if(window.crypto&&typeof window.crypto.randomUUID==="function")return window.requestId();}catch(_){}return "impetu-"+Date.now().toString(36)+"-"+Math.random().toString(36).slice(2);};
+  const requestId=()=>{try{if(window.crypto&&typeof window.crypto.randomUUID==="function")return window.crypto.randomUUID();}catch(_){}return "impetu-"+Date.now().toString(36)+"-"+Math.random().toString(36).slice(2);};
   const tg = window.Telegram && window.Telegram.WebApp;
   if (tg) {
     tg.ready(); tg.expand();
