@@ -121,12 +121,14 @@
   let selectedJob=null, selectedTask=null, running=false, remaining=15, workInterval=null, targetTimeout=null, hits=0, gameErrors=0, gameStartedAt=0, gameCombo=0, gameBestCombo=0;
   const empireCatalog=[{"id":"foodcart","name":"Puesto gastronómico","price":180,"income":8},{"id":"delivery","name":"Mensajería express","price":250,"income":10},{"id":"cafe","name":"Cafetería urbana","price":300,"income":15},{"id":"garage","name":"Taller mecánico","price":450,"income":24},{"id":"studio","name":"Agencia digital","price":600,"income":32},{"id":"gym","name":"Gimnasio premium","price":800,"income":42},{"id":"fashion","name":"Marca de moda","price":1000,"income":55},{"id":"restaurant","name":"Restaurante de lujo","price":1300,"income":70},{"id":"realty","name":"Inmobiliaria","price":1700,"income":90},{"id":"tech","name":"Laboratorio tecnológico","price":2200,"income":115},{"id":"hotel","name":"Hotel boutique","price":2800,"income":145},{"id":"tower","name":"Torre corporativa","price":3500,"income":180}];
   if(!demo.empireOwned||typeof demo.empireOwned!=="object")demo.empireOwned={};
+  if(!demo.empireOperations||typeof demo.empireOperations!=="object")demo.empireOperations={};
+  if(!Number.isFinite(demo.empirePendingUS))demo.empirePendingUS=0;
   if(!Number.isFinite(demo.empireLastClaim))demo.empireLastClaim=Date.now();
   function empireTotals(){
     const owned=empireCatalog.filter(b=>(demo.empireOwned[b.id]||0)>0);
-    const income=owned.reduce((sum,b)=>sum+b.income*(demo.empireOwned[b.id]||0),0);
-    const elapsed=Math.max(0,Math.min(86400000,Date.now()-demo.empireLastClaim));
-    return {owned,income,pending:Math.floor(income*elapsed/3600000)};
+    const active=owned.filter(b=>demo.empireOperations?.[b.id]?.active);
+    const income=active.reduce((sum,b)=>sum+b.income*(demo.empireOwned[b.id]||0),0);
+    return {owned,active,income,pending:Number(demo.empirePendingUS||0)};
   }
   function renderEmpire(){
     if(!byId("businessGrid"))return;
@@ -146,7 +148,31 @@
       button.dataset.empireAction=level>0?(level>=5?"max":"upgrade"):"buy";
       button.textContent=level===0?"ADQUIRIR · "+b.price+" US":level>=5?"NIVEL MÁXIMO ✓":"MEJORAR · "+Math.round(b.price*(.55+level*.3))+" US";
       button.disabled=level>=5;
+      let operation=card.querySelector("[data-empire-toggle]");
+      if(!operation){
+        operation=document.createElement("button");
+        operation.type="button";
+        operation.className="empire-operation-toggle";
+        operation.dataset.empireToggle=b.id;
+        button.insertAdjacentElement("afterend",operation);
+      }
+      let operationStatus=card.querySelector("[data-empire-operation-status]");
+      if(!operationStatus){
+        operationStatus=document.createElement("small");
+        operationStatus.className="empire-operation-status";
+        operationStatus.dataset.empireOperationStatus=b.id;
+        operation.insertAdjacentElement("afterend",operationStatus);
+      }
+      const running=!!demo.empireOperations?.[b.id]?.active;
+      operation.textContent=level===0?"BLOQUEADO · ADQUIERE EL NEGOCIO":running?"APAGAR OPERACIÓN":"ENCENDER · "+level+" ⚡/H";
+      operation.disabled=level===0;
+      operation.classList.toggle("is-running",running);
+      operationStatus.textContent=level===0?"Primero debes adquirirlo.":running?"EN PRODUCCIÓN · "+(b.income*level)+" US/H":(demo.empireOperations?.[b.id]?.auto_paused?"PAUSADO POR FALTA DE ENERGÍA":"DETENIDO");
     });
+    const energy=Math.max(0,Math.min(100,Number(demo.energy||0)));
+    if(byId("empireEnergyValue"))byId("empireEnergyValue").textContent=energy+" / 100";
+    if(byId("empireEnergyBar"))byId("empireEnergyBar").style.width=energy+"%";
+    if(byId("empireActiveBusinesses"))byId("empireActiveBusinesses").textContent=totals.active.length?totals.active.length+" negocios en marcha · "+totals.income+" US por hora":"Ningún negocio está trabajando.";
   }
 
   const specialCatalog={sky:{name:"Torre del Horizonte",price:1800},mall:{name:"Centro Comercial",price:1200},airport:{name:"Aeropuerto Ímpetu",price:3000},lab:{name:"Complejo Tecnológico",price:2500}};
@@ -195,7 +221,7 @@
     try{localStorage.setItem(demoKey,JSON.stringify(demo));}catch(_){}
     if(serverReady && window.IMPETU_API){clearTimeout(progressTimer);progressTimer=setTimeout(async()=>{try{await window.IMPETU_API("save_progress",{xp:demo.xp||0,streak:demo.streak||0,bestStreak:demo.bestStreak||0,bestScore:demo.bestScore||0,badges:demo.badges||[],completed:(demo.completed||[]).slice(-100),history:(demo.history||[]).slice(-100),lastWorkDate:demo.lastWorkDate||"",dailyDate:demo.dailyDate||"",dailyDone:!!demo.dailyDone,localAlliance:demo.localAlliance||null});}catch(error){console.warn("No se pudo guardar el progreso:",error);}},350);}
   }
-  function applyServerState(data){if(!data)return;demo.balance=Number(data.balance_us??demo.balance);demo.energy=Number(data.energy??demo.energy);if(data.state_data&&typeof data.state_data==="object")Object.assign(demo,data.state_data);demo.marketListings=[];demo.empireOwned=data.state_data?.empireOwned||{};demo.specialOwned=data.state_data?.specialOwned||{};demo.empireMissions=data.state_data?.empireMissions||{};demo.expansionEventClaimed=!!data.state_data?.expansionEventClaimed;demo.empireLastClaim=data.state_data?.empireLastClaim?new Date(data.state_data.empireLastClaim).getTime():Date.now();demo.marketInventory=data.state_data?.marketInventory||{};demo.marketRewards=data.state_data?.marketRewards||{};demo.marketStyle=data.state_data?.marketStyle||"imperial";demo.marketEvolvedItems=data.state_data?.marketEvolvedItems||[];demo.marketEvolvedItems.forEach(item=>{if(item&&item.id&&!marketCatalog.some(existing=>existing.id===item.id))marketCatalog.push(item);});if(Number.isFinite(Number(data.xp)))demo.xp=Number(data.xp);if(Number.isFinite(Number(data.streak)))demo.streak=Number(data.streak);if(Number.isFinite(Number(data.best_streak)))demo.bestStreak=Number(data.best_streak);if(Number.isFinite(Number(data.best_score)))demo.bestScore=Number(data.best_score);if(data.daily_date)demo.dailyDate=String(data.daily_date);if(typeof data.daily_done==="boolean")demo.dailyDone=data.daily_done;if(data.last_work_date)demo.lastWorkDate=String(data.last_work_date);if(data.state_data){demo.completed=Array.isArray(data.state_data.completed)?data.state_data.completed:[];demo.history=Array.isArray(data.state_data.history)?data.state_data.history:[];demo.badges=Array.isArray(data.state_data.badges)?data.state_data.badges:[];}try{localStorage.setItem(demoKey,JSON.stringify(demo));}catch(_){}renderDemo();renderProfile();}
+  function applyServerState(data){if(!data)return;demo.balance=Number(data.balance_us??demo.balance);demo.energy=Number(data.energy??demo.energy);if(data.state_data&&typeof data.state_data==="object")Object.assign(demo,data.state_data);demo.marketListings=[];demo.empireOwned=data.state_data?.empireOwned||{};demo.specialOwned=data.state_data?.specialOwned||{};demo.empireMissions=data.state_data?.empireMissions||{};demo.expansionEventClaimed=!!data.state_data?.expansionEventClaimed;demo.empireLastClaim=data.state_data?.empireLastClaim?new Date(data.state_data.empireLastClaim).getTime():Date.now();demo.empireOperations=data.state_data?.empireOperations||{};demo.empirePendingUS=Number(data.state_data?.empirePendingUS||0);demo.marketInventory=data.state_data?.marketInventory||{};demo.marketRewards=data.state_data?.marketRewards||{};demo.marketStyle=data.state_data?.marketStyle||"imperial";demo.marketEvolvedItems=data.state_data?.marketEvolvedItems||[];demo.marketEvolvedItems.forEach(item=>{if(item&&item.id&&!marketCatalog.some(existing=>existing.id===item.id))marketCatalog.push(item);});if(Number.isFinite(Number(data.xp)))demo.xp=Number(data.xp);if(Number.isFinite(Number(data.streak)))demo.streak=Number(data.streak);if(Number.isFinite(Number(data.best_streak)))demo.bestStreak=Number(data.best_streak);if(Number.isFinite(Number(data.best_score)))demo.bestScore=Number(data.best_score);if(data.daily_date)demo.dailyDate=String(data.daily_date);if(typeof data.daily_done==="boolean")demo.dailyDone=data.daily_done;if(data.last_work_date)demo.lastWorkDate=String(data.last_work_date);if(data.state_data){demo.completed=Array.isArray(data.state_data.completed)?data.state_data.completed:[];demo.history=Array.isArray(data.state_data.history)?data.state_data.history:[];demo.badges=Array.isArray(data.state_data.badges)?data.state_data.badges:[];}try{localStorage.setItem(demoKey,JSON.stringify(demo));}catch(_){}renderDemo();renderProfile();}
   let profileData=null, profileBusy=false;
   function renderProfile(){
     const user=window.Telegram?.WebApp?.initDataUnsafe?.user||{};
@@ -379,6 +405,9 @@
     syncDaily();
     if(byId("balance")) byId("balance").textContent=String(demo.balance);
     if(byId("workEnergyValue")) byId("workEnergyValue").textContent=String(demo.energy);
+    if(byId("energyCurrent"))byId("energyCurrent").textContent=String(demo.energy);
+    if(byId("energyLabel"))byId("energyLabel").textContent=demo.energy+" / 100";
+    if(byId("energyBar"))byId("energyBar").style.width=Math.max(0,Math.min(100,Number(demo.energy||0)))+"%";
     if(byId("workCompletedCount")) byId("workCompletedCount").textContent=demo.completed.length+" COMPLETADAS";
     const level=Math.floor((demo.xp||0)/100)+1, levelXp=(demo.xp||0)%100, rank=level<4?"PRINCIPIANTE":level<8?"AVANZADO":"MAESTRO";
     if(byId("workLevelValue"))byId("workLevelValue").textContent="NIVEL "+level+" · "+rank;
@@ -819,7 +848,9 @@
   });
   renderDemo();
   renderMissions();
-  byId("businessGrid")?.addEventListener("click",event=>{
+  byId("businessGrid")?.addEventListener("click",async event=>{
+    const toggle=event.target.closest("[data-empire-toggle]");
+    if(toggle&&!toggle.disabled){const id=toggle.dataset.empireToggle;const result=await runEconomyAction("empire_toggle",{id});if(result){notify(result.active?"Operación iniciada. Consumirá energía por hora.":"Operación detenida.");renderDemo();}return;}
     const button=event.target.closest("[data-empire-action]");if(!button||button.disabled)return;
     handleEmpireAction(button.dataset.empireAction,button.dataset.empireId);
   });
@@ -832,7 +863,7 @@
   byId("eventClaim")?.addEventListener("click",async()=>{if(demo.expansionEventClaimed)return;const result=await runEconomyAction("event_claim");if(result)notify("Evento completado: +"+result.amount+" US.");});
 
     byId("empireCollectButton")?.addEventListener("click",async()=>{
-    const result=await runEconomyAction("business_collect");if(result)notify("Has cobrado "+result.amount+" US de tus empresas.");
+    const result=await runEconomyAction("empire_collect");if(result)notify(result.amount>0?"Has cobrado "+result.amount+" US de tus empresas.":"Todavía no hay ingresos acumulados.");
   });
   document.querySelectorAll("[data-mission]").forEach(button=>button.addEventListener("click",()=>notify(button.dataset.mission+": este objetivo aún no tiene validación activa.")));
   document.querySelectorAll("[data-reward]").forEach(button=>button.addEventListener("click",()=>notify("Esta campaña solo podrá activarse cuando su presupuesto esté confirmado y reservado.")));
