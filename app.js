@@ -164,7 +164,7 @@
         operation.insertAdjacentElement("afterend",operationStatus);
       }
       const running=!!demo.empireOperations?.[b.id]?.active;
-      operation.textContent=level===0?"BLOQUEADO · ADQUIERE EL NEGOCIO":running?"APAGAR OPERACIÓN":"ENCENDER · "+level+" ⚡/H";
+      operation.textContent=level===0?"BLOQUEADO · ADQUIERE EL NEGOCIO":running?"APAGAR OPERACIÓN":"ENCENDER · "+(15*level)+" ⚡/H";
       operation.disabled=level===0;
       operation.classList.toggle("is-running",running);
       operationStatus.textContent=level===0?"Primero debes adquirirlo.":running?"EN PRODUCCIÓN · "+(b.income*level)+" US/H":(demo.empireOperations?.[b.id]?.auto_paused?"PAUSADO POR FALTA DE ENERGÍA":"DETENIDO");
