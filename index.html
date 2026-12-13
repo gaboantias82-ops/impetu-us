@@ -162,6 +162,7 @@
           <div><small>PRODUCCIÓN TOTAL</small><strong id="empireIncome">0 US/h</strong></div>
           <button id="empireCollectButton" type="button">COBRAR INGRESOS <span id="empirePending">0 US</span></button>
         </div>
+        <p class="empire-production-note" id="empireNextProduction" aria-live="polite">Activa un negocio para iniciar su ciclo de producción.</p>
         <div class="empire-section-title"><div><small>ELIGE TU PRÓXIMA INVERSIÓN</small><h3>Oportunidades de negocio</h3></div><span>12 EMPRESAS</span></div>
         <div class="business-grid empire-grid" id="businessGrid"><article class="business-card empire-card" data-empire-card="foodcart">
 <div class="business-art empire-art food-art"><span>🥙</span><i></i><i></i><i></i><small class="empire-art-label">ÍMPETU</small></div>
@@ -391,6 +392,13 @@
         <div class="social-card social-leaderboard"><div class="section-heading"><div><small>LOS MEJORES DEL UNIVERSO ÍMPETU</small><h3>Clasificación global</h3></div><button id="refreshLeaderboard" type="button">ACTUALIZAR</button></div><div id="leaderboardRows" class="social-table"><p>Consultando clasificación del servidor…</p></div></div>
         <div class="social-card social-market"><div class="section-heading"><div><small>INTERCAMBIO ENTRE JUGADORES</small><h3>Mercado global</h3></div><span class="phase-tag">5% COMISIÓN</span></div><p>Publica un artículo de tu inventario y fija un precio en US. Al venderse, el artículo pasa al comprador y el vendedor recibe el 95% del precio.</p><div class="social-market-form"><select id="marketItemSelect"><option value="">Selecciona un artículo de tu colección</option></select><input id="marketPriceInput" type="number" min="1" max="1000000000" step="1" placeholder="Precio en US"><button id="publishMarketItem" type="button">PUBLICAR</button></div><h4>Publicaciones disponibles</h4><div id="globalMarketListings"><p>Consultando mercado…</p></div><h4>Mis publicaciones</h4><div id="myMarketListings"><p>No tienes publicaciones activas.</p></div></div>
         <p class="social-footnote">La clasificación ordena por XP y luego por saldo US del juego. El mercado utiliza US para intercambios internos. La equivalencia vigente es 1.000 US = 1 USDT y se aplica al cálculo de retiros; las publicaciones reservan el artículo hasta que se venda o se retire.</p>
+        <button class="back-home" data-action="inicio">← VOLVER AL INICIO</button>
+      </section>
+
+      <section class="section-block market-view panel" id="marketView" hidden>
+        <div class="section-heading"><div><p class="eyebrow">ECONOMÍA ENTRE JUGADORES</p><h2>Mercado Ímpetu</h2></div><span class="phase-tag">CATÁLOGO · COLECCIÓN · COMERCIO</span></div>
+        <p class="tab-intro">Explora artículos coleccionables, administra tu inventario y consulta publicaciones de otros jugadores. Los intercambios se registran en el servidor.</p>
+        <div id="marketMount"></div>
         <button class="back-home" data-action="inicio">← VOLVER AL INICIO</button>
       </section>
 
