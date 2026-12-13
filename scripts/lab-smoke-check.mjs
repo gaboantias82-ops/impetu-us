@@ -61,6 +61,17 @@ for (const file of scripts) {
 }
 if (!process.exitCode) pass("Archivos JavaScript principales localizados");
 
+const appSource = read("app.js");
+const withdrawalSource = read("withdrawals.js");
+if (!appSource.includes('dispatchEvent(new Event("impetu:withdrawals-open"))')) {
+  fail("La navegación no notifica la apertura de Retiros");
+}
+if (!withdrawalSource.includes('window.addEventListener("impetu:withdrawals-open"') ||
+    !withdrawalSource.includes("!accountReady || !withdrawalsOpened")) {
+  fail("Retiros no está protegido para esperar autenticación y apertura explícita");
+}
+if (!process.exitCode) pass("Retiros carga datos solo después de autenticación y apertura");
+
 if (process.exitCode) {
   console.error("Laboratorio: smoke checks fallidos. No aprobar ni desplegar.");
 } else {
