@@ -71,6 +71,10 @@ if (!withdrawalSource.includes('window.addEventListener("impetu:withdrawals-open
   fail("Retiros no está protegido para esperar autenticación y apertura explícita");
 }
 if (!process.exitCode) pass("Retiros carga datos solo después de autenticación y apertura");
+if (!appSource.includes('if(views.negocios && !views.negocios.hidden) renderEmpire();')) {
+  fail("El renderizado del Imperio debe limitarse a su panel visible");
+}
+if (!process.exitCode) pass("El Imperio evita renderizado pesado mientras permanece cerrado");
 
 if (process.exitCode) {
   console.error("Laboratorio: smoke checks fallidos. No aprobar ni desplegar.");
