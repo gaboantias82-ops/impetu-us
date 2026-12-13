@@ -1,22 +1,27 @@
 (() => {
   const key = "impetu_open_cycle_diag_v1";
-  let d = {count: 0, previous: "sin registro", phase: "documento cargado"};
+  let previous = "sin registro";
+  let count = 1;
   try {
     const old = JSON.parse(localStorage.getItem(key) || "null");
-    if (old) d = {...d, ...old, previous: old.phase || "sin registro"};
-    d.count = Number(d.count || 0) + 1;
-    d.phase = "documento cargado";
-    localStorage.setItem(key, JSON.stringify(d));
+    if (old) {
+      previous = old.phase || "sin registro";
+      count = Number(old.count || 0) + 1;
+    }
   } catch (_) {}
   const banner = document.createElement("div");
   banner.id = "impetu-cycle-diagnostic";
-  banner.textContent = "PRUEBA " + d.count + " · ANTERIOR: " + d.previous + " · ACTUAL: documento cargado";
-  banner.style.cssText = "position:fixed;z-index:2147483647;top:8px;left:8px;right:8px;padding:10px;background:#21152f;color:white;border:2px solid #d6b45b;border-radius:10px;font:600 12px system-ui;overflow-wrap:anywhere";
+  banner.style.cssText = "position:fixed;z-index:2147483647;top:8px;left:8px;right:8px;padding:10px;background:#21152f;color:white;border:2px solid #d6b45b;border-radius:10px;font:600 12px/1.45 system-ui,sans-serif;overflow-wrap:anywhere;box-shadow:0 3px 14px rgba(0,0,0,.35)";
   const mount = () => { if (!document.getElementById(banner.id) && document.body) document.body.appendChild(banner); };
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", mount, {once:true}); else mount();
-  window.addEventListener("error", () => { banner.textContent = "PRUEBA " + d.count + " · ERROR DE JAVASCRIPT"; });
-  window.addEventListener("unhandledrejection", () => { banner.textContent = "PRUEBA " + d.count + " · PROMESA RECHAZADA"; });
+  window.__IMPETU_DIAG_BANNER__ = (phase) => {
+    banner.textContent = "PRUEBA " + count + " · ANTERIOR: " + previous + " · ACTUAL: " + phase;
+  };
+  window.__IMPETU_DIAG_BANNER__("documento cargado");
+  window.addEventListener("error", () => window.__IMPETU_DIAG_BANNER__("error de JavaScript"));
+  window.addEventListener("unhandledrejection", () => window.__IMPETU_DIAG_BANNER__("promesa rechazada"));
 })();
+
 (() => {
   const status = document.querySelector(".profile-entry-label small");
   const setStatus = (message) => { if (status) status.textContent = message; };
@@ -39,6 +44,7 @@
     diagnostic.phase = phase;
     diagnostic.updatedAt = Date.now();
     try { localStorage.setItem(diagnosticKey, JSON.stringify(diagnostic)); } catch (_) {}
+    window.__IMPETU_DIAG_BANNER__?.(phase);
     console.info("[ÍMPETU ciclo]", diagnostic.count, phase);
   };
   const nativeSetStatus = setStatus;
