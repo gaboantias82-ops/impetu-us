@@ -118,6 +118,11 @@
           </div>
           <div class="empire-rank-progress"><div><span>PROGRESO AL SIGUIENTE RANGO</span><b id="empireRankProgressText">0%</b></div><div class="rank-track"><i id="empireRankProgress"></i></div></div>
         </section>
+        <section class="empire-energy-panel panel" aria-label="Energía del imperio">
+          <div><small>ENERGÍA OPERATIVA</small><strong id="empireEnergyValue">100 / 100</strong><p id="empireActiveBusinesses">Ningún negocio está trabajando.</p></div>
+          <div class="empire-energy-track"><i id="empireEnergyBar"></i></div>
+          <span>1 ENERGÍA / HORA POR NIVEL ACTIVO</span>
+        </section>
         <section class="empire-city-panel panel">
           <div class="empire-subhead"><div><p class="eyebrow">MAPA URBANO INTERACTIVO</p><h3>Ciudad Ímpetu</h3><p>Selecciona un distrito para administrar sus negocios.</p></div><span class="city-level" id="cityStage">ETAPA 01 · FUNDACIÓN</span></div>
           <div class="empire-interactive-city" id="empireCity">
@@ -204,11 +209,11 @@
         </div>
         <p class="energy-intro">Tu energía te permite trabajar, cumplir misiones y participar en actividades. Adminístrala con estrategia.</p>
         <div class="energy-main">
-          <div class="energy-orb"><span>⚡</span><strong>100</strong><small>ENERGÍA LIBRE</small></div>
+          <div class="energy-orb"><span>⚡</span><strong id="energyCurrent">100</strong><small>ENERGÍA LIBRE</small></div>
           <div class="energy-details">
-            <div class="energy-label"><span>RESERVA GRATUITA</span><strong>100 / 100</strong></div>
-            <div class="energy-track"><span></span></div>
-            <p>Recuperación automática propuesta: <b>+10 puntos por hora</b>, hasta alcanzar el máximo.</p>
+            <div class="energy-label"><span>RESERVA GRATUITA</span><strong id="energyLabel">100 / 100</strong></div>
+            <div class="energy-track"><span id="energyBar"></span></div>
+            <p>Recuperación automática: <b>+12 puntos por hora</b>, hasta alcanzar el máximo.</p>
             <span class="energy-demo">ENERGÍA DE TU CUENTA</span>
           </div>
         </div>
@@ -219,7 +224,7 @@
         </div>
         <div class="energy-rules">
           <h3>Cómo funcionará</h3>
-          <div><span>↗</span><p><b>Regeneración gratuita</b><small>+10 puntos cada hora, hasta 100.</small></p></div>
+          <div><span>↗</span><p><b>Regeneración gratuita</b><small>+12 puntos por hora, hasta 100.</small></p></div>
           <div><span>◈</span><p><b>Reserva independiente</b><small>La energía recargada no se pierde si tu barra gratuita está llena.</small></p></div>
           <div><span>⚖</span><p><b>Juego equilibrado</b><small>Las compras serán opcionales; podrás progresar sin pagar.</small></p></div>
         </div>
@@ -230,7 +235,7 @@
             <div class="energy-pack"><strong>+150</strong><small>ENERGÍA</small><span>No disponible</span></div>
             <div class="energy-pack"><strong>+300</strong><small>ENERGÍA</small><span>No disponible</span></div>
           </div>
-          <p class="energy-footnote">No hay pagos ni compras activas en esta versión. Los precios y las condiciones se definirán antes de habilitar cualquier recarga.</p>
+          <p class="energy-footnote">No hay pagos ni compras activas en esta versión. La compra con USDT por TRC20 y BEP20 se habilitará después de definir los precios y activar la verificación de cada pago. No envíes fondos hasta que aparezca una orden de compra confirmada.</p>
         </div>
         <button class="back-home" data-action="inicio">← VOLVER AL CENTRO DE OPERACIONES</button>
       </section>
@@ -342,7 +347,7 @@
         <button class="back-home" data-action="inicio">← VOLVER AL INICIO</button>
       </section>
       <section class="section-block withdrawals-view panel" id="withdrawalsView" hidden>
-        <div class="section-heading"><div><p class="eyebrow">ECONOMÍA · CONVERSIÓN Y TESORERÍA</p><h2>Retiros y cofres</h2></div><span class="phase-tag">RETIROS CON VERIFICACIÓN</span></div>
+        <div class="section-heading"><div><p class="eyebrow">ECONOMÍA · CONVERSIÓN Y TESORERÍA</p><h2>Retiros</h2></div><span class="phase-tag">RETIROS CON VERIFICACIÓN</span></div>
         <p class="tab-intro">ÍMPETU US mantiene dos conceptos separados: las monedas US para progresar dentro del juego y el módulo de conversión/retiros, que se habilitará cuando la tesorería y las verificaciones estén operativas.</p>
         <div class="balance-separation">
           <article><small>MONEDA DEL JUEGO</small><strong>US · saldo interno</strong><p>Se utiliza para inversiones, mejoras y progreso dentro de ÍMPETU US.</p><span>SALDO US · CONVERSIÓN SUJETA A CONDICIONES</span></article>
@@ -387,31 +392,7 @@
           <div><strong>HISTORIAL DE RETIROS</strong><div id="payoutPlayerHistory" class="missions-footnote">Inicia sesión desde Telegram para consultar tus solicitudes.</div></div>
         </section>
         <p class="missions-footnote">El importe bruto queda reservado de tu saldo US al crear la solicitud, antes de pagar el desbloqueo. La verificación en blockchain confirma únicamente el pago adicional del 10 % y no vuelve a descontar saldo US. La aprobación administrativa no transfiere fondos: los pagos se realizan manualmente y se registran con TXID.</p>
-        <div class="chest-store">
-          <div class="chest-store-heading"><div><small>TIENDA DE COFRES · 10 NIVELES</small><h3>Abre tu próximo impulso</h3><p>Cada cofre entrega la recompensa fija indicada en su nivel. La entrega quedará registrada en el historial de tu cuenta.</p></div><span class="chest-emblem">✦</span></div>
-          <div class="chest-disclosure"><strong>Probabilidad, transparencia y límite diario</strong><p>Cada jugador podrá adquirir como máximo 3 cofres en total por día, sin importar el nivel. El límite se reinicia cada día. Las recompensas son saldo interno US, no USDT ni dinero retirable automáticamente. Los cofres y sus pagos todavía no están habilitados.</p></div>
-          <div class="chest-grid">
-            <article class="chest-card"><small>COFRE NIVEL 1</small><h4>Iniciación</h4><strong class="chest-price">$1</strong><p>Recompensa fija<\/p><b>1.100 US<\/b><button type="button" disabled>NO DISPONIBLE</button></article>
-            <article class="chest-card"><small>COFRE NIVEL 2</small><h4>Impulso</h4><strong class="chest-price">$2</strong><p>Recompensa fija<\/p><b>1.200 US<\/b><button type="button" disabled>NO DISPONIBLE</button></article>
-            <article class="chest-card"><small>COFRE NIVEL 3</small><h4>Avance</h4><strong class="chest-price">$3</strong><p>Recompensa fija<\/p><b>1.300 US<\/b><button type="button" disabled>NO DISPONIBLE</button></article>
-            <article class="chest-card"><small>COFRE NIVEL 4</small><h4>Progreso</h4><strong class="chest-price">$4</strong><p>Recompensa fija<\/p><b>1.400 US<\/b><button type="button" disabled>NO DISPONIBLE</button></article>
-            <article class="chest-card"><small>COFRE NIVEL 5</small><h4>Expansión</h4><strong class="chest-price">$5</strong><p>Recompensa fija<\/p><b>1.500 US<\/b><button type="button" disabled>NO DISPONIBLE</button></article>
-            <article class="chest-card"><small>COFRE NIVEL 6</small><h4>Dominio</h4><strong class="chest-price">$6</strong><p>Recompensa fija<\/p><b>1.600 US<\/b><button type="button" disabled>NO DISPONIBLE</button></article>
-            <article class="chest-card"><small>COFRE NIVEL 7</small><h4>Élite</h4><strong class="chest-price">$7</strong><p>Recompensa fija<\/p><b>1.700 US<\/b><button type="button" disabled>NO DISPONIBLE</button></article>
-            <article class="chest-card"><small>COFRE NIVEL 8</small><h4>Supremo</h4><strong class="chest-price">$8</strong><p>Recompensa fija<\/p><b>1.800 US<\/b><button type="button" disabled>NO DISPONIBLE</button></article>
-            <article class="chest-card"><small>COFRE NIVEL 9</small><h4>Legendario</h4><strong class="chest-price">$9</strong><p>Recompensa fija<\/p><b>1.900 US<\/b><button type="button" disabled>NO DISPONIBLE</button></article>
-            <article class="chest-card chest-premium"><small>COFRE NIVEL 10</small><h4>ÍMPETU máximo</h4><strong class="chest-price">$10</strong><p>Recompensa fija<\/p><b>2.000 US<\/b><button type="button" disabled>NO DISPONIBLE</button></article>
-          </div>
-        </div>
-        <p class="missions-footnote">Esta tienda es una vista previa. No se aceptan pagos ni se entregan recompensas todavía. Antes de activar compras se integrará un proveedor de pago seguro, se validarán las transacciones en el servidor y se publicarán las condiciones completas de compra, probabilidades y reembolsos.</p>
-        <button class="back-home" data-action="inicio">← VOLVER AL INICIO</button>
-      </section>
-      
-      <section class="section-block market-view panel" id="marketView" hidden>
-        <div class="section-heading"><div><p class="eyebrow">CENTRO COMERCIAL · ÍMPETU</p><h2>Mercado Ímpetu</h2></div><span class="phase-tag">MERCADO DE JUGADORES</span></div>
-        <p class="tab-intro">Colecciona, evoluciona y comercia artículos. Las compras y publicaciones entre jugadores se registran en tu cuenta mediante el servidor.</p>
-        <div id="marketMount"></div>
-        <button class="back-home" data-action="inicio">← VOLVER AL INICIO</button>
+                <button class="back-home" data-action="inicio">← VOLVER AL INICIO</button>
       </section>
 
       <section class="section-block panel social-view" id="communityView" hidden>
