@@ -427,7 +427,8 @@
     if(byId("workTimer")) byId("workTimer").textContent=running?remaining+" s":(gameTimers[gameMode]||20)+" s";
     if(byId("arcadeEnergy")) byId("arcadeEnergy").textContent=selectedJob?workCatalog[selectedJob].energy:"—";
     if(byId("arcadeReward")) byId("arcadeReward").textContent=selectedJob?"+"+workCatalog[selectedJob].reward+" US":"—";
-    renderEmpire();
+    // El Imperio se dibuja solo cuando su panel está visible; evita trabajo DOM al iniciar.
+    if(views.negocios && !views.negocios.hidden) renderEmpire();
   }
 
   // Comunidad multijugador: todas las operaciones sociales usan la API autenticada del servidor.
