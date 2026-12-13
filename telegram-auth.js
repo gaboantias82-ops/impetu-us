@@ -16,12 +16,30 @@
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", mount, {once:true}); else mount();
   let currentPhase = "documento cargado";
   let lifecycleEvent = "sin evento";
+  let startupPhase = window.__IMPETU_STARTUP_PENDING__ || "esperando app.js";
+  const startupKey = "impetu_startup_diag_v1";
+  const startupStartedAt = performance.now ? performance.now() : Date.now();
   const paint = () => {
-    banner.textContent = "PRUEBA " + count + " · ANTERIOR: " + previous + " · ACTUAL: " + currentPhase + " · CICLO: " + lifecycleEvent;
+    banner.textContent = "PRUEBA " + count + " · ACTUAL: " + currentPhase + " · ARRANQUE: " + startupPhase + " · CICLO: " + lifecycleEvent;
   };
   window.__IMPETU_DIAG_BANNER__ = (phase) => { currentPhase = phase; paint(); };
   window.__IMPETU_DIAG_LIFECYCLE__ = (eventName) => { lifecycleEvent = eventName; paint(); };
+  window.__IMPETU_DIAG_STARTUP__ = (phase) => {
+    startupPhase = String(phase).slice(0, 70);
+    try {
+      localStorage.setItem(startupKey, JSON.stringify({ attempt: count, phase: startupPhase, elapsedMs: Math.round((performance.now ? performance.now() : Date.now()) - startupStartedAt), at: Date.now() }));
+    } catch (_) {}
+    console.info("[ÍMPETU arranque]", count, startupPhase);
+    paint();
+  };
+  window.__IMPETU_DIAG_STARTUP__(startupPhase);
   paint();
+  window.addEventListener("load", () => {
+    const entries = performance.getEntriesByType ? performance.getEntriesByType("resource") : [];
+    const slowest = entries.slice().sort((a,b)=>b.duration-a.duration).slice(0,5).map(x=>({name:String(x.name).split("/").slice(-1)[0].slice(0,48),duration:Math.round(x.duration)}));
+    try { localStorage.setItem("impetu_startup_resources_v1", JSON.stringify({attempt:count,resourceCount:entries.length,slowest,at:Date.now()})); } catch (_) {}
+    window.__IMPETU_DIAG_STARTUP__("recursos cargados · " + entries.length);
+  }, {once:true});
   window.addEventListener("error", () => window.__IMPETU_DIAG_BANNER__("error de JavaScript"));
   window.addEventListener("unhandledrejection", () => window.__IMPETU_DIAG_BANNER__("promesa rechazada"));
   window.addEventListener("pagehide", () => window.__IMPETU_DIAG_LIFECYCLE__("pagehide recibido"));
@@ -66,6 +84,7 @@
   const nativeSetStatus = setStatus;
   const setStatusWithDiagnostic = (message) => nativeSetStatus(diagnosticPrefix + message);
   markDiagnostic("telegram-auth iniciado");
+  window.__IMPETU_DIAG_STARTUP__?.("telegram-auth iniciado");
   window.addEventListener("pagehide", () => markLifecycle("pagehide recibido"));
   window.addEventListener("pageshow", (event) => markLifecycle(event.persisted ? "pageshow restaurado desde caché" : "pageshow inicial"));
   window.addEventListener("error", () => markDiagnostic("error de JavaScript"));
