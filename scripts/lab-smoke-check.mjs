@@ -1,0 +1,68 @@
+import fs from "node:fs";
+import path from "node:path";
+
+const root = process.cwd();
+const fail = (message) => {
+  console.error(`FAIL: ${message}`);
+  process.exitCode = 1;
+};
+const pass = (message) => console.log(`PASS: ${message}`);
+const read = (file) => fs.readFileSync(path.join(root, file), "utf8");
+
+const required = [
+  "index.html",
+  "style.css",
+  "app.js",
+  "telegram-auth.js",
+  "withdrawals.js",
+  "supabase-config.js",
+];
+for (const file of required) {
+  if (!fs.existsSync(path.join(root, file))) fail(`Falta archivo requerido: ${file}`);
+}
+if (process.exitCode) process.exit(1);
+pass("Archivos principales presentes");
+
+const html = read("index.html");
+const localScripts = [...html.matchAll(/<script\b[^>]*\bsrc=["']([^"']+)["'][^>]*>/gi)]
+  .map((match) => match[1])
+  .filter((src) => !/^(https?:)?\/\//i.test(src) && !src.startsWith("data:"));
+for (const src of localScripts) {
+  const localPath = decodeURIComponent(src.split("?")[0].replace(/^\.\//, ""));
+  if (!fs.existsSync(path.join(root, localPath))) fail(`Script local no encontrado: ${src}`);
+}
+const localStyles = [...html.matchAll(/<link\b[^>]*\bhref=["']([^"']+\.css(?:\?[^"']*)?)["'][^>]*>/gi)]
+  .map((match) => match[1])
+  .filter((href) => !/^(https?:)?\/\//i.test(href));
+for (const href of localStyles) {
+  const localPath = decodeURIComponent(href.split("?")[0].replace(/^\.\//, ""));
+  if (!fs.existsSync(path.join(root, localPath))) fail(`Hoja CSS local no encontrada: ${href}`);
+}
+if (!process.exitCode) pass("Referencias locales de scripts y estilos válidas");
+
+const config = read("supabase-config.js");
+if (!config.includes('environment: "production"') || !config.includes('environment: "staging"')) {
+  fail("La configuración debe distinguir producción y staging");
+}
+if (!config.includes("productionHosts.has(window.location.hostname)")) {
+  fail("La selección del entorno debe depender de una lista explícita de hosts de producción");
+}
+if (/service[_-]?role|TRONGRID_API_KEY|BSC_RPC_URL|PRIVATE_KEY/i.test(config)) {
+  fail("Se detectó una referencia a credenciales privadas en la configuración del navegador");
+}
+if (!process.exitCode) pass("Separación de entornos y comprobación básica de secretos");
+
+const scripts = ["app.js", "telegram-auth.js", "withdrawals.js", "supabase-config.js", "admin/treasury.js"];
+for (const file of scripts) {
+  if (!fs.existsSync(path.join(root, file))) {
+    if (file === "admin/treasury.js") continue;
+    fail(`No se puede revisar sintaxis: ${file}`);
+  }
+}
+if (!process.exitCode) pass("Archivos JavaScript principales localizados");
+
+if (process.exitCode) {
+  console.error("Laboratorio: smoke checks fallidos. No aprobar ni desplegar.");
+} else {
+  console.log("Laboratorio: smoke checks completados. Esto no sustituye las pruebas reales en Telegram.");
+}
