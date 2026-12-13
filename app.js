@@ -1,6 +1,7 @@
 (() => {
   const byId=id=>document.getElementById(id);
   const tg = window.Telegram && window.Telegram.WebApp;
+  const requestId = () => window.crypto?.randomUUID?.() || ("impetu-" + Date.now() + "-" + Math.random().toString(36).slice(2));
   if (tg) {
     tg.ready(); tg.expand();
     try {
@@ -174,6 +175,25 @@
     if(byId("empireEnergyValue"))byId("empireEnergyValue").textContent=energy+" / 100";
     if(byId("empireEnergyBar"))byId("empireEnergyBar").style.width=energy+"%";
     if(byId("empireActiveBusinesses"))byId("empireActiveBusinesses").textContent=totals.active.length?totals.active.length+" negocios en marcha · "+totals.income+" US por hora":"Ningún negocio está trabajando.";
+    const productionNote=byId("empireNextProduction");
+    if(productionNote){
+      const dueOperations=totals.active.map(b=>{
+        const raw=demo.empireOperations?.[b.id]?.last_processed_at;
+        const parsed=raw?Date.parse(raw):Date.now();
+        return {due:(Number.isFinite(parsed)?parsed:Date.now())+3600000,income:b.income*(demo.empireOwned[b.id]||0)};
+      }).sort((a,b)=>a.due-b.due);
+      if(!dueOperations.length) productionNote.textContent="Activa un negocio para iniciar su ciclo de producción.";
+      else {
+        const firstDue=dueOperations[0].due;
+        const nextIncome=dueOperations.filter(item=>item.due-firstDue<=60000).reduce((sum,item)=>sum+item.income,0);
+        const seconds=Math.max(0,Math.ceil((firstDue-Date.now())/1000));
+        const hours=Math.floor(seconds/3600),minutes=Math.floor((seconds%3600)/60),secs=seconds%60;
+        const remaining=hours?hours+" h "+minutes+" min":minutes+" min "+secs+" s";
+        productionNote.textContent=seconds===0
+          ?"Producción lista para acreditarse. El sistema actualizará los ingresos automáticamente."
+          :"Próxima acreditación estimada: +"+nextIncome+" US en "+remaining+". Los ingresos se acumulan al completar cada hora.";
+      }
+    }
   }
 
   const specialCatalog={sky:{name:"Torre del Horizonte",price:1800},mall:{name:"Centro Comercial",price:1200},airport:{name:"Aeropuerto Ímpetu",price:3000},lab:{name:"Complejo Tecnológico",price:2500}};
@@ -316,9 +336,20 @@
     if(note)note.textContent=serverReady?"Progreso sincronizado con tu cuenta. Las recompensas se acreditan una sola vez desde el servidor.":"Conecta tu cuenta desde Telegram para consultar y reclamar misiones.";
   }
   function setProfileStatus(value){const el=byId("profileSyncState");if(el)el.textContent=value;}
-  setInterval(async()=>{if(!serverReady||serverActionBusy)return;try{const state=await window.IMPETU_API("empire_status",{},crypto.randomUUID());applyServerState(state);if(profileData)profileData.energy=Number(state.energy??profileData.energy);if(views.perfil&&!views.perfil.hidden)renderProfile();}catch(error){console.warn("No se pudo actualizar la energía y producción del imperio:",error);}},60000);
-  async function runEconomyAction(action,payload={}){if(!serverReady||!window.IMPETU_API){notify("Verifica tu cuenta de Telegram para usar la billetera.");return null;}if(serverActionBusy){notify("Espera a que termine la operación anterior.");return null;}serverActionBusy=true;try{const data=await window.IMPETU_API(action,payload,crypto.randomUUID());applyServerState(data);saveDemo();renderProfile();if(views.perfil&&!views.perfil.hidden)refreshProfile(true);return data;}catch(error){notify(error.message||"No se pudo completar la operación.");return null;}finally{serverActionBusy=false;}}
-  window.addEventListener("impetu:account-ready",async()=>{try{await window.IMPETU_API("load");serverReady=true;const data=await window.IMPETU_API("empire_status",{},crypto.randomUUID());applyServerState(data);renderDemo();renderProfile();if(!views.comunidad.hidden)loadCommunity();if(!views.perfil.hidden)refreshProfile(true,data);notify("Billetera y energía del imperio sincronizadas.");}catch(error){console.error("Ímpetu wallet sync:",error);notify("No se pudo sincronizar la billetera. Reintenta abrir el juego.");}});
+  let empirePollBusy=false;
+  setInterval(async()=>{
+    if(!serverReady||serverActionBusy||empirePollBusy||document.visibilityState!=="visible"||!views.negocios||views.negocios.hidden)return;
+    empirePollBusy=true;
+    try{
+      const state=await window.IMPETU_API("empire_status",{},requestId());
+      applyServerState(state);
+      if(profileData)profileData.energy=Number(state.energy??profileData.energy);
+      if(views.perfil&&!views.perfil.hidden)renderProfile();
+    }catch(error){console.warn("No se pudo actualizar la energía y producción del imperio:",error);}
+    finally{empirePollBusy=false;}
+  },60000);
+  async function runEconomyAction(action,payload={}){if(!serverReady||!window.IMPETU_API){notify("Verifica tu cuenta de Telegram para usar la billetera.");return null;}if(serverActionBusy){notify("Espera a que termine la operación anterior.");return null;}serverActionBusy=true;try{const data=await window.IMPETU_API(action,payload,requestId());applyServerState(data);saveDemo();renderProfile();if(views.perfil&&!views.perfil.hidden)refreshProfile(true);return data;}catch(error){notify(error.message||"No se pudo completar la operación.");return null;}finally{serverActionBusy=false;}}
+  window.addEventListener("impetu:account-ready",async()=>{try{await window.IMPETU_API("load");serverReady=true;const data=await window.IMPETU_API("empire_status",{},requestId());applyServerState(data);renderDemo();renderProfile();if(!views.comunidad.hidden)loadCommunity();if(!views.perfil.hidden)refreshProfile(true,data);notify("Billetera y energía del imperio sincronizadas.");}catch(error){console.error("Ímpetu wallet sync:",error);notify("No se pudo sincronizar la billetera. Reintenta abrir el juego.");}});
   // MERCADO ÍMPETU · catálogo, colección, evolución y comercio conectado.
   const rarityOrder=["COMÚN","POCO COMÚN","RARO","ÉPICO","LEGENDARIO","MÍTICO","ÚNICO"];
   const rarityClass={"COMÚN":"common","POCO COMÚN":"uncommon","RARO":"rare","ÉPICO":"epic","LEGENDARIO":"legendary","MÍTICO":"mythic","ÚNICO":"unique"};
