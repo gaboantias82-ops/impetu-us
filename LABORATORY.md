@@ -41,7 +41,18 @@ El laboratorio es el único lugar donde se integran y prueban cambios antes de c
 6. Retiro/tesorería informativa y revisión de seguridad.
 7. Emblema y presentación, optimizados y cargados sin bloquear el arranque.
 
-## Estado inicial
-- IMPETU-012 permanece como versión estable confirmada por el propietario.
-- IMPETU-013 crea el laboratorio y sus puertas automáticas iniciales.
+## Estado actual del laboratorio
+- IMPETU-012 permanece como versión estable confirmada por el propietario, sin cambios.
+- Rama de laboratorio: `lab/impetu-013-laboratorio`.
+- Primeras optimizaciones aisladas implementadas:
+  - La sección Retiros no solicita datos al iniciar; espera autenticación y apertura explícita de la pestaña.
+  - El Imperio evita renderizar su DOM pesado mientras su panel permanece cerrado.
+  - La función `treasury-diagnostics` de staging permite el origen estable de preview del laboratorio (versión desplegada 4).
+- CI de laboratorio: sintaxis JavaScript y smoke checks automáticos; el último run registrado debe permanecer verde.
+- Supabase staging `impetu-us-pruebas`: `ACTIVE_HEALTHY`; Edge Functions `game-api`, `telegram-register`, `deposit-api` y `treasury-diagnostics` están activas. La función de diagnóstico de tesorería se desplegó solo en staging.
+- Las migraciones de staging incluyen el ajuste de regeneración de energía cada 5 minutos. No se aplicaron migraciones ni escrituras de prueba en producción.
+- Los previews usan la configuración de staging por exclusión explícita de los hosts de producción; verificar el entorno antes de cada prueba autenticada.
+- No se ha realizado todavía una prueba end-to-end desde un Mini App de Telegram de staging. La vista previa web no sustituye esa prueba.
+- Los avisos de Supabase sobre RLS sin políticas son informativos mientras no existan grants de tabla a `anon`/`authenticated`; los dos permisos EXECUTE observados corresponden a funciones trigger no `SECURITY DEFINER`. Revisar y endurecer en una migración separada, sin cambios improvisados.
+- No eliminar índices solo por aparecer como no utilizados en un entorno de pruebas con poco tráfico.
 - Ningún cambio funcional ni migración de base de datos se considera aprobado por el mero hecho de pasar CI.
