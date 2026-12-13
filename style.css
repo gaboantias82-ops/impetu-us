@@ -1129,3 +1129,9 @@ button:focus-visible{outline:2px solid #80e5ff;outline-offset:3px}
 .empire-operation-status{display:block;margin:6px 0 0;color:#aaa2bd;font-size:9px;letter-spacing:.55px}
 .energy-track span{display:block;width:100%;height:100%;border-radius:99px;background:linear-gradient(90deg,#8e65d8,#e5c16a);transition:width .25s}
 @media(max-width:480px){.empire-energy-panel{grid-template-columns:1fr}.empire-energy-panel>span{grid-column:auto}}
+
+
+/* ÍMPETU-004 · claridad del ciclo de producción empresarial */
+.empire-production-note{margin:12px 0 20px;padding:12px 14px;border:1px solid rgba(155,133,255,.22);border-radius:12px;background:linear-gradient(110deg,rgba(119,91,190,.12),rgba(217,173,88,.06));color:#d9d2ed;font-size:11px;line-height:1.55}
+.empire-production-note::before{content:"◷";display:inline-block;margin-right:8px;color:var(--gold2);font-weight:800}
+@media(max-width:480px){.empire-production-note{font-size:10px;padding:11px 12px}}
