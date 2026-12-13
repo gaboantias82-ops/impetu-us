@@ -1137,3 +1137,31 @@ button:focus-visible{outline:2px solid #80e5ff;outline-offset:3px}
 .empire-production-note{margin:12px 0 20px;padding:12px 14px;border:1px solid rgba(155,133,255,.22);border-radius:12px;background:linear-gradient(110deg,rgba(119,91,190,.12),rgba(217,173,88,.06));color:#d9d2ed;font-size:11px;line-height:1.55}
 .empire-production-note::before{content:"◷";display:inline-block;margin-right:8px;color:var(--gold2);font-weight:800}
 @media(max-width:480px){.empire-production-note{font-size:10px;padding:11px 12px}}
+
+/* ÍMPETU-005 · modo de compatibilidad para Telegram Android y equipos de memoria limitada */
+@media (max-width: 700px) {
+  html, body { scroll-behavior: auto !important; }
+  *, *::before, *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.08s !important;
+    scroll-behavior: auto !important;
+  }
+  .empire-city-orbit, .empire-city-sun, .empire-city-grid,
+  .empire-skyline, .empire-city-beacon, .city-scanline,
+  .mk-item-art::before, .mk-item-art::after {
+    animation: none !important;
+    filter: none !important;
+  }
+  .app-shell, .panel, .empire-command, .empire-energy-panel,
+  .empire-city-panel, .empire-event, .empire-alliance,
+  .business-card, .special-building, .mk-panel, .mk-item {
+    backdrop-filter: none !important;
+    -webkit-backdrop-filter: none !important;
+    box-shadow: none !important;
+  }
+  .empire-city-scene, .empire-interactive-city { transform: none !important; }
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; }
+}

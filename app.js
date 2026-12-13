@@ -3,7 +3,9 @@
   const tg = window.Telegram && window.Telegram.WebApp;
   const requestId = () => window.crypto?.randomUUID?.() || ("impetu-" + Date.now() + "-" + Math.random().toString(36).slice(2));
   if (tg) {
-    tg.ready(); tg.expand();
+    // Telegram Android WebViews antiguos pueden cerrarse al forzar el cambio de viewport.
+    // Marcamos la Mini App como lista y dejamos que Telegram gestione la altura.
+    try { tg.ready(); } catch (error) { console.warn("Telegram ready no disponible:", error); }
     try {
       const user = tg.initDataUnsafe && tg.initDataUnsafe.user;
       if (user) {
@@ -18,11 +20,23 @@
   const toast = document.getElementById("toast");
   let toastTimer;
   function notify(message) {
-    if (!toast) return;
-    toast.textContent=String(message ?? ""); toast.classList.add("show"); clearTimeout(toastTimer);
-    toastTimer=setTimeout(()=>toast.classList.remove("show"),2600);
-    try { if(tg && tg.HapticFeedback) tg.HapticFeedback.impactOccurred("light"); } catch (_) {}
+    if (toast) {
+      toast.textContent=String(message ?? "");
+      toast.classList.add("show");
+      if(toastTimer) clearTimeout(toastTimer);
+      toastTimer=setTimeout(()=>toast.classList.remove("show"),2200);
+    }
+    try { if(tg && tg.HapticFeedback?.impactOccurred) tg.HapticFeedback.impactOccurred("light"); } catch (_) {}
   }
+  // Captura fallos de interfaz para que un error aislado no deje el juego en blanco.
+  window.addEventListener("error", event => {
+    console.error("ÍMPETU interfaz:", event.error || event.message);
+    notify("Se produjo un error de pantalla. Puedes continuar o volver a Inicio.");
+  });
+  window.addEventListener("unhandledrejection", event => {
+    console.error("ÍMPETU operación:", event.reason);
+    notify("Una operación no pudo completarse. Tu cuenta permanece protegida.");
+  });
   const views = {
     inicio: null,
     trabajar: document.getElementById("workView"),
@@ -89,10 +103,10 @@
     if(action==="perfil"){renderProfile();refreshProfile(true);}if(action==="misiones"){renderMissions();}
     if(action==="perfil") completeOnboardingStep("profile");
     if(action==="mercado") completeOnboardingStep("market");
-    if(view) {
-      if(tg) window.scrollTo({top:Math.max(0,view.getBoundingClientRect().top+window.scrollY-12),behavior:"auto"});
-      else view.scrollIntoView({behavior:"smooth",block:"start"});
-    } else if(action==="inicio") window.scrollTo({top:0,behavior:tg?"auto":"smooth"});
+    // Evita scrollTo/animaciones programáticas dentro del WebView de Telegram.
+    // El panel visible cambia sin forzar un resize ni desplazar el viewport nativo.
+    if(view && !tg) view.scrollIntoView({behavior:"auto",block:"start"});
+    else if(action==="inicio" && !tg) window.scrollTo({top:0,behavior:"auto"});
     const messages={
       inicio:"Estás en Inicio.",
       trabajar:"Centro de Trabajo.",
