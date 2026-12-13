@@ -82,6 +82,7 @@
       item.classList.toggle("active", key === action || (action === "negocios" && key === "negocios"));
     });
     const view=views[action];
+    if(action==="retiros") window.dispatchEvent(new Event("impetu:withdrawals-open"));
     if(action==="negocios")renderDemo();
     if(action==="mercado")renderMarket();
     if(action==="comunidad")loadCommunity();
