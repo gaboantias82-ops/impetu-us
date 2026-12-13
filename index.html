@@ -324,7 +324,7 @@
         <button class="back-home" data-action="inicio">← VOLVER AL INICIO</button>
       </section>
 
-      <div class="notice" data-home-content><span>ⓘ</span><p>Tu progreso y saldo US se sincronizan con tu cuenta. El saldo elegible podrá convertirse a USDT cuando se habilite el sistema y se cumplan sus condiciones.</p></div>
+      <div class="notice" data-home-content><span>ⓘ</span><p>Tu saldo muestra también su equivalencia vigente: 1.000 US = 1 USDT. La equivalencia se aplica al cálculo de retiros; no representa una transferencia ni un saldo USDT separado.</p></div>
 
       <section class="section-block rewards-view panel" id="rewardsView" hidden>
         <div class="section-heading"><div><p class="eyebrow">PREMIOS Y LOGROS</p><h2>Centro de recompensas</h2></div><span class="phase-tag">LOGROS Y RECOMPENSAS</span></div>
@@ -334,13 +334,13 @@
       </section>
       <section class="section-block withdrawals-view panel" id="withdrawalsView" hidden>
         <div class="section-heading"><div><p class="eyebrow">ECONOMÍA · CONVERSIÓN Y TESORERÍA</p><h2>Retiros</h2></div><span class="phase-tag">RETIROS CON VERIFICACIÓN</span></div>
-        <p class="tab-intro">ÍMPETU US mantiene dos conceptos separados: las monedas US para progresar dentro del juego y el módulo de conversión/retiros, que se habilitará cuando la tesorería y las verificaciones estén operativas.</p>
+        <p class="tab-intro">La equivalencia de conversión está activa: 1.000 US = 1 USDT. Se aplica al cálculo del importe bruto de retiro; los pagos siguen sujetos a validación, disponibilidad de tesorería y procesamiento manual.</p>
         <div class="balance-separation">
-          <article><small>MONEDA DEL JUEGO</small><strong>US · saldo interno</strong><p>Se utiliza para inversiones, mejoras y progreso dentro de ÍMPETU US.</p><span>SALDO US · CONVERSIÓN SUJETA A CONDICIONES</span></article>
-          <article><small>CONVERSIÓN DE REFERENCIA</small><strong>1.000 US = 1 USDT</strong><p>Conversión prevista sobre saldo elegible. Retiro mínimo: 10 USDT brutos.</p><span>NO ACTIVADO TODAVÍA</span></article>
+          <article><small>MONEDA DEL JUEGO</small><strong>US · saldo interno</strong><p>Se utiliza para inversiones, mejoras y progreso dentro de ÍMPETU US.</p><span>SALDO DEL JUEGO · EQUIVALENCIA USDT INFORMADA</span></article>
+          <article><small>CONVERSIÓN ACTIVA</small><strong>1.000 US = 1 USDT</strong><p>Equivalencia aplicada al cálculo de retiros. Mínimo: 10 USDT brutos (10.000 US).</p><span>ACTIVA · RETIROS CON VALIDACIÓN</span></article>
         </div>
         <div class="withdrawal-preview">
-          <div><span class="holo-icon">⇧</span><div><small>RETIROS EN USDT</small><h3>Redes disponibles previstas</h3><p>El jugador podrá elegir una red para recibir su retiro en su propia dirección de billetera:</p><p><b>USDT · BEP20 (BNB Smart Chain)</b><br><b>USDT · TRC20 (TRON)</b></p></div></div>
+          <div><span class="holo-icon">⇧</span><div><small>RETIROS EN USDT</small><h3>Redes admitidas para retiros</h3><p>El jugador podrá elegir una red para recibir su retiro en su propia dirección de billetera:</p><p><b>USDT · BEP20 (BNB Smart Chain)</b><br><b>USDT · TRC20 (TRON)</b></p></div></div>
           <div class="withdrawal-status" id="withdrawalTreasuryStatus">SOLICITUDES CON VALIDACIÓN · PAGO MANUAL</div>
         </div>
         <div class="chest-disclosure withdrawal-fee-disclosure">
@@ -390,7 +390,7 @@
         </div>
         <div class="social-card social-leaderboard"><div class="section-heading"><div><small>LOS MEJORES DEL UNIVERSO ÍMPETU</small><h3>Clasificación global</h3></div><button id="refreshLeaderboard" type="button">ACTUALIZAR</button></div><div id="leaderboardRows" class="social-table"><p>Consultando clasificación del servidor…</p></div></div>
         <div class="social-card social-market"><div class="section-heading"><div><small>INTERCAMBIO ENTRE JUGADORES</small><h3>Mercado global</h3></div><span class="phase-tag">5% COMISIÓN</span></div><p>Publica un artículo de tu inventario y fija un precio en US. Al venderse, el artículo pasa al comprador y el vendedor recibe el 95% del precio.</p><div class="social-market-form"><select id="marketItemSelect"><option value="">Selecciona un artículo de tu colección</option></select><input id="marketPriceInput" type="number" min="1" max="1000000000" step="1" placeholder="Precio en US"><button id="publishMarketItem" type="button">PUBLICAR</button></div><h4>Publicaciones disponibles</h4><div id="globalMarketListings"><p>Consultando mercado…</p></div><h4>Mis publicaciones</h4><div id="myMarketListings"><p>No tienes publicaciones activas.</p></div></div>
-        <p class="social-footnote">La clasificación ordena por XP y luego por saldo US del juego. El mercado utiliza US para intercambios internos; el saldo elegible podrá convertirse a USDT conforme a las reglas vigentes cuando la conversión esté habilitada. Las publicaciones reservan el artículo hasta que se venda o se retire.</p>
+        <p class="social-footnote">La clasificación ordena por XP y luego por saldo US del juego. El mercado utiliza US para intercambios internos. La equivalencia vigente es 1.000 US = 1 USDT y se aplica al cálculo de retiros; las publicaciones reservan el artículo hasta que se venda o se retire.</p>
         <button class="back-home" data-action="inicio">← VOLVER AL INICIO</button>
       </section>
 
@@ -419,7 +419,7 @@
           <div class="profile-badge locked"><span>✧</span><strong>Primera victoria</strong><small>Pendiente</small></div>
         </div>
         <div class="profile-details"><div><span>Estado de cuenta</span><b id="profileAccountStatus">Esperando autenticación</b></div><div><span>Miembro desde</span><b id="profileCreatedAt">—</b></div><div><span>Racha actual</span><b id="profileStreak">—</b></div><div><span>Mejor racha</span><b id="profileBestStreak">—</b></div></div>
-        <p class="profile-footnote">Los saldos y estadísticas se consultan de tu cuenta autenticada y de los registros del servidor. Los US se utilizan dentro del juego; el saldo que cumpla las reglas de elegibilidad podrá convertirse a USDT cuando la conversión y la tesorería estén habilitadas.</p>
+        <p class="profile-footnote">Los saldos y estadísticas se consultan de tu cuenta autenticada y de los registros del servidor. La equivalencia vigente es 1.000 US = 1 USDT y se aplica al cálculo de retiros, sujetos a validación y disponibilidad de tesorería.</p>
         <button class="back-home" data-action="inicio">← VOLVER AL INICIO</button>
       </section>
 
@@ -482,7 +482,7 @@
           <article class="sponsor-provider-card"><div class="sponsor-provider-top"><span class="sponsor-provider-logo">A</span><span class="sponsor-provider-state">POR SOLICITAR</span></div><h3>ayeT-Studios</h3><p>Offerwall y campañas de rendimiento. Antes de integrarlo hay que validar la experiencia dentro de Telegram WebView y la firma de sus callbacks.</p><ul><li>Solicitar acceso de publisher.</li><li>Validar integración web y compatibilidad.</li><li>Confirmar términos y pagos admitidos.</li></ul><a href="https://www.ayetstudios.com/products/offerwall" target="_blank" rel="noopener noreferrer">Ver programa oficial ↗</a></article>
           <article class="sponsor-provider-card"><div class="sponsor-provider-top"><span class="sponsor-provider-logo">A+</span><span class="sponsor-provider-state">ELEGIBILIDAD PENDIENTE</span></div><h3>AppLixir</h3><p>Vídeos recompensados para juegos HTML5. Su programa de publishers tiene requisitos de volumen; hay que comprobar si el proyecto califica.</p><ul><li>Consultar requisitos de tráfico.</li><li>Solicitar evaluación de publisher.</li><li>Confirmar formato web y condiciones de pago.</li></ul><a href="https://www.applixir.com/faq/" target="_blank" rel="noopener noreferrer">Consultar requisitos oficiales ↗</a></article>
         </div>
-        <div class="sponsor-process-panel"><div class="section-heading"><div><p class="eyebrow">CÓMO SE VALIDARÁN LOS PREMIOS</p><h3>Protección de cada conversión</h3></div><span class="phase-tag">SERVIDOR</span></div><div class="sponsor-process-steps"><div><b>01</b><strong>Actividad</strong><p>El jugador completa una oferta aceptada.</p></div><div><b>02</b><strong>Confirmación</strong><p>El proveedor envía un callback firmado.</p></div><div><b>03</b><strong>Revisión</strong><p>Se valida firma, importe, duplicados y estado.</p></div><div><b>04</b><strong>Recompensa</strong><p>Se registra el saldo real solo tras aprobación.</p></div></div><p class="sponsor-legal-note">El saldo US y los movimientos reales de USDT se registran por separado. El saldo US elegible podrá convertirse conforme a las reglas del programa cuando la conversión esté habilitada. Esta pantalla es informativa: no ofrece tareas activas, no acredita saldos y no procesa retiros.</p></div>
+        <div class="sponsor-process-panel"><div class="section-heading"><div><p class="eyebrow">CÓMO SE VALIDARÁN LOS PREMIOS</p><h3>Protección de cada conversión</h3></div><span class="phase-tag">SERVIDOR</span></div><div class="sponsor-process-steps"><div><b>01</b><strong>Actividad</strong><p>El jugador completa una oferta aceptada.</p></div><div><b>02</b><strong>Confirmación</strong><p>El proveedor envía un callback firmado.</p></div><div><b>03</b><strong>Revisión</strong><p>Se valida firma, importe, duplicados y estado.</p></div><div><b>04</b><strong>Recompensa</strong><p>Se registra el saldo real solo tras aprobación.</p></div></div><p class="sponsor-legal-note">El saldo US y los movimientos reales de USDT se registran por separado. La equivalencia vigente es 1.000 US = 1 USDT y se aplica al cálculo de retiros. Esta pantalla es informativa: no ofrece tareas activas, no acredita saldos y no procesa retiros.</p></div>
         <button class="back-home" data-action="inicio">← VOLVER AL INICIO</button>
       </section>
     </main>
