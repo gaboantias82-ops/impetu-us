@@ -56,7 +56,7 @@ Deno.serve(async (req) => {
       ]);
       const queryError = walletResult.error || stateResult.error || workResult.error || missionResult.error || expertResult.error;
       if (queryError) return json({ error: "No se pudieron consultar las estadísticas del perfil." }, 500);
-      const state = stateResult.data || {};
+      const state = (stateResult.data || {}) as Record<string, any>;
       const stateData = state.state_data && typeof state.state_data === "object" ? state.state_data : {};
       const empireOwned = stateData.empireOwned && typeof stateData.empireOwned === "object" ? stateData.empireOwned : {};
       const specialOwned = stateData.specialOwned && typeof stateData.specialOwned === "object" ? stateData.specialOwned : {};
