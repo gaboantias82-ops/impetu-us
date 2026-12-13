@@ -121,12 +121,14 @@
   let selectedJob=null, selectedTask=null, running=false, remaining=15, workInterval=null, targetTimeout=null, hits=0, gameErrors=0, gameStartedAt=0, gameCombo=0, gameBestCombo=0;
   const empireCatalog=[{"id":"foodcart","name":"Puesto gastronómico","price":180,"income":8},{"id":"delivery","name":"Mensajería express","price":250,"income":10},{"id":"cafe","name":"Cafetería urbana","price":300,"income":15},{"id":"garage","name":"Taller mecánico","price":450,"income":24},{"id":"studio","name":"Agencia digital","price":600,"income":32},{"id":"gym","name":"Gimnasio premium","price":800,"income":42},{"id":"fashion","name":"Marca de moda","price":1000,"income":55},{"id":"restaurant","name":"Restaurante de lujo","price":1300,"income":70},{"id":"realty","name":"Inmobiliaria","price":1700,"income":90},{"id":"tech","name":"Laboratorio tecnológico","price":2200,"income":115},{"id":"hotel","name":"Hotel boutique","price":2800,"income":145},{"id":"tower","name":"Torre corporativa","price":3500,"income":180}];
   if(!demo.empireOwned||typeof demo.empireOwned!=="object")demo.empireOwned={};
+  if(!demo.empireOperations||typeof demo.empireOperations!=="object")demo.empireOperations={};
+  if(!Number.isFinite(demo.empirePendingUS))demo.empirePendingUS=0;
   if(!Number.isFinite(demo.empireLastClaim))demo.empireLastClaim=Date.now();
   function empireTotals(){
     const owned=empireCatalog.filter(b=>(demo.empireOwned[b.id]||0)>0);
-    const income=owned.reduce((sum,b)=>sum+b.income*(demo.empireOwned[b.id]||0),0);
-    const elapsed=Math.max(0,Math.min(86400000,Date.now()-demo.empireLastClaim));
-    return {owned,income,pending:Math.floor(income*elapsed/3600000)};
+    const active=owned.filter(b=>demo.empireOperations?.[b.id]?.active);
+    const income=active.reduce((sum,b)=>sum+b.income*(demo.empireOwned[b.id]||0),0);
+    return {owned,active,income,pending:Number(demo.empirePendingUS||0)};
   }
   function renderEmpire(){
     if(!byId("businessGrid"))return;
@@ -146,7 +148,31 @@
       button.dataset.empireAction=level>0?(level>=5?"max":"upgrade"):"buy";
       button.textContent=level===0?"ADQUIRIR · "+b.price+" US":level>=5?"NIVEL MÁXIMO ✓":"MEJORAR · "+Math.round(b.price*(.55+level*.3))+" US";
       button.disabled=level>=5;
+      let operation=card.querySelector("[data-empire-toggle]");
+      if(!operation){
+        operation=document.createElement("button");
+        operation.type="button";
+        operation.className="empire-operation-toggle";
+        operation.dataset.empireToggle=b.id;
+        button.insertAdjacentElement("afterend",operation);
+      }
+      let operationStatus=card.querySelector("[data-empire-operation-status]");
+      if(!operationStatus){
+        operationStatus=document.createElement("small");
+        operationStatus.className="empire-operation-status";
+        operationStatus.dataset.empireOperationStatus=b.id;
+        operation.insertAdjacentElement("afterend",operationStatus);
+      }
+      const running=!!demo.empireOperations?.[b.id]?.active;
+      operation.textContent=level===0?"BLOQUEADO · ADQUIERE EL NEGOCIO":running?"APAGAR OPERACIÓN":"ENCENDER · "+(15*level)+" ⚡/H";
+      operation.disabled=level===0;
+      operation.classList.toggle("is-running",running);
+      operationStatus.textContent=level===0?"Primero debes adquirirlo.":running?"EN PRODUCCIÓN · "+(b.income*level)+" US/H":(demo.empireOperations?.[b.id]?.auto_paused?"PAUSADO POR FALTA DE ENERGÍA":"DETENIDO");
     });
+    const energy=Math.max(0,Math.min(100,Number(demo.energy||0)));
+    if(byId("empireEnergyValue"))byId("empireEnergyValue").textContent=energy+" / 100";
+    if(byId("empireEnergyBar"))byId("empireEnergyBar").style.width=energy+"%";
+    if(byId("empireActiveBusinesses"))byId("empireActiveBusinesses").textContent=totals.active.length?totals.active.length+" negocios en marcha · "+totals.income+" US por hora":"Ningún negocio está trabajando.";
   }
 
   const specialCatalog={sky:{name:"Torre del Horizonte",price:1800},mall:{name:"Centro Comercial",price:1200},airport:{name:"Aeropuerto Ímpetu",price:3000},lab:{name:"Complejo Tecnológico",price:2500}};
@@ -195,7 +221,7 @@
     try{localStorage.setItem(demoKey,JSON.stringify(demo));}catch(_){}
     if(serverReady && window.IMPETU_API){clearTimeout(progressTimer);progressTimer=setTimeout(async()=>{try{await window.IMPETU_API("save_progress",{xp:demo.xp||0,streak:demo.streak||0,bestStreak:demo.bestStreak||0,bestScore:demo.bestScore||0,badges:demo.badges||[],completed:(demo.completed||[]).slice(-100),history:(demo.history||[]).slice(-100),lastWorkDate:demo.lastWorkDate||"",dailyDate:demo.dailyDate||"",dailyDone:!!demo.dailyDone,localAlliance:demo.localAlliance||null});}catch(error){console.warn("No se pudo guardar el progreso:",error);}},350);}
   }
-  function applyServerState(data){if(!data)return;demo.balance=Number(data.balance_us??demo.balance);demo.energy=Number(data.energy??demo.energy);if(data.state_data&&typeof data.state_data==="object")Object.assign(demo,data.state_data);demo.marketListings=[];demo.empireOwned=data.state_data?.empireOwned||{};demo.specialOwned=data.state_data?.specialOwned||{};demo.empireMissions=data.state_data?.empireMissions||{};demo.expansionEventClaimed=!!data.state_data?.expansionEventClaimed;demo.empireLastClaim=data.state_data?.empireLastClaim?new Date(data.state_data.empireLastClaim).getTime():Date.now();demo.marketInventory=data.state_data?.marketInventory||{};demo.marketRewards=data.state_data?.marketRewards||{};demo.marketStyle=data.state_data?.marketStyle||"imperial";demo.marketEvolvedItems=data.state_data?.marketEvolvedItems||[];demo.marketEvolvedItems.forEach(item=>{if(item&&item.id&&!marketCatalog.some(existing=>existing.id===item.id))marketCatalog.push(item);});if(Number.isFinite(Number(data.xp)))demo.xp=Number(data.xp);if(Number.isFinite(Number(data.streak)))demo.streak=Number(data.streak);if(Number.isFinite(Number(data.best_streak)))demo.bestStreak=Number(data.best_streak);if(Number.isFinite(Number(data.best_score)))demo.bestScore=Number(data.best_score);if(data.daily_date)demo.dailyDate=String(data.daily_date);if(typeof data.daily_done==="boolean")demo.dailyDone=data.daily_done;if(data.last_work_date)demo.lastWorkDate=String(data.last_work_date);if(data.state_data){demo.completed=Array.isArray(data.state_data.completed)?data.state_data.completed:[];demo.history=Array.isArray(data.state_data.history)?data.state_data.history:[];demo.badges=Array.isArray(data.state_data.badges)?data.state_data.badges:[];}try{localStorage.setItem(demoKey,JSON.stringify(demo));}catch(_){}renderDemo();renderProfile();}
+  function applyServerState(data){if(!data)return;demo.balance=Number(data.balance_us??demo.balance);demo.energy=Number(data.energy??demo.energy);if(data.state_data&&typeof data.state_data==="object")Object.assign(demo,data.state_data);demo.marketListings=[];demo.empireOwned=data.state_data?.empireOwned||{};demo.specialOwned=data.state_data?.specialOwned||{};demo.empireMissions=data.state_data?.empireMissions||{};demo.expansionEventClaimed=!!data.state_data?.expansionEventClaimed;demo.empireLastClaim=data.state_data?.empireLastClaim?new Date(data.state_data.empireLastClaim).getTime():Date.now();demo.empireOperations=data.state_data?.empireOperations||{};demo.empirePendingUS=Number(data.state_data?.empirePendingUS||0);demo.marketInventory=data.state_data?.marketInventory||{};demo.marketRewards=data.state_data?.marketRewards||{};demo.marketStyle=data.state_data?.marketStyle||"imperial";demo.marketEvolvedItems=data.state_data?.marketEvolvedItems||[];demo.marketEvolvedItems.forEach(item=>{if(item&&item.id&&!marketCatalog.some(existing=>existing.id===item.id))marketCatalog.push(item);});if(Number.isFinite(Number(data.xp)))demo.xp=Number(data.xp);if(Number.isFinite(Number(data.streak)))demo.streak=Number(data.streak);if(Number.isFinite(Number(data.best_streak)))demo.bestStreak=Number(data.best_streak);if(Number.isFinite(Number(data.best_score)))demo.bestScore=Number(data.best_score);if(data.daily_date)demo.dailyDate=String(data.daily_date);if(typeof data.daily_done==="boolean")demo.dailyDone=data.daily_done;if(data.last_work_date)demo.lastWorkDate=String(data.last_work_date);if(data.state_data){demo.completed=Array.isArray(data.state_data.completed)?data.state_data.completed:[];demo.history=Array.isArray(data.state_data.history)?data.state_data.history:[];demo.badges=Array.isArray(data.state_data.badges)?data.state_data.badges:[];}try{localStorage.setItem(demoKey,JSON.stringify(demo));}catch(_){}renderDemo();renderProfile();}
   let profileData=null, profileBusy=false;
   function renderProfile(){
     const user=window.Telegram?.WebApp?.initDataUnsafe?.user||{};
@@ -289,9 +315,9 @@
     if(note)note.textContent=serverReady?"Progreso sincronizado con tu cuenta. Las recompensas se acreditan una sola vez desde el servidor.":"Conecta tu cuenta desde Telegram para consultar y reclamar misiones.";
   }
   function setProfileStatus(value){const el=byId("profileSyncState");if(el)el.textContent=value;}
-  setInterval(async()=>{if(!serverReady||!views.perfil||views.perfil.hidden||profileBusy||serverActionBusy)return;try{const state=await window.IMPETU_API("load");applyServerState(state);if(profileData)profileData.energy=Number(state.energy??profileData.energy);renderProfile();}catch(error){console.warn("No se pudo actualizar la energía del perfil:",error);}},60000);
+  setInterval(async()=>{if(!serverReady||serverActionBusy)return;try{const state=await window.IMPETU_API("empire_status",{},crypto.randomUUID());applyServerState(state);if(profileData)profileData.energy=Number(state.energy??profileData.energy);if(views.perfil&&!views.perfil.hidden)renderProfile();}catch(error){console.warn("No se pudo actualizar la energía y producción del imperio:",error);}},60000);
   async function runEconomyAction(action,payload={}){if(!serverReady||!window.IMPETU_API){notify("Verifica tu cuenta de Telegram para usar la billetera.");return null;}if(serverActionBusy){notify("Espera a que termine la operación anterior.");return null;}serverActionBusy=true;try{const data=await window.IMPETU_API(action,payload,crypto.randomUUID());applyServerState(data);saveDemo();renderProfile();if(views.perfil&&!views.perfil.hidden)refreshProfile(true);return data;}catch(error){notify(error.message||"No se pudo completar la operación.");return null;}finally{serverActionBusy=false;}}
-  window.addEventListener("impetu:account-ready",async()=>{try{const data=await window.IMPETU_API("load");serverReady=true;applyServerState(data);renderDemo();renderProfile();if(!views.comunidad.hidden)loadCommunity();if(!views.perfil.hidden)refreshProfile(true,data);notify("Billetera sincronizada con el servidor.");}catch(error){console.error("Ímpetu wallet sync:",error);notify("No se pudo sincronizar la billetera. Reintenta abrir el juego.");}});
+  window.addEventListener("impetu:account-ready",async()=>{try{await window.IMPETU_API("load");serverReady=true;const data=await window.IMPETU_API("empire_status",{},crypto.randomUUID());applyServerState(data);renderDemo();renderProfile();if(!views.comunidad.hidden)loadCommunity();if(!views.perfil.hidden)refreshProfile(true,data);notify("Billetera y energía del imperio sincronizadas.");}catch(error){console.error("Ímpetu wallet sync:",error);notify("No se pudo sincronizar la billetera. Reintenta abrir el juego.");}});
   // MERCADO ÍMPETU · catálogo, colección, evolución y comercio conectado.
   const rarityOrder=["COMÚN","POCO COMÚN","RARO","ÉPICO","LEGENDARIO","MÍTICO","ÚNICO"];
   const rarityClass={"COMÚN":"common","POCO COMÚN":"uncommon","RARO":"rare","ÉPICO":"epic","LEGENDARIO":"legendary","MÍTICO":"mythic","ÚNICO":"unique"};
@@ -299,7 +325,6 @@
     ["crown","Corona del Fundador","EMBLEMAS","♛","LEGENDARIO",320],["crystal","Cristal de Energía","CRISTALES","◈","ÉPICO",180],["emblem","Emblema Ímpetu","EMBLEMAS","⬡","RARO",95],["token","Ficha de Coleccionista","COLECCIONABLES","✧","COMÚN",45],
     ["crown_silver","Corona de Plata","EMBLEMAS","♕","POCO COMÚN",75],["crown_gold","Corona Solar","EMBLEMAS","♛","MÍTICO",1250],["crest","Escudo Imperial","EMBLEMAS","⚜","ÉPICO",260],["sigil","Sello del Fundador","EMBLEMAS","✥","RARO",110],["banner","Estandarte Ímpetu","EMBLEMAS","⚑","POCO COMÚN",80],["crest_unique","Insignia Primera Era","EMBLEMAS","✹","ÚNICO",5000],
     ["crystal_blue","Cristal Boreal","CRISTALES","💎","RARO",140],["crystal_red","Cristal Carmesí","CRISTALES","♦","ÉPICO",220],["crystal_violet","Cristal Violeta","CRISTALES","◆","LEGENDARIO",480],["crystal_sun","Núcleo Solar","CRISTALES","☼","MÍTICO",1400],["crystal_moon","Fragmento Lunar","CRISTALES","☾","POCO COMÚN",70],["crystal_void","Cristal del Vacío","CRISTALES","✦","ÚNICO",6500],["prism","Prisma Ímpetu","CRISTALES","◇","COMÚN",40],["shard","Fragmento Antiguo","CRISTALES","⬖","RARO",125],
-    ["chest_wood","Cofre de Iniciado","COFRES Y LLAVES","▣","COMÚN",35],["chest_silver","Cofre Argenta","COFRES Y LLAVES","▣","POCO COMÚN",85],["chest_gold","Cofre Dorado","COFRES Y LLAVES","▣","ÉPICO",240],["chest_royal","Cofre Real","COFRES Y LLAVES","▣","LEGENDARIO",550],["key_iron","Llave de Hierro","COFRES Y LLAVES","⚿","COMÚN",25],["key_gold","Llave Dorada","COFRES Y LLAVES","⚿","RARO",130],["key_ancient","Llave Ancestral","COFRES Y LLAVES","⚿","MÍTICO",1100],
     ["trophy_bronze","Trofeo de Bronce","TROFEOS","🏆","POCO COMÚN",90],["trophy_silver","Trofeo de Plata","TROFEOS","🏆","RARO",160],["trophy_gold","Trofeo de Oro","TROFEOS","🏆","ÉPICO",300],["trophy_champion","Copa del Campeón","TROFEOS","♜","LEGENDARIO",650],["medal_courage","Medalla al Valor","MEDALLAS","✪","COMÚN",50],["medal_master","Medalla Maestro","MEDALLAS","✪","ÉPICO",280],["medal_legend","Medalla Leyenda","MEDALLAS","✪","MÍTICO",1350],["medal_unique","Medalla Fundador Único","MEDALLAS","✪","ÚNICO",7200],
     ["car_sport","Deportivo Ímpetu","VEHÍCULOS","🏎","ÉPICO",420],["car_lux","Sedán Imperial","VEHÍCULOS","🚘","LEGENDARIO",780],["bike","Moto Vértigo","VEHÍCULOS","🏍","RARO",190],["hover","Hovercar Neo","VEHÍCULOS","✈","MÍTICO",1600],["jet","Jet Ejecutivo","VEHÍCULOS","🛩","ÚNICO",8500],["drone","Dron Explorador","VEHÍCULOS","🚁","POCO COMÚN",95],
     ["ring_silver","Anillo Argenta","JOYAS","💍","POCO COMÚN",100],["ring_gold","Anillo Solar","JOYAS","💍","ÉPICO",330],["necklace","Collar de Zafiro","JOYAS","📿","RARO",210],["watch","Reloj del Magnate","JOYAS","⌚","LEGENDARIO",690],["crown_jewel","Joya de la Corona","JOYAS","💠","MÍTICO",1750],["bracelet","Brazalete Ímpetu","JOYAS","◉","COMÚN",55],
@@ -352,7 +377,7 @@
     const style=demo.marketStyle||"imperial";
     const styleCards=styles.map(x=>'<button class="mk-style-card '+(style===x[0]?'is-selected':'')+'" data-mk-style="'+x[0]+'"><span>'+x[2]+'</span><b>'+x[1]+'</b><small>'+(style===x[0]?'ACTIVO':x[3]+' US')+'</small></button>').join("");
     return '<section class="mk-panel mk-feature-panel"><div class="mk-section-head"><div><small>EDICIÓN DESTACADA</small><h3>Artículo legendario de la semana</h3></div><span>SELECCIÓN ÍMPETU</span></div><div class="mk-weekly"><span>♛</span><div><b>Corona del Fundador</b><small>LEGENDARIO · PIEZA EMBLEMÁTICA</small><p>Una pieza destacada para elevar tu colección.</p></div><strong>320 US</strong><button data-mk-buy="crown" '+((demo.marketInventory.crown||0)>0?'disabled':'')+'>' + ((demo.marketInventory.crown||0)>0?'EN COLECCIÓN':'ADQUIRIR') + '</button></div></section>'+
-    '<section class="mk-panel mk-feature-panel"><div class="mk-section-head"><div><small>RECOMPENSAS SORPRESA</small><h3>Cofres Ímpetu</h3></div><span>CONTENIDO ALEATORIO</span></div><p>Abre un cofre y recibe un artículo del catálogo. Las probabilidades son iguales entre las rarezas disponibles y se muestran antes de comprar.</p><div class="mk-chest-row"><span>▣</span><div><b>Cofre de Coleccionista</b><small>120 US · Artículo aleatorio · Sin premios monetarios</small></div><button data-mk-chest>COMPRAR Y ABRIR</button></div><small class="mk-odds">Probabilidades: Común 20% · Poco común 20% · Raro 20% · Épico 15% · Legendario 15% · Mítico 10%. Únicos excluidos.</small></section>'+
+
     '<section class="mk-panel mk-feature-panel"><div class="mk-section-head"><div><small>DESAFÍO DE COLECCIÓN</small><h3>Tríada de los Fundadores</h3></div><span>'+owned+'/3</span></div><p>Reúne la Corona del Fundador, el Cristal de Energía y el Trofeo de Oro.</p><div class="mk-collection-track"><i style="width:'+(owned/3*100)+'%"></i></div><div class="mk-collection-items">'+ownedIds.map((id,i)=>{const item=marketItem(id);const has=(demo.marketInventory[id]||0)>0;return '<span class="'+(has?'is-owned':'')+'">'+(has?'✓':'◇')+' '+item.name+'</span>';}).join("")+'</div><button data-mk-collection '+(!complete||claimed?'disabled':'')+'>'+(claimed?'RECOMPENSA RECLAMADA':complete?'RECLAMAR +150 US':'COMPLETA LA COLECCIÓN')+'</button><small class="mk-odds">Recompensa única: +150 US. El saldo elegible podrá convertirse a USDT cuando la conversión esté habilitada y se cumplan sus reglas.</small></section>'+
     '<section class="mk-panel mk-feature-panel"><div class="mk-section-head"><div><small>IDENTIDAD DE JUGADOR</small><h3>Personaliza tu vitrina</h3></div><span>ASPECTO LOCAL</span></div><p>Elige un estilo visual para tu espacio de colección.</p><div class="mk-style-grid">'+styleCards+'</div></section>'+
     '<section class="mk-panel mk-feature-panel"><div class="mk-section-head"><div><small>ACTIVIDAD COMERCIAL</small><h3>Ranking de comerciantes</h3></div><span>PERFIL LOCAL</span></div><div class="mk-rank-row"><span>♛</span><div><b>Tu perfil · Comerciante Ímpetu</b><small>'+marketCount()+' artículos en colección · '+sold+' ventas simuladas</small></div><strong>'+((marketCount()*10)+(sold*25))+' pts</strong></div><p class="mk-odds">Este marcador solo refleja tu actividad en este navegador. La clasificación entre jugadores se activará al conectar cuentas y servidor.</p></section>';
@@ -365,7 +390,6 @@
     root.querySelectorAll("[data-mk-sell]").forEach(b=>b.addEventListener("click",()=>navigate("comunidad")));
     root.querySelectorAll("[data-mk-cancel]").forEach(b=>b.addEventListener("click",()=>navigate("comunidad")));
 
-    root.querySelectorAll("[data-mk-chest]").forEach(b=>b.addEventListener("click",async()=>{const result=await runEconomyAction("market_chest_open");if(result){const item=marketItem(result.market_item_id);marketRender();notify("¡Cofre abierto! "+(item?item.name:"Artículo")+" añadido a tu colección.");}}));
     root.querySelectorAll("[data-mk-collection]").forEach(b=>b.addEventListener("click",async()=>{const result=await runEconomyAction("market_collection_claim");if(result){marketRender();notify("¡Colección completada! +"+result.amount+" US acreditados.");}}));
     root.querySelectorAll("[data-mk-style]").forEach(b=>b.addEventListener("click",()=>{
       const cost={imperial:120,neon:160,celestial:220}[b.dataset.mkStyle];if(!cost)return;
@@ -379,6 +403,9 @@
     syncDaily();
     if(byId("balance")) byId("balance").textContent=String(demo.balance);
     if(byId("workEnergyValue")) byId("workEnergyValue").textContent=String(demo.energy);
+    if(byId("energyCurrent"))byId("energyCurrent").textContent=String(demo.energy);
+    if(byId("energyLabel"))byId("energyLabel").textContent=demo.energy+" / 100";
+    if(byId("energyBar"))byId("energyBar").style.width=Math.max(0,Math.min(100,Number(demo.energy||0)))+"%";
     if(byId("workCompletedCount")) byId("workCompletedCount").textContent=demo.completed.length+" COMPLETADAS";
     const level=Math.floor((demo.xp||0)/100)+1, levelXp=(demo.xp||0)%100, rank=level<4?"PRINCIPIANTE":level<8?"AVANZADO":"MAESTRO";
     if(byId("workLevelValue"))byId("workLevelValue").textContent="NIVEL "+level+" · "+rank;
@@ -819,7 +846,9 @@
   });
   renderDemo();
   renderMissions();
-  byId("businessGrid")?.addEventListener("click",event=>{
+  byId("businessGrid")?.addEventListener("click",async event=>{
+    const toggle=event.target.closest("[data-empire-toggle]");
+    if(toggle&&!toggle.disabled){const id=toggle.dataset.empireToggle;const result=await runEconomyAction("empire_toggle",{id});if(result){notify(result.active?"Operación iniciada. Consumirá energía por hora.":"Operación detenida.");renderDemo();}return;}
     const button=event.target.closest("[data-empire-action]");if(!button||button.disabled)return;
     handleEmpireAction(button.dataset.empireAction,button.dataset.empireId);
   });
@@ -832,7 +861,7 @@
   byId("eventClaim")?.addEventListener("click",async()=>{if(demo.expansionEventClaimed)return;const result=await runEconomyAction("event_claim");if(result)notify("Evento completado: +"+result.amount+" US.");});
 
     byId("empireCollectButton")?.addEventListener("click",async()=>{
-    const result=await runEconomyAction("business_collect");if(result)notify("Has cobrado "+result.amount+" US de tus empresas.");
+    const result=await runEconomyAction("empire_collect");if(result)notify(result.amount>0?"Has cobrado "+result.amount+" US de tus empresas.":"Todavía no hay ingresos acumulados.");
   });
   document.querySelectorAll("[data-mission]").forEach(button=>button.addEventListener("click",()=>notify(button.dataset.mission+": este objetivo aún no tiene validación activa.")));
   document.querySelectorAll("[data-reward]").forEach(button=>button.addEventListener("click",()=>notify("Esta campaña solo podrá activarse cuando su presupuesto esté confirmado y reservado.")));

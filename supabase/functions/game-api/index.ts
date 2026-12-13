@@ -32,10 +32,11 @@ Deno.serve(async (req) => {
     const body = await req.json();
     const action = typeof body?.action === "string" ? body.action : "";
     const socialActions = new Set(["social_dashboard","leaderboard","referral_attach","alliance_create","alliance_join","alliance_leave","alliance_disband","market_list","market_cancel","market_buy_listing"]);
-    const allowed = new Set(["load", "save_progress", "work_start", "work_cancel", "work_complete", "business_buy", "business_upgrade", "business_collect", "special_buy", "mission_claim", "event_claim", "market_buy", "market_chest_open", "market_collection_claim", "market_style_buy", "market_evolve", "profile_summary", ...socialActions]);
+    const allowed = new Set(["load", "save_progress", "work_start", "work_cancel", "work_complete", "business_buy", "business_upgrade", "special_buy", "mission_claim", "event_claim", "market_buy", "market_collection_claim", "market_style_buy", "market_evolve", "profile_summary", "empire_status", "empire_toggle", "empire_collect", ...socialActions]);
     if (!allowed.has(action)) return json({ error: "Acción no permitida." }, 400);
     const payload = body?.payload && typeof body.payload === "object" && !Array.isArray(body.payload) ? body.payload : {};
     const requestId = action === "load" || action === "save_progress" ? null : body?.requestId;
+    if (action === "market_buy" && /^(chest_|key_)/.test(String(payload?.id || ""))) return json({ error: "Los cofres y las llaves fueron retirados del juego." }, 400);
     if (requestId !== null && (typeof requestId !== "string" || requestId.length > 100)) {
       return json({ error: "Identificador de operación no válido." }, 400);
     }
@@ -55,7 +56,7 @@ Deno.serve(async (req) => {
       ]);
       const queryError = walletResult.error || stateResult.error || workResult.error || missionResult.error || expertResult.error;
       if (queryError) return json({ error: "No se pudieron consultar las estadísticas del perfil." }, 500);
-      const state = stateResult.data || {};
+      const state = (stateResult.data || {}) as Record<string, any>;
       const stateData = state.state_data && typeof state.state_data === "object" ? state.state_data : {};
       const empireOwned = stateData.empireOwned && typeof stateData.empireOwned === "object" ? stateData.empireOwned : {};
       const specialOwned = stateData.specialOwned && typeof stateData.specialOwned === "object" ? stateData.specialOwned : {};
@@ -95,12 +96,14 @@ Deno.serve(async (req) => {
 
     const { data, error } = socialActions.has(action)
       ? await admin.rpc("impetu_social_action", { p_player_id: player.id, p_action: action, p_payload: payload })
-      : await admin.rpc("impetu_game_action", {
-          p_player_id: player.id,
-          p_action: action,
-          p_payload: payload,
-          p_request_id: requestId,
-        });
+      : action.startsWith("empire_")
+        ? await admin.rpc("impetu_empire_operation", { p_player_id: player.id, p_action: action, p_payload: payload, p_request_id: requestId })
+        : await admin.rpc("impetu_game_action", {
+            p_player_id: player.id,
+            p_action: action,
+            p_payload: payload,
+            p_request_id: requestId,
+          });
     if (error) {
       const status = /saldo insuficiente|energía suficiente|ya reclam|ya está adquirido|aún no completad|construido|ingresos para cobrar|jornada no cumple el tiempo mínimo|ya tienes una jornada activa|la sesión de trabajo no es válida|no se puede mejorar este negocio|misión aún no completada|evento aún no completado|no hay artículos disponibles para este cofre|colección aún no completada|ese estilo ya está activo|este artículo no puede evolucionar más|necesitas tres unidades para evolucionar/i.test(error.message) ? 409 : 400;
       return json({ error: error.message }, status);

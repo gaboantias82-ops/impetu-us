@@ -45,8 +45,37 @@ async function load(){
    const item=document.createElement("article");item.className="rowitem";
    const details=document.createElement("div");
    const player=p.players?.display_name || p.players?.username || p.players?.telegram_id || p.player_id;
-   details.innerHTML=`<strong>${escapeHtml(String(player))} · ${money(p.amount,p.asset_code)}</strong><div class="status">${escapeHtml(p.network)} · ${escapeHtml(p.status)}</div><div class="mono">${escapeHtml(p.destination_address)}</div><small>${new Date(p.created_at).toLocaleString()}</small>`;
-   item.append(details);payoutHost.append(item);
+   const gross=p.gross_amount_us ? money(Number(p.gross_amount_us)/1000) : "—";
+   details.innerHTML=`<strong>${escapeHtml(String(player))} · Neto: ${money(p.amount,p.asset_code)}</strong>
+    <div class="status">${escapeHtml(p.network)} · ${escapeHtml(p.status)} · Desbloqueo: ${escapeHtml(p.unlock_status || "sin datos")}</div>
+    <div>Bruto: ${gross} · Mantenimiento 20%: ${money(p.maintenance_fee_usdt)} · Desbloqueo 10%: ${money(p.unlock_fee_usdt)}</div>
+    <div>Reembolso desbloqueo: ${escapeHtml(p.unlock_refund_status || "no corresponde")}${p.unlock_refund_tx_hash ? " · TXID: " + escapeHtml(p.unlock_refund_tx_hash) : ""}${p.unlock_refunded_at ? " · Registrado: " + new Date(p.unlock_refunded_at).toLocaleString() : ""}</div>
+    <div class="mono">Destino: ${escapeHtml(p.destination_address)}</div>
+    ${p.unlock_tx_hash?`<div class="mono">TXID desbloqueo: ${escapeHtml(p.unlock_tx_hash)}</div>`:""}
+    ${p.transaction_hash?`<div class="mono">TXID pago: ${escapeHtml(p.transaction_hash)}</div>`:""}
+    <small>Creado: ${new Date(p.created_at).toLocaleString()}${p.paid_at?" · Pagado: "+new Date(p.paid_at).toLocaleString():""}</small>`;
+   const controls=document.createElement("div");controls.className="actions";
+   if(p.status==="rejected" && p.unlock_status==="verified" && p.unlock_refund_status==="pending"){
+    const refund=document.createElement("button");refund.textContent="Registrar reembolso 10%";
+    refund.onclick=()=>{if(!confirm("Confirma que YA enviaste manualmente al jugador el reembolso exacto de "+money(p.unlock_fee_usdt)+" por la red "+p.network+". Esta acción solo registra el TXID; no transfiere fondos."))return;const tx=prompt("Introduce el TXID de la transferencia de reembolso ya realizada:");if(!tx)return;runAction(async()=>{await call("payout_review",{payoutId:p.id,payoutAction:"refund_unlock",transactionHash:tx,note:"Reembolso manual del desbloqueo registrado desde tesorería"});return "Reembolso manual registrado con TXID."},true)};
+    controls.append(refund);
+   }
+   if(p.status==="requested"){
+    const approve=document.createElement("button");approve.textContent="Aprobar";
+    approve.onclick=()=>{if(confirm("¿Aprobar este retiro? Esto NO envía fondos; solo autoriza el pago manual."))runAction(async()=>{await call("payout_review",{payoutId:p.id,payoutAction:"approve",note:"Aprobado desde tesorería"});return "Retiro aprobado. Ejecuta el pago manualmente cuando corresponda."},true)};
+    controls.append(approve);
+   }
+   if(["requested","under_review","approved","processing"].includes(p.status)){
+    const reject=document.createElement("button");reject.className="danger";reject.textContent="Rechazar";
+    reject.onclick=()=>{if(confirm("¿Rechazar el retiro? Si tenía saldo reservado, se devolverá al jugador."))runAction(async()=>{await call("payout_review",{payoutId:p.id,payoutAction:"reject",note:"Rechazado desde tesorería"});return "Retiro rechazado; la reserva se liberó si existía."},true)};
+    controls.append(reject);
+   }
+   if(["approved","processing"].includes(p.status)){
+    const paid=document.createElement("button");paid.textContent="Registrar pago manual";
+    paid.onclick=()=>{if(!confirm("Confirma que YA realizaste manualmente la transferencia USDT al destino indicado. Este botón solo registra el comprobante; no envía fondos."))return;const tx=prompt("Introduce el TXID de la transferencia ya realizada:");if(!tx)return;runAction(async()=>{await call("payout_review",{payoutId:p.id,payoutAction:"paid",transactionHash:tx,note:"Pago manual registrado desde tesorería"});return "Pago manual registrado con TXID."},true)};
+    controls.append(paid);
+   }
+   item.append(details,controls);payoutHost.append(item);
   }
   setMessage("actionMsg","");
  }catch(e){setMessage("actionMsg",e.message)}finally{busy=false}
@@ -58,14 +87,26 @@ $("logout").onclick=async()=>{await supabase.auth.signOut();showLogin()};
 $("refresh").onclick=load;
 $("runDiagnostics").onclick=async()=>{
  if(busy)return;
- if(!confirm("Se consultarán TRONGrid y BNB Smart Chain. Si ambas redes responden correctamente, se habilitará la recepción de solicitudes de depósito. El crédito seguirá siendo manual. ¿Continuar?"))return;
+ if(!confirm("Se consultarán TRONGrid y BNB Smart Chain. Esta prueba NO habilita depósitos ni retiros y NO mueve fondos. ¿Continuar?"))return;
  busy=true;setMessage("diagnosticMsg","Comprobando conexiones y configuración…");$("runDiagnostics").disabled=true;
  try{
-  const {data,error}=await supabase.functions.invoke("treasury-diagnostics",{body:{action:"enable_intake"}});
-  if(error)throw new Error(error.message||"No se pudo ejecutar el diagnóstico");
-  if(data?.error||data?.ok===false)throw new Error(data.error||"Las redes no superaron la comprobación");
+  const {data,error}=await supabase.functions.invoke("treasury-diagnostics",{body:{action:"diagnose"}});
+  if(error)throw new Error(error.message||"No se pudo ejecutar el diagnóstico. Comprueba la sesión y vuelve a intentarlo.");
+  if(data?.error||data?.ok===false)throw new Error(data.error||"El servidor no pudo completar el diagnóstico.");
   const d=data.diagnostics||{};
-  setMessage("diagnosticMsg",(d.tron?.ok?"TRONGrid: OK":"TRONGrid: ERROR")+" · "+(d.bsc?.ok?"BNB Smart Chain: OK":"BNB Smart Chain: ERROR")+" · "+(data.intakeEnabled?"Recepción habilitada":"Recepción no habilitada")+". El crédito automático sigue desactivado.");
+  const line=(name,n,keyLabel,keyValue)=>{
+   const state=n?.ok?"OK":"ERROR";
+   const credential=keyLabel+": "+(keyValue?"configurada":"FALTA");
+   const address="Dirección: "+(n?.addressConfigured?"configurada":"FALTA");
+   const reason=n?.error?("Motivo: "+String(n.error).slice(0,220)):(!n?.ok?"Motivo: configuración incompleta o proveedor sin respuesta":"Bloque: "+(n.latestSolidifiedBlock??n.latestBlock??"verificado"));
+   return name+": "+state+"\n"+credential+" · "+address+"\n"+reason;
+  };
+  setMessage("diagnosticMsg",
+   line("TRONGrid",d.tron,"Clave API",d.tron?.keyConfigured)+"\n\n"+
+   line("BNB Smart Chain",d.bsc,"Endpoint RPC",d.bsc?.rpcConfigured)+"\n\n"+
+   (data.bothNetworksReady?"Ambas redes respondieron correctamente.":"No se habilitará la recepción: ambas redes deben superar las comprobaciones.")+"\n"+
+   (data.intakeEnabled?"Recepción: HABILITADA":"Recepción: DESACTIVADA")+
+   "\nDiagnóstico de solo lectura: no modifica controles ni mueve fondos.");
   busy=false;await load();
  }catch(e){setMessage("diagnosticMsg",e.message)}finally{busy=false;$("runDiagnostics").disabled=false}
 };
