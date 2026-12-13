@@ -32,7 +32,7 @@ Deno.serve(async (req) => {
     const body = await req.json();
     const action = typeof body?.action === "string" ? body.action : "";
     const socialActions = new Set(["social_dashboard","leaderboard","referral_attach","alliance_create","alliance_join","alliance_leave","alliance_disband","market_list","market_cancel","market_buy_listing"]);
-    const allowed = new Set(["load", "save_progress", "work_start", "work_cancel", "work_complete", "business_buy", "business_upgrade", "special_buy", "mission_claim", "event_claim", "market_buy", "market_collection_claim", "market_style_buy", "market_evolve", "profile_summary", ...socialActions]);
+    const allowed = new Set(["load", "save_progress", "work_start", "work_cancel", "work_complete", "business_buy", "business_upgrade", "special_buy", "mission_claim", "event_claim", "market_buy", "market_collection_claim", "market_style_buy", "market_evolve", "profile_summary", "empire_status", "empire_toggle", "empire_collect", ...socialActions]);
     if (!allowed.has(action)) return json({ error: "Acción no permitida." }, 400);
     const payload = body?.payload && typeof body.payload === "object" && !Array.isArray(body.payload) ? body.payload : {};
     const requestId = action === "load" || action === "save_progress" ? null : body?.requestId;
