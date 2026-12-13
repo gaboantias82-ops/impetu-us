@@ -3,7 +3,10 @@
   const startupMark = (phase) => {
     try {
       if (typeof window.__IMPETU_DIAG_STARTUP__ === "function") window.__IMPETU_DIAG_STARTUP__(phase);
-      else window.__IMPETU_STARTUP_PENDING__ = phase;
+      else {
+        window.__IMPETU_STARTUP_PENDING__ = phase;
+        try { localStorage.setItem("impetu_startup_diag_v1", JSON.stringify({phase:String(phase).slice(0,70),at:Date.now()})); } catch (_) {}
+      }
     } catch (_) {}
   };
   startupMark("app.js iniciado");
