@@ -77,7 +77,7 @@ begin
       v_last := coalesce(nullif(v_op->>'last_processed_at','')::timestamptz,now());
       v_hours := least(24,greatest(0,floor(extract(epoch from (now()-v_last))/3600)::integer));
       if v_hours>0 then
-        v_energy_cost := v_level;
+        v_energy_cost := v_level*15;
         v_hours_done := least(v_hours, floor(v_energy/v_energy_cost)::integer);
         if v_hours_done>0 then
           v_energy := v_energy-(v_hours_done*v_energy_cost);
@@ -87,7 +87,7 @@ begin
             'auto_paused',false
           );
         end if;
-        if v_hours_done<v_hours or v_energy<v_level then
+        if v_hours_done<v_hours or v_energy<v_level*15 then
           v_op := v_op || jsonb_build_object('active',false,'auto_paused',true,'last_processed_at',now());
         end if;
         v_ops := jsonb_set(v_ops,array[v_key],v_op,true);
@@ -109,7 +109,7 @@ begin
     if v_active then
       v_op := v_op || jsonb_build_object('active',false,'auto_paused',false,'last_processed_at',now());
     else
-      if v_energy<v_level then raise exception 'No tienes energía suficiente para iniciar este negocio'; end if;
+      if v_energy<v_level*15 then raise exception 'No tienes energía suficiente para iniciar este negocio'; end if;
       v_op := v_op || jsonb_build_object('active',true,'auto_paused',false,'last_processed_at',now());
     end if;
     v_ops := jsonb_set(v_ops,array[v_item],v_op,true);
