@@ -6,6 +6,7 @@
   let activePayout = null;
   let availableUS = 0;
   let ready = false;
+  const requestId=()=>{try{if(window.crypto&&typeof window.crypto.randomUUID==="function")return window.requestId();}catch(_){}return "impetu-payout-"+Date.now().toString(36)+"-"+Math.random().toString(36).slice(2);};
   const money = (value) => Number(value || 0).toLocaleString("en-US",{minimumFractionDigits:2,maximumFractionDigits:8});
   const escapeHtml = (value) => String(value ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
   const setText = (id, value) => { const node=$(id); if(node) node.textContent=value || ""; };
@@ -104,7 +105,7 @@
     const button=$("payoutCreateButton");button.disabled=true;setText("payoutFormMessage","Creando solicitud segura…");
     try {
       const result=await api("payout_submit",{grossAmountUs:String(calc.raw),network,destinationAddress,
-        idempotencyKey:typeof crypto!=="undefined"&&crypto.randomUUID?crypto.randomUUID():"payout-"+Date.now()+"-"+Math.random().toString(16).slice(2)});
+        idempotencyKey:typeof crypto!=="undefined"&&crypto.randomUUID?requestId():"payout-"+Date.now()+"-"+Math.random().toString(16).slice(2)});
       showUnlock({id:result.data.payout_id,network,unlock_fee_usdt:result.data.unlock_fee_usdt});
       setText("payoutFormMessage","Solicitud creada. Para continuar, paga el desbloqueo indicado y luego registra su TXID.");
       await load();
