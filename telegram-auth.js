@@ -4,6 +4,32 @@
   const telegram = window.Telegram && window.Telegram.WebApp;
   const config = window.IMPETU_SUPABASE_CONFIG;
 
+  // Diagnóstico temporal del ciclo de apertura: no guarda datos personales ni tokens.
+  const diagnosticKey = "impetu_open_cycle_diag_v1";
+  let diagnostic = { count: 0, previous: "sin registro", phase: "inicio" };
+  try {
+    const prior = JSON.parse(localStorage.getItem(diagnosticKey) || "null");
+    if (prior && typeof prior === "object") diagnostic = { ...diagnostic, ...prior, previous: prior.phase || "sin registro" };
+    diagnostic.count = Number(diagnostic.count || 0) + 1;
+    diagnostic.phase = "documento cargado";
+    diagnostic.updatedAt = Date.now();
+    localStorage.setItem(diagnosticKey, JSON.stringify(diagnostic));
+  } catch (_) {}
+  const diagnosticPrefix = "PRUEBA " + diagnostic.count + " · ANTERIOR: " + diagnostic.previous + " · ";
+  const markDiagnostic = (phase) => {
+    diagnostic.phase = phase;
+    diagnostic.updatedAt = Date.now();
+    try { localStorage.setItem(diagnosticKey, JSON.stringify(diagnostic)); } catch (_) {}
+    console.info("[ÍMPETU ciclo]", diagnostic.count, phase);
+  };
+  const nativeSetStatus = setStatus;
+  const setStatusWithDiagnostic = (message) => nativeSetStatus(diagnosticPrefix + message);
+  markDiagnostic("telegram-auth iniciado");
+  window.addEventListener("pagehide", () => markDiagnostic("pagehide recibido"));
+  window.addEventListener("pageshow", () => markDiagnostic("pageshow recibido"));
+  window.addEventListener("error", () => markDiagnostic("error de JavaScript"));
+  window.addEventListener("unhandledrejection", () => markDiagnostic("promesa rechazada"));
+
   if (!telegram || !telegram.initData) {
     setStatus("ABRE DESDE TELEGRAM");
     return;
@@ -23,7 +49,8 @@
   const run = async () => {
     if (authReady || authInFlight) return;
     authInFlight = true;
-    setStatus("VERIFICANDO...");
+    markDiagnostic("verificación Telegram iniciada");
+    setStatusWithDiagnostic("VERIFICANDO...");
     try {
     const response = await fetch(config.functionUrl, {
       method: "POST",
@@ -34,15 +61,18 @@
       },
       body: JSON.stringify({ initData: telegram.initData }),
     });
+    markDiagnostic("respuesta de verificación recibida");
     const result = await response.json();
     if (!response.ok) throw new Error(result.error || "No se pudo verificar Telegram.");
 
+    markDiagnostic("OTP de Supabase iniciado");
     const { error: sessionError } = await supabase.auth.verifyOtp({
       token_hash: result.token_hash,
       type: "magiclink",
     });
     if (sessionError) throw new Error(sessionError.message);
 
+    markDiagnostic("sesión Supabase verificada");
     const name = result.display_name || "Jugador";
     const telegramId = result.telegram_id;
     const telegramIdNode = document.getElementById("telegramId");
@@ -92,7 +122,8 @@
       return body;
     };
     authReady = true;
-    setStatus("CUENTA VERIFICADA");
+    markDiagnostic("cuenta lista y API preparada");
+    setStatusWithDiagnostic("CUENTA VERIFICADA");
     window.dispatchEvent(new Event("impetu:account-ready"));
     if (telegram.HapticFeedback) telegram.HapticFeedback.notificationOccurred("success");
     } finally {
@@ -102,7 +133,8 @@
 
   const handleAuthError = (error) => {
     console.error("Ímpetu Telegram registration:", error);
-    setStatus(/expiró|expirada/i.test(error?.message || "") ? "VUELVE A ABRIR EL JUEGO" : "ERROR · TOCA PERFIL PARA REINTENTAR");
+    markDiagnostic("error autenticando: " + String(error?.message || "sin detalle").slice(0, 80));
+    setStatusWithDiagnostic(/expiró|expirada/i.test(error?.message || "") ? "VUELVE A ABRIR EL JUEGO" : "ERROR · TOCA PERFIL PARA REINTENTAR");
   };
   document.getElementById("profileButton")?.addEventListener("click", () => {
     if (!authReady && !authInFlight) run().catch(handleAuthError);
