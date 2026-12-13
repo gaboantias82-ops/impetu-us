@@ -47,7 +47,7 @@ if (!config.includes('environment: "production"') || !config.includes('environme
 if (!config.includes("productionHosts.has(window.location.hostname)")) {
   fail("La selección del entorno debe depender de una lista explícita de hosts de producción");
 }
-if (/service[_-]?role\\s*[:=]\\s*["\x27][^"\x27]{12,}/i.test(config) || /(?:TRONGRID_API_KEY|BSC_RPC_URL|PRIVATE_KEY)\\s*[:=]\\s*["\x27][^"\x27]{8,}/i.test(config)) {
+if (/service[_-]?role\s*[:=]\s*["\x27][^"\x27]{12,}/i.test(config) || /(?:TRONGRID_API_KEY|BSC_RPC_URL|PRIVATE_KEY)\s*[:=]\s*["\x27][^"\x27]{8,}/i.test(config)) {
   fail("Se detectó una referencia a credenciales privadas en la configuración del navegador");
 }
 if (!process.exitCode) pass("Separación de entornos y comprobación básica de secretos");
