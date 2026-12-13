@@ -1,0 +1,49 @@
+name: ÍMPETU Laboratory Quality Gates
+
+on:
+  push:
+    branches:
+      - "lab/**"
+  pull_request:
+    branches:
+      - main
+    paths:
+      - "index.html"
+      - "app.js"
+      - "telegram-auth.js"
+      - "withdrawals.js"
+      - "supabase-config.js"
+      - "style.css"
+      - "admin/**"
+      - "scripts/**"
+      - ".github/workflows/lab-quality-gates.yml"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: impetu-lab-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  static-safety:
+    name: Static safety checks (no deployment)
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Checkout reviewed source
+        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - name: Check browser JavaScript syntax
+        run: |
+          node --check app.js
+          node --check telegram-auth.js
+          node --check withdrawals.js
+          node --check supabase-config.js
+          if [ -f admin/treasury.js ]; then node --check admin/treasury.js; fi
+      - name: Run dependency-free smoke checks
+        run: node scripts/lab-smoke-check.mjs
+      - name: Confirm workflow does not deploy or access secrets
+        run: |
+          ! grep -Eiq 'vercel (deploy|promote)|supabase db push|SUPABASE_ACCESS_TOKEN|VERCEL_TOKEN' .github/workflows/lab-quality-gates.yml
