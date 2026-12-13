@@ -378,7 +378,7 @@
     const styleCards=styles.map(x=>'<button class="mk-style-card '+(style===x[0]?'is-selected':'')+'" data-mk-style="'+x[0]+'"><span>'+x[2]+'</span><b>'+x[1]+'</b><small>'+(style===x[0]?'ACTIVO':x[3]+' US')+'</small></button>').join("");
     return '<section class="mk-panel mk-feature-panel"><div class="mk-section-head"><div><small>EDICIÓN DESTACADA</small><h3>Artículo legendario de la semana</h3></div><span>SELECCIÓN ÍMPETU</span></div><div class="mk-weekly"><span>♛</span><div><b>Corona del Fundador</b><small>LEGENDARIO · PIEZA EMBLEMÁTICA</small><p>Una pieza destacada para elevar tu colección.</p></div><strong>320 US</strong><button data-mk-buy="crown" '+((demo.marketInventory.crown||0)>0?'disabled':'')+'>' + ((demo.marketInventory.crown||0)>0?'EN COLECCIÓN':'ADQUIRIR') + '</button></div></section>'+
 
-    '<section class="mk-panel mk-feature-panel"><div class="mk-section-head"><div><small>DESAFÍO DE COLECCIÓN</small><h3>Tríada de los Fundadores</h3></div><span>'+owned+'/3</span></div><p>Reúne la Corona del Fundador, el Cristal de Energía y el Trofeo de Oro.</p><div class="mk-collection-track"><i style="width:'+(owned/3*100)+'%"></i></div><div class="mk-collection-items">'+ownedIds.map((id,i)=>{const item=marketItem(id);const has=(demo.marketInventory[id]||0)>0;return '<span class="'+(has?'is-owned':'')+'">'+(has?'✓':'◇')+' '+item.name+'</span>';}).join("")+'</div><button data-mk-collection '+(!complete||claimed?'disabled':'')+'>'+(claimed?'RECOMPENSA RECLAMADA':complete?'RECLAMAR +150 US':'COMPLETA LA COLECCIÓN')+'</button><small class="mk-odds">Recompensa única: +150 US. El saldo elegible podrá convertirse a USDT cuando la conversión esté habilitada y se cumplan sus reglas.</small></section>'+
+    '<section class="mk-panel mk-feature-panel"><div class="mk-section-head"><div><small>DESAFÍO DE COLECCIÓN</small><h3>Tríada de los Fundadores</h3></div><span>'+owned+'/3</span></div><p>Reúne la Corona del Fundador, el Cristal de Energía y el Trofeo de Oro.</p><div class="mk-collection-track"><i style="width:'+(owned/3*100)+'%"></i></div><div class="mk-collection-items">'+ownedIds.map((id,i)=>{const item=marketItem(id);const has=(demo.marketInventory[id]||0)>0;return '<span class="'+(has?'is-owned':'')+'">'+(has?'✓':'◇')+' '+item.name+'</span>';}).join("")+'</div><button data-mk-collection '+(!complete||claimed?'disabled':'')+'>'+(claimed?'RECOMPENSA RECLAMADA':complete?'RECLAMAR +150 US':'COMPLETA LA COLECCIÓN')+'</button><small class="mk-odds">Recompensa única: +150 US. Equivalencia vigente: 1.000 US = 1 USDT. Los retiros siguen sujetos al mínimo, validación y disponibilidad de tesorería.</small></section>'+
     '<section class="mk-panel mk-feature-panel"><div class="mk-section-head"><div><small>IDENTIDAD DE JUGADOR</small><h3>Personaliza tu vitrina</h3></div><span>ASPECTO LOCAL</span></div><p>Elige un estilo visual para tu espacio de colección.</p><div class="mk-style-grid">'+styleCards+'</div></section>'+
     '<section class="mk-panel mk-feature-panel"><div class="mk-section-head"><div><small>ACTIVIDAD COMERCIAL</small><h3>Ranking de comerciantes</h3></div><span>PERFIL LOCAL</span></div><div class="mk-rank-row"><span>♛</span><div><b>Tu perfil · Comerciante Ímpetu</b><small>'+marketCount()+' artículos en colección · '+sold+' ventas simuladas</small></div><strong>'+((marketCount()*10)+(sold*25))+' pts</strong></div><p class="mk-odds">Este marcador solo refleja tu actividad en este navegador. La clasificación entre jugadores se activará al conectar cuentas y servidor.</p></section>';
   }
@@ -402,6 +402,7 @@
   function renderDemo(){
     syncDaily();
     if(byId("balance")) byId("balance").textContent=String(demo.balance);
+    if(byId("balanceUsdtEquivalent"))byId("balanceUsdtEquivalent").textContent="≈ "+(Number(demo.balance||0)/1000).toLocaleString("es-ES",{minimumFractionDigits:2,maximumFractionDigits:3})+" USDT";
     if(byId("workEnergyValue")) byId("workEnergyValue").textContent=String(demo.energy);
     if(byId("energyCurrent"))byId("energyCurrent").textContent=String(demo.energy);
     if(byId("energyLabel"))byId("energyLabel").textContent=demo.energy+" / 100";
@@ -462,7 +463,7 @@
       const item=marketItem(l.item_id);
       return '<div class="social-listing"><span>'+(item?.icon||"◇")+'</span><div><b>'+socialEscape(item?.name||l.item_id)+'</b><small>Reservado · '+new Date(l.created_at).toLocaleDateString("es-ES")+'</small></div><strong>'+Number(l.price_us).toLocaleString("es-ES")+' US</strong><button data-social-cancel="'+l.id+'">RETIRAR</button></div>';
     }).join("");
-    if(byId("globalMarketListings"))byId("globalMarketListings").innerHTML=listingHtml||'<p class="social-empty">No hay publicaciones disponibles.</p>';
+    if(byId("globalMarketListings"))byId("globalMarketListings").innerHTML=listingHtml||'<div class="social-empty"><b>Aún no hay ofertas de otros jugadores.</b><p>Este espacio muestra anuncios publicados por otros usuarios. Tus anuncios aparecen en “Mis publicaciones”. Publica un artículo de tu colección o invita a otros jugadores para empezar a intercambiar.</p></div>';
     if(byId("myMarketListings"))byId("myMarketListings").innerHTML=myHtml||'<p class="social-empty">No tienes publicaciones activas.</p>';
     document.querySelectorAll("[data-social-buy]").forEach(button=>button.addEventListener("click",async()=>{
       const result=await socialAction("market_buy_listing",{listing_id:button.dataset.socialBuy});
@@ -558,7 +559,7 @@
     byId("arcadeProgress").style.width="0%";
     byId("workEnergyCost").textContent=config.energy+" puntos";
     byId("workReward").textContent="+"+config.reward+" US";
-    byId("workPreviewFoot").textContent="Completa el minijuego para recibir US en tu saldo de juego. El saldo elegible podrá convertirse a USDT cuando la conversión esté habilitada y se cumplan sus reglas.";
+    byId("workPreviewFoot").textContent="Completa el minijuego para recibir US en tu saldo de juego. Equivalencia vigente: 1.000 US = 1 USDT. Los retiros siguen sujetos al mínimo, validación y disponibilidad de tesorería.";
     preview.hidden=false;
     const workView=byId("workView");
     const energyPanel=workView?.querySelector(".work-status");
@@ -582,7 +583,7 @@
     demo.energy=Number(result.energy??demo.energy);
     const record={job:selectedJob,task:selectedTask,reward:config.reward,when:new Date().toLocaleString("es-ES")};
     demo.completed.push(record);demo.history.push(record);saveDemo();
-    byId("workPreviewFoot").textContent="Resultado: +"+config.reward+" US en tu saldo de juego. El saldo elegible podrá convertirse a USDT cuando la conversión esté habilitada y se cumplan sus reglas.";
+    byId("workPreviewFoot").textContent="Resultado: +"+config.reward+" US en tu saldo de juego. Equivalencia vigente: 1.000 US = 1 USDT. Los retiros siguen sujetos al mínimo, validación y disponibilidad de tesorería.";
     notify("Jornada completada: +"+config.reward+" US. Energía restante: "+demo.energy+".");
     renderDemo();
   }
@@ -737,7 +738,7 @@
       saveDemo();
       completeOnboardingStep("work");
       byId("arcadeMessage").textContent="¡RETO SUPERADO! +"+config.reward+" US · +"+record.xp+" XP";
-      byId("workPreviewFoot").textContent="RESULTADO · "+record.score+" PUNTOS · "+accuracy+"% PRECISIÓN · "+elapsed+" s · "+gameErrors+" ERRORES · MEJOR COMBO x"+gameBestCombo+" · +"+record.xp+" XP"+(dailyBonus?" · BONO DIARIO +25 XP":"")+". US acreditados en tu saldo de juego; el saldo elegible podrá convertirse a USDT cuando la conversión esté habilitada y se cumplan sus reglas.";
+      byId("workPreviewFoot").textContent="RESULTADO · "+record.score+" PUNTOS · "+accuracy+"% PRECISIÓN · "+elapsed+" s · "+gameErrors+" ERRORES · MEJOR COMBO x"+gameBestCombo+" · +"+record.xp+" XP"+(dailyBonus?" · BONO DIARIO +25 XP":"")+". US acreditados en tu saldo de juego; equivalencia vigente: 1.000 US = 1 USDT. Los retiros siguen sujetos al mínimo, validación y disponibilidad de tesorería.";
       notify("¡Victoria! +"+config.reward+" US acreditados en tu billetera y +"+record.xp+" XP. Racha: "+demo.streak+".");
     }else{
       if(window.IMPETU_WORK_CHALLENGE){const challenge=window.IMPETU_WORK_CHALLENGE;window.IMPETU_WORK_CHALLENGE=null;await runEconomyAction("work_cancel",{challenge_id:challenge});}
