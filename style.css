@@ -1165,3 +1165,28 @@ button:focus-visible{outline:2px solid #80e5ff;outline-offset:3px}
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; }
 }
+
+
+/* IMPETU-006 · Telegram Mini App: reducir trabajo de composición y repintado */
+.telegram-mini-app *, .telegram-mini-app *::before, .telegram-mini-app *::after {
+  animation: none !important;
+  transition: none !important;
+  scroll-behavior: auto !important;
+}
+.telegram-mini-app .hero-symbol,
+.telegram-mini-app .orbit-coin,
+.telegram-mini-app .action-card,
+.telegram-mini-app .player-card,
+.telegram-mini-app .goal-card,
+.telegram-mini-app .panel,
+.telegram-mini-app .business-card,
+.telegram-mini-app .mk-item,
+.telegram-mini-app .bottom-nav {
+  transform: none !important;
+  filter: none !important;
+  box-shadow: none !important;
+  -webkit-backdrop-filter: none !important;
+  backdrop-filter: none !important;
+}
+.telegram-mini-app .hero-symbol { opacity: .55; }
+.telegram-mini-app .mini-city { transform: translateX(-50%); }
