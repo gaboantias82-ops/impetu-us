@@ -124,7 +124,14 @@
     } catch(error) {setText("payoutUnlockMessage",error.message);}
     finally {button.disabled=false;}
   });
-  const init = () => { if (ready) return; ready=true;load(); };
-  window.addEventListener("impetu:account-ready",init);
-  if (window.IMPETU_ACCOUNT?.authenticated) init();
+  let accountReady = Boolean(window.IMPETU_ACCOUNT?.authenticated);
+  let withdrawalsOpened = false;
+  const init = () => {
+    if (ready || !accountReady || !withdrawalsOpened) return;
+    ready = true;
+    load();
+  };
+  window.addEventListener("impetu:account-ready", () => { accountReady = true; init(); });
+  window.addEventListener("impetu:withdrawals-open", () => { withdrawalsOpened = true; init(); });
+  init();
 })();
