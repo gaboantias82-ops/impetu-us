@@ -1190,3 +1190,23 @@ button:focus-visible{outline:2px solid #80e5ff;outline-offset:3px}
 }
 .telegram-mini-app .hero-symbol { opacity: .55; }
 .telegram-mini-app .mini-city { transform: translateX(-50%); }
+
+
+/* IMPETU-007 · conserva el centrado de la navegación fija en Telegram */
+.telegram-mini-app .bottom-nav {
+  left: 50% !important;
+  right: auto !important;
+  width: min(100%, 760px) !important;
+  transform: translateX(-50%) !important;
+}
+@media (max-width: 540px) {
+  .telegram-mini-app .bottom-nav {
+    width: 100% !important;
+    padding-left: max(8px, env(safe-area-inset-left));
+    padding-right: max(8px, env(safe-area-inset-right));
+  }
+  .telegram-mini-app .nav-item {
+    min-width: 0;
+    flex: 1 1 0;
+  }
+}
