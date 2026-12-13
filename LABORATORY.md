@@ -56,3 +56,21 @@ El laboratorio es el único lugar donde se integran y prueban cambios antes de c
 - Los avisos de Supabase sobre RLS sin políticas son informativos mientras no existan grants de tabla a `anon`/`authenticated`; los dos permisos EXECUTE observados corresponden a funciones trigger no `SECURITY DEFINER`. Revisar y endurecer en una migración separada, sin cambios improvisados.
 - No eliminar índices solo por aparecer como no utilizados en un entorno de pruebas con poco tráfico.
 - Ningún cambio funcional ni migración de base de datos se considera aprobado por el mero hecho de pasar CI.
+
+
+## Checkpoint IMPETU-015 — referencia IMPETU-011 auditada y mejoras seguras portadas
+
+- Se inspeccionó la preview compartida por el propietario: commit de referencia `afed65300c836f2c8cb0a9815a4790df06dbf1c4`, rama histórica `test/impetu011-startup-audit-logo`.
+- No se copió la rama completa: divergía de la base estable y contenía cambios experimentales de arranque/diagnóstico que no deben reintroducirse sin pruebas específicas en Telegram Android.
+- Mejoras portadas solo al laboratorio:
+  - Centro de energía informa correctamente regeneración de +1 punto cada 5 minutos, sin recargas de pago.
+  - Trabajo muestra la misma regla de regeneración, sustituyendo el indicador antiguo de +10/h.
+  - Imperio muestra la próxima producción estimada y el tiempo restante.
+  - El polling del Imperio solo corre cuando su panel está abierto, la pestaña está visible y no existe otra consulta en curso.
+  - Los identificadores de solicitud tienen alternativa compatible si `crypto.randomUUID` no está disponible.
+- Mercado: se restauró el contenedor `marketView/marketMount` que faltaba en la base del laboratorio; el propietario confirmó que los artículos ya aparecen.
+- Se verificó en Supabase staging que las migraciones de retiros, desbloqueo/reembolso, reserva de fondos y regeneración de energía cada 5 minutos ya están registradas. La función del servidor `impetu_empire_operation` procesa la regeneración en intervalos de 5 minutos. No se ejecutaron migraciones nuevas.
+- Se confirmó que la producción sigue en el deployment estable `dpl_94uA8vgveV99SSypLxqsqRipeBnR`; ningún cambio de este checkpoint se publicó en producción.
+- Build preview de laboratorio: `dpl_DDYAriPSGoQZSwvTFyhWM4yfEh9y`, commit `3a3e28b37b8bcc1b1304f3b9518e271374bc9edd`, estado READY.
+- CI de laboratorio run `49078013692`: sintaxis JavaScript y smoke checks completados con éxito.
+- Pendiente de aprobación manual: el propietario debe probar en Telegram la energía, el aviso de producción del Imperio y la navegación completa. Este checkpoint no autoriza publicación en producción.
