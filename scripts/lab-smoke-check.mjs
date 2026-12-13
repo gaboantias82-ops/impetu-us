@@ -75,6 +75,11 @@ if (!appSource.includes('if(views.negocios && !views.negocios.hidden) renderEmpi
   fail("El renderizado del Imperio debe limitarse a su panel visible");
 }
 if (!process.exitCode) pass("El Imperio evita renderizado pesado mientras permanece cerrado");
+const treasuryDiagnostics = read("supabase/functions/treasury-diagnostics/index.ts");
+if (!treasuryDiagnostics.includes("https://impetu-us-game-git-lab-impetu-013-laboratorio-jesustime.vercel.app")) {
+  fail("La función de diagnóstico de tesorería no permite el origen del laboratorio");
+}
+if (!process.exitCode) pass("CORS de diagnóstico de tesorería incluye el laboratorio aislado");
 
 if (process.exitCode) {
   console.error("Laboratorio: smoke checks fallidos. No aprobar ni desplegar.");
