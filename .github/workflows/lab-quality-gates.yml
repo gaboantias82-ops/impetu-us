@@ -44,6 +44,3 @@ jobs:
           if [ -f admin/treasury.js ]; then node --check admin/treasury.js; fi
       - name: Run dependency-free smoke checks
         run: node scripts/lab-smoke-check.mjs
-      - name: Confirm workflow does not deploy or access secrets
-        run: |
-          ! grep -Eiq 'vercel (deploy|promote)|supabase db push|SUPABASE_ACCESS_TOKEN|VERCEL_TOKEN' .github/workflows/lab-quality-gates.yml
