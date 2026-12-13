@@ -11,7 +11,7 @@
         ["playerInitial","profileInitial"].forEach(id => { const el=document.getElementById(id); if(el) el.textContent=name.charAt(0).toUpperCase(); });
         const photo=document.getElementById("profilePhoto");
         if(photo && user.photo_url){ photo.src=user.photo_url; photo.hidden=false; const fallback=document.getElementById("profileInitial"); if(fallback) fallback.style.visibility="hidden"; }
-        document.querySelector(".avatar").textContent = name.charAt(0).toUpperCase();
+        const avatar=document.querySelector(".avatar"); if(avatar) avatar.textContent = name.charAt(0).toUpperCase();
       }
     } catch (_) {}
   }
@@ -20,7 +20,7 @@
   function notify(message) {
     toast.textContent=message; toast.classList.add("show"); clearTimeout(toastTimer);
     toastTimer=setTimeout(()=>toast.classList.remove("show"),2600);
-    if(tg && tg.HapticFeedback) tg.HapticFeedback.impactOccurred("light");
+    try{if(tg?.HapticFeedback?.impactOccurred)tg.HapticFeedback.impactOccurred("light");}catch(_){}
   }
   const views = {
     inicio: null,
@@ -137,7 +137,7 @@
     byId("empireOwnedCount").textContent=totals.owned.length+" / "+empireCatalog.length;
     byId("empireIncome").textContent=totals.income+" US/h";
     byId("empirePending").textContent=totals.pending+" US";
-    byId("empireCollectButton").disabled=totals.pending<1;
+    const collectButton=byId("empireCollectButton");if(collectButton)collectButton.disabled=totals.pending<1;
     const payoutTimer=byId("empireNextPayout");
     if(payoutTimer){
       const activeOps=Object.entries(demo.empireOperations||{}).filter(([id,op])=>!!op?.active&&Number(demo.empireOwned?.[id]||0)>0);
@@ -157,8 +157,8 @@
       const level=demo.empireOwned[b.id]||0,card=byId("businessGrid").querySelector('[data-empire-card="'+b.id+'"]');
       if(!card)return;
       card.classList.toggle("owned",level>0);
-      card.querySelector("[data-empire-state]").textContent=level>0?"PROPIEDAD · NIVEL "+level+" / 5":"DISPONIBLE PARA ADQUIRIR";
-      const button=card.querySelector("[data-empire-action]");
+      const stateLabel=card.querySelector("[data-empire-state]");if(stateLabel)stateLabel.textContent=level>0?"PROPIEDAD · NIVEL "+level+" / 5":"DISPONIBLE PARA ADQUIRIR";
+      const button=card.querySelector("[data-empire-action]");if(!button)return;
       button.dataset.empireAction=level>0?(level>=5?"max":"upgrade"):"buy";
       button.textContent=level===0?"ADQUIRIR · "+b.price+" US":level>=5?"NIVEL MÁXIMO ✓":"MEJORAR · "+Math.round(b.price*(.55+level*.3))+" US";
       button.disabled=level>=5;
@@ -202,7 +202,7 @@
   }
   function renderEmpireExpansion(totals){
     const owned=totals.owned, rank=empireRankData(owned,totals.income);
-    const value=owned.reduce((sum,b)=>sum+b.price*(demo.empireOwned[b.id]||0),0)+Object.keys(demo.specialOwned).filter(k=>demo.specialOwned[k]).reduce((sum,k)=>sum+specialCatalog[k].price,0);
+    const value=owned.reduce((sum,b)=>sum+b.price*(demo.empireOwned[b.id]||0),0)+Object.keys(demo.specialOwned).filter(k=>demo.specialOwned[k]&&specialCatalog[k]).reduce((sum,k)=>sum+specialCatalog[k].price,0);
     if(byId("empireValue"))byId("empireValue").textContent=(demo.balance+value).toLocaleString("es-ES")+" US";
     if(byId("empireCommandIncome"))byId("empireCommandIncome").textContent=totals.income+" US";
     if(byId("specialOwnedCount"))byId("specialOwnedCount").textContent=Object.values(demo.specialOwned).filter(Boolean).length+" / 4";
