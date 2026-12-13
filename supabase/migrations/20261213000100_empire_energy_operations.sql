@@ -87,7 +87,7 @@ begin
             'auto_paused',false
           );
         end if;
-        if v_hours_done<v_hours then
+        if v_hours_done<v_hours or v_energy<v_level then
           v_op := v_op || jsonb_build_object('active',false,'auto_paused',true,'last_processed_at',now());
         end if;
         v_ops := jsonb_set(v_ops,array[v_key],v_op,true);
