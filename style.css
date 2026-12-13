@@ -1132,3 +1132,7 @@ button:focus-visible{outline:2px solid #80e5ff;outline-offset:3px}
 
 /* Equivalent USDT display below the in-game US balance. */
 .balance-usdt-equivalent{display:block;margin-top:3px;font-size:9px;line-height:1.35;color:var(--muted);font-weight:600;letter-spacing:.2px}
+
+/* Stability update: market host and Empire production timing. */
+.market-mount{display:block;min-width:0;contain:layout style;}
+.empire-income-timing{margin:12px 0 18px;padding:12px 15px;border:1px solid rgba(157,119,255,.22);border-radius:14px;background:rgba(103,76,168,.08);color:var(--muted);font-size:12px;line-height:1.5;text-align:center;}
