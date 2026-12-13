@@ -1,9 +1,12 @@
 import { createClient } from "npm:@supabase/supabase-js@2";
 
-const PREVIEW_ORIGIN = "https://impetu-us-game-git-feat-treasury-payout-lifecycle-jesustime.vercel.app";
+const PREVIEW_ORIGINS = new Set([
+  "https://impetu-us-game-git-feat-treasury-payout-lifecycle-jesustime.vercel.app",
+  "https://impetu-us-game-git-lab-impetu-013-laboratorio-jesustime.vercel.app",
+]);
 const TOKEN = "0x55d398326f99059fF775485246999027B3197955";
 const headers = (origin: string | null) => ({
-  "Access-Control-Allow-Origin": origin === PREVIEW_ORIGIN ? origin : PREVIEW_ORIGIN,
+  "Access-Control-Allow-Origin": origin && PREVIEW_ORIGINS.has(origin) ? origin : [...PREVIEW_ORIGINS][0],
   "Vary": "Origin",
   "Access-Control-Allow-Headers": "authorization, apikey, x-client-info, content-type",
   "Access-Control-Allow-Methods": "POST, OPTIONS",
