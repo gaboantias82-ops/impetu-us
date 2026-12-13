@@ -164,7 +164,7 @@
         operation.insertAdjacentElement("afterend",operationStatus);
       }
       const running=!!demo.empireOperations?.[b.id]?.active;
-      operation.textContent=level===0?"BLOQUEADO · ADQUIERE EL NEGOCIO":running?"APAGAR OPERACIÓN":"ENCENDER · "+(15*level)+" ⚡/H";
+      operation.textContent=level===0?"BLOQUEADO · ADQUIERE EL NEGOCIO":running?"APAGAR OPERACIÓN":"ENCENDER · "+(15*level)+" ⚡ + "+(15*level)+" ⚡/H";
       operation.disabled=level===0;
       operation.classList.toggle("is-running",running);
       operationStatus.textContent=level===0?"Primero debes adquirirlo.":running?"EN PRODUCCIÓN · "+(b.income*level)+" US/H":(demo.empireOperations?.[b.id]?.auto_paused?"PAUSADO POR FALTA DE ENERGÍA":"DETENIDO");
@@ -402,7 +402,7 @@
   function renderDemo(){
     syncDaily();
     if(byId("balance")) byId("balance").textContent=String(demo.balance);
-    if(byId("balanceUsdtEquivalent"))byId("balanceUsdtEquivalent").textContent="≈ "+(Number(demo.balance||0)/1000).toLocaleString("es-ES",{minimumFractionDigits:2,maximumFractionDigits:3})+" USDT";
+    if(byId("balanceUsdtEquivalent"))byId("balanceUsdtEquivalent").textContent="≈ "+(Number(demo.balance||0)/1000).toLocaleString("es-ES",{minimumFractionDigits:2,maximumFractionDigits:3})+" USDT equivalentes";
     if(byId("workEnergyValue")) byId("workEnergyValue").textContent=String(demo.energy);
     if(byId("energyCurrent"))byId("energyCurrent").textContent=String(demo.energy);
     if(byId("energyLabel"))byId("energyLabel").textContent=demo.energy+" / 100";
