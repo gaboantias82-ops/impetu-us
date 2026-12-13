@@ -9,13 +9,13 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="style.css?v=20261213-impetu003">
+  <link rel="stylesheet" href="style.css?v=20261213-impetu004">
   <script src="https://telegram.org/js/telegram-web-app.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="supabase-config.js?v=20261212-envroute1"></script>
-  <script defer src="app.js?v=20261213-impetu003"></script>
+  <script defer src="app.js?v=20261213-impetu004"></script>
   <script defer src="telegram-auth.js?v=20261212-audit1"></script>
-<script defer src="withdrawals.js?v=20261211-payout1"></script>
+<script defer src="withdrawals.js?v=20261213-impetu004"></script>
 </head>
 <body>
   <div class="app-shell">
@@ -121,7 +121,7 @@
         <section class="empire-energy-panel panel" aria-label="Energía del imperio">
           <div><small>ENERGÍA OPERATIVA</small><strong id="empireEnergyValue">100 / 100</strong><p id="empireActiveBusinesses">Ningún negocio está trabajando.</p></div>
           <div class="empire-energy-track"><i id="empireEnergyBar"></i></div>
-          <span>15 ENERGÍA / HORA POR NIVEL ACTIVO</span>
+          <span>15 ENERGÍA AL ACTIVAR + 15 ENERGÍA / HORA POR NIVEL ACTIVO</span>
         </section>
         <section class="empire-city-panel panel">
           <div class="empire-subhead"><div><p class="eyebrow">MAPA URBANO INTERACTIVO</p><h3>Ciudad Ímpetu</h3><p>Selecciona un distrito para administrar sus negocios.</p></div><span class="city-level" id="cityStage">ETAPA 01 · FUNDACIÓN</span></div>
@@ -162,6 +162,7 @@
           <div><small>PRODUCCIÓN TOTAL</small><strong id="empireIncome">0 US/h</strong></div>
           <button id="empireCollectButton" type="button">COBRAR INGRESOS <span id="empirePending">0 US</span></button>
         </div>
+        <p class="empire-income-timing" id="empireNextPayout" aria-live="polite">Los ingresos se acreditan al completar cada hora de operación.</p>
         <div class="empire-section-title"><div><small>ELIGE TU PRÓXIMA INVERSIÓN</small><h3>Oportunidades de negocio</h3></div><span>12 EMPRESAS</span></div>
         <div class="business-grid empire-grid" id="businessGrid"><article class="business-card empire-card" data-empire-card="foodcart">
 <div class="business-art empire-art food-art"><span>🥙</span><i></i><i></i><i></i><small class="empire-art-label">ÍMPETU</small></div>
@@ -202,6 +203,18 @@
         <p class="business-footnote">Los US acumulados podrán ser elegibles para conversión a USDT conforme a las reglas de conversión, validación y disponibilidad de tesorería de ÍMPETU.</p>
         <button class="back-home" data-action="inicio">← VOLVER AL CENTRO DE OPERACIONES</button>
       </section>
+      <section class="section-block market-view panel" id="marketView" hidden>
+        <div class="section-heading">
+          <div><p class="eyebrow">ECONOMÍA · COLECCIÓN Y COMERCIO</p><h2>Mercado Ímpetu</h2></div>
+          <span class="phase-tag">CATÁLOGO · 50 ARTÍCULOS</span>
+        </div>
+        <p class="tab-intro">Explora artículos, completa tu colección, evoluciona piezas y administra tu inventario. Las compras y el saldo se validan en tu cuenta.</p>
+        <div id="marketMount" class="market-mount" aria-live="polite">
+          <div class="mk-empty">Cargando el catálogo de Ímpetu…</div>
+        </div>
+        <button class="back-home" data-action="inicio">← VOLVER AL CENTRO DE OPERACIONES</button>
+      </section>
+
       <section class="section-block energy-view panel" id="energyView" hidden>
         <div class="section-heading">
           <div><p class="eyebrow">GESTIÓN DE RECURSOS</p><h2>Centro de energía</h2></div>
