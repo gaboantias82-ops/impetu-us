@@ -178,19 +178,21 @@
     if(byId("empireActiveBusinesses"))byId("empireActiveBusinesses").textContent=totals.active.length?totals.active.length+" negocios en marcha · "+totals.income+" US por hora":"Ningún negocio está trabajando.";
     const productionNote=byId("empireNextProduction");
     if(productionNote){
-      const next=totals.active.map(b=>{
+      const dueOperations=totals.active.map(b=>{
         const raw=demo.empireOperations?.[b.id]?.last_processed_at;
         const parsed=raw?Date.parse(raw):Date.now();
         return {due:(Number.isFinite(parsed)?parsed:Date.now())+3600000,income:b.income*(demo.empireOwned[b.id]||0)};
-      }).sort((a,b)=>a.due-b.due)[0];
-      if(!next) productionNote.textContent="Activa un negocio para iniciar su ciclo de producción.";
+      }).sort((a,b)=>a.due-b.due);
+      if(!dueOperations.length) productionNote.textContent="Activa un negocio para iniciar su ciclo de producción.";
       else {
-        const seconds=Math.max(0,Math.ceil((next.due-Date.now())/1000));
+        const firstDue=dueOperations[0].due;
+        const nextIncome=dueOperations.filter(item=>item.due-firstDue<=60000).reduce((sum,item)=>sum+item.income,0);
+        const seconds=Math.max(0,Math.ceil((firstDue-Date.now())/1000));
         const hours=Math.floor(seconds/3600),minutes=Math.floor((seconds%3600)/60),secs=seconds%60;
         const remaining=hours?hours+" h "+minutes+" min":minutes+" min "+secs+" s";
         productionNote.textContent=seconds===0
-          ?"Producción en proceso de acreditación. El sistema actualizará los ingresos automáticamente."
-          :"Próxima acreditación estimada: +"+next.income+" US en "+remaining+". Los ingresos se acumulan al completar cada hora.";
+          ?"Producción lista para acreditarse. El sistema actualizará los ingresos automáticamente."
+          :"Próxima acreditación estimada: +"+nextIncome+" US en "+remaining+". Los ingresos se acumulan al completar cada hora.";
       }
     }
   }
@@ -383,7 +385,7 @@
     const history=demo.marketHistory.slice(-8).reverse().map(x=>'<div class="mk-history-row"><span>'+marketEsc(x.type)+'</span><b>'+marketEsc(x.item)+'</b><small>'+marketEsc(x.date)+'</small><strong>'+(x.amount>0?'+'+x.amount:'')+' US</strong></div>').join("");
     const evo=rarityOrder.slice(0,6).map((r,i)=>'<div class="mk-evo-step"><span class="mk-rarity mk-r-'+rarityClass[r]+'">'+r+'</span><b>3 artículos</b><span>→</span><span class="mk-rarity mk-r-'+rarityClass[rarityOrder[i+1]]+'">'+rarityOrder[i+1]+'</span></div>').join("");
     root.innerHTML='<div class="mk-dashboard"><div><small>CAPITAL DISPONIBLE</small><strong>'+demo.balance.toLocaleString("es-ES")+' <em>US</em></strong></div><div><small>ARTÍCULOS</small><strong>'+owned+' / '+marketCatalog.length+'</strong></div><div><small>PUBLICACIONES ACTIVAS</small><strong>'+myListings.length+'</strong></div></div>'+
-    '<div class="mk-hero"><div><span>✦ MERCADO ÍMPETU · SERIE 01</span><h3>Construye una<br><b>colección legendaria.</b></h3><p>50 artículos de siete rarezas. Colecciona, combina y comercia en el universo Ímpetu.</p><small>3 ARTÍCULOS DEL NIVEL INFERIOR → 1 DEL SIGUIENTE</small></div><div class="mk-hero-gem">♛</div></div>'+
+    '<div class="mk-hero"><div><span>✦ MERCADO ÍMPETU · SERIE 01</span><h3>Construye una<br><b>colección legendaria.</b></h3><p>'+marketCatalog.length+' artículos de siete rarezas. Colecciona, combina y comercia en el universo Ímpetu.</p><small>3 ARTÍCULOS DEL NIVEL INFERIOR → 1 DEL SIGUIENTE</small></div><div class="mk-hero-gem">♛</div></div>'+
     '<div class="mk-tabs"><button data-mk-tab="tienda" class="'+(marketTab==="tienda"?'active':'')+'">TIENDA</button><button data-mk-tab="coleccion" class="'+(marketTab==="coleccion"?'active':'')+'">MI COLECCIÓN</button><button data-mk-tab="comercio" class="'+(marketTab==="comercio"?'active':'')+'">COMERCIO</button><button data-mk-tab="academia" class="'+(marketTab==="academia"?'active':'')+'">ACADEMIA</button></div>'+
     (marketTab==="tienda"||marketTab==="coleccion"?'<div class="mk-section-head"><div><small>CATÁLOGO ÍMPETU</small><h3>'+(marketTab==="tienda"?'Vitrina exclusiva':'Tus artículos')+'</h3></div><span>'+items.length+' RESULTADOS</span></div><div class="mk-filters">'+categories.map(x=>'<button data-mk-filter="'+x+'" class="'+(marketFilter===x?'active':'')+'">'+x+'</button>').join("")+'</div><div class="mk-grid">'+(itemCards||'<p class="mk-empty">No hay artículos en esta categoría todavía.</p>')+'</div>':
     marketTab==="comercio"?'<div class="mk-section-head"><div><small>INTERCAMBIO · MERCADO GLOBAL</small><h3>Centro de comercio</h3></div><span>COMISIÓN 5%</span></div><p class="mk-note">Publica una pieza de tu colección desde Comunidad. Las publicaciones y las ventas se registran en el servidor y son visibles para otros jugadores.</p><div class="mk-trade-grid"><section class="mk-panel"><h4>Tu inventario · '+owned+' piezas</h4>'+(inventory||'<p class="mk-empty">Compra artículos primero para poder publicarlos.</p>')+'</section><section class="mk-panel"><h4>Ofertas de otros jugadores · '+publicListings.length+'</h4>'+(publicOffers||'<p class="mk-empty">Todavía no hay ofertas activas de otros jugadores. Cuando publiquen artículos aparecerán aquí.</p>')+'</section><section class="mk-panel"><h4>Tus publicaciones · '+myListings.length+'</h4>'+(listings||'<p class="mk-empty">No tienes publicaciones activas.</p>')+'</section></div><div class="mk-panel"><h4>Historial reciente</h4>'+(history||'<p class="mk-empty">Aún no hay movimientos.</p>')+'</div><p class="mk-note">Comisión prevista: 5% por venta. Ejemplo: venta por 500 US → comisión 25 US → vendedor recibe 475 US. Las ventas entre cuentas reales requieren backend, cuentas verificadas y controles antifraude.</p>':
