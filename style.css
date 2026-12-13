@@ -1129,3 +1129,17 @@ button:focus-visible{outline:2px solid #80e5ff;outline-offset:3px}
 .empire-operation-status{display:block;margin:6px 0 0;color:#aaa2bd;font-size:9px;letter-spacing:.55px}
 .energy-track span{display:block;width:100%;height:100%;border-radius:99px;background:linear-gradient(90deg,#8e65d8,#e5c16a);transition:width .25s}
 @media(max-width:480px){.empire-energy-panel{grid-template-columns:1fr}.empire-energy-panel>span{grid-column:auto}}
+
+
+/* IMPETU-017 · identidad de inicio breve, sin temporizadores ni espera de autenticación */
+.impetu-splash{position:fixed;inset:0;z-index:10000;display:grid;place-items:center;pointer-events:none;background:radial-gradient(ellipse at 50% 42%,#342050 0%,#171126 48%,#090b10 100%);opacity:1;animation:impetuSplashOut .28s ease-in .78s forwards}
+.impetu-splash-lockup{display:grid;justify-items:center;gap:8px;animation:impetuSplashIn .32s ease-out both}
+.impetu-splash-lockup img{display:block;width:84px;height:84px;object-fit:contain}
+.impetu-splash-lockup strong{font:900 24px/1 Manrope,sans-serif;letter-spacing:2.5px;color:#fff0c8;text-shadow:0 2px 18px #a77bdf55}
+.impetu-splash-lockup strong b{color:#f1c66e}
+.impetu-splash-lockup small{font:700 8px/1.4 "DM Sans",sans-serif;letter-spacing:2.5px;color:#c9b9e8}
+.impetu-splash-line{width:108px;height:2px;margin-top:7px;border-radius:5px;background:linear-gradient(90deg,transparent,#f1c66e,#a56aff,transparent);transform-origin:left;animation:impetuSplashProgress .78s ease-out both}
+@keyframes impetuSplashIn{from{opacity:0;transform:translateY(5px) scale(.97)}to{opacity:1;transform:translateY(0) scale(1)}}
+@keyframes impetuSplashOut{to{opacity:0;visibility:hidden}}
+@keyframes impetuSplashProgress{from{transform:scaleX(.05);opacity:.4}to{transform:scaleX(1);opacity:1}}
+@media(prefers-reduced-motion:reduce){.impetu-splash,.impetu-splash-lockup,.impetu-splash-line{animation-duration:.01ms;animation-delay:0s}}
