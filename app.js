@@ -138,6 +138,20 @@
     byId("empireIncome").textContent=totals.income+" US/h";
     byId("empirePending").textContent=totals.pending+" US";
     byId("empireCollectButton").disabled=totals.pending<1;
+    const payoutTimer=byId("empireNextPayout");
+    if(payoutTimer){
+      const activeOps=Object.entries(demo.empireOperations||{}).filter(([id,op])=>!!op?.active&&Number(demo.empireOwned?.[id]||0)>0);
+      if(totals.pending>0){
+        payoutTimer.textContent="Tienes "+totals.pending.toLocaleString("es-ES")+" US acumulados. Puedes cobrarlos ahora.";
+      }else if(activeOps.length){
+        const nextAt=Math.min(...activeOps.map(([,op])=>{const last=Date.parse(op.last_processed_at||"");return Number.isFinite(last)?last+3600000:Date.now()+3600000;}));
+        const remaining=Math.max(0,nextAt-Date.now());
+        const minutes=Math.floor(remaining/60000),seconds=Math.floor((remaining%60000)/1000);
+        payoutTimer.textContent=remaining>0?"Primer ingreso en "+minutes+" min "+String(seconds).padStart(2,"0")+" s · cada negocio acredita su producción al completar una hora.":"Procesando la hora de producción… vuelve a consultar en unos segundos.";
+      }else{
+        payoutTimer.textContent="Activa un negocio para comenzar a producir. El primer ingreso se genera al completar una hora.";
+      }
+    }
     renderEmpireExpansion(totals);
     empireCatalog.forEach(b=>{
       const level=demo.empireOwned[b.id]||0,card=byId("businessGrid").querySelector('[data-empire-card="'+b.id+'"]');
@@ -315,7 +329,7 @@
     if(note)note.textContent=serverReady?"Progreso sincronizado con tu cuenta. Las recompensas se acreditan una sola vez desde el servidor.":"Conecta tu cuenta desde Telegram para consultar y reclamar misiones.";
   }
   function setProfileStatus(value){const el=byId("profileSyncState");if(el)el.textContent=value;}
-  setInterval(async()=>{if(!serverReady||serverActionBusy)return;try{const state=await window.IMPETU_API("empire_status",{},crypto.randomUUID());applyServerState(state);if(profileData)profileData.energy=Number(state.energy??profileData.energy);if(views.perfil&&!views.perfil.hidden)renderProfile();}catch(error){console.warn("No se pudo actualizar la energía y producción del imperio:",error);}},60000);
+  setInterval(async()=>{if(document.hidden||!serverReady||serverActionBusy)return;try{const state=await window.IMPETU_API("empire_status",{},crypto.randomUUID());applyServerState(state);if(profileData)profileData.energy=Number(state.energy??profileData.energy);if(views.perfil&&!views.perfil.hidden)renderProfile();}catch(error){console.warn("No se pudo actualizar la energía y producción del imperio:",error);}},60000);
   async function runEconomyAction(action,payload={}){if(!serverReady||!window.IMPETU_API){notify("Verifica tu cuenta de Telegram para usar la billetera.");return null;}if(serverActionBusy){notify("Espera a que termine la operación anterior.");return null;}serverActionBusy=true;try{const data=await window.IMPETU_API(action,payload,crypto.randomUUID());applyServerState(data);saveDemo();renderProfile();if(views.perfil&&!views.perfil.hidden)refreshProfile(true);return data;}catch(error){notify(error.message||"No se pudo completar la operación.");return null;}finally{serverActionBusy=false;}}
   window.addEventListener("impetu:account-ready",async()=>{try{await window.IMPETU_API("load");serverReady=true;const data=await window.IMPETU_API("empire_status",{},crypto.randomUUID());applyServerState(data);renderDemo();renderProfile();if(!views.comunidad.hidden)loadCommunity();if(!views.perfil.hidden)refreshProfile(true,data);notify("Billetera y energía del imperio sincronizadas.");}catch(error){console.error("Ímpetu wallet sync:",error);notify("No se pudo sincronizar la billetera. Reintenta abrir el juego.");}});
   // MERCADO ÍMPETU · catálogo, colección, evolución y comercio conectado.
