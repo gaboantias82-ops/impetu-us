@@ -16,8 +16,10 @@
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", mount, {once:true}); else mount();
   let currentPhase = "documento cargado";
   let lifecycleEvent = "sin evento";
-  let startupPhase = window.__IMPETU_STARTUP_PENDING__ || "esperando app.js";
   const startupKey = "impetu_startup_diag_v1";
+  let startupPrevious = null;
+  try { startupPrevious = JSON.parse(localStorage.getItem(startupKey) || "null"); } catch (_) {}
+  let startupPhase = window.__IMPETU_STARTUP_PENDING__ || startupPrevious?.phase || "esperando app.js";
   const startupStartedAt = performance.now ? performance.now() : Date.now();
   const paint = () => {
     banner.textContent = "PRUEBA " + count + " · ACTUAL: " + currentPhase + " · ARRANQUE: " + startupPhase + " · CICLO: " + lifecycleEvent;
