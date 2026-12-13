@@ -14,12 +14,18 @@
   banner.style.cssText = "position:fixed;z-index:2147483647;top:8px;left:8px;right:8px;padding:10px;background:#21152f;color:white;border:2px solid #d6b45b;border-radius:10px;font:600 12px/1.45 system-ui,sans-serif;overflow-wrap:anywhere;box-shadow:0 3px 14px rgba(0,0,0,.35)";
   const mount = () => { if (!document.getElementById(banner.id) && document.body) document.body.appendChild(banner); };
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", mount, {once:true}); else mount();
-  window.__IMPETU_DIAG_BANNER__ = (phase) => {
-    banner.textContent = "PRUEBA " + count + " · ANTERIOR: " + previous + " · ACTUAL: " + phase;
+  let currentPhase = "documento cargado";
+  let lifecycleEvent = "sin evento";
+  const paint = () => {
+    banner.textContent = "PRUEBA " + count + " · ANTERIOR: " + previous + " · ACTUAL: " + currentPhase + " · CICLO: " + lifecycleEvent;
   };
-  window.__IMPETU_DIAG_BANNER__("documento cargado");
+  window.__IMPETU_DIAG_BANNER__ = (phase) => { currentPhase = phase; paint(); };
+  window.__IMPETU_DIAG_LIFECYCLE__ = (eventName) => { lifecycleEvent = eventName; paint(); };
+  paint();
   window.addEventListener("error", () => window.__IMPETU_DIAG_BANNER__("error de JavaScript"));
   window.addEventListener("unhandledrejection", () => window.__IMPETU_DIAG_BANNER__("promesa rechazada"));
+  window.addEventListener("pagehide", () => window.__IMPETU_DIAG_LIFECYCLE__("pagehide recibido"));
+  window.addEventListener("pageshow", (event) => window.__IMPETU_DIAG_LIFECYCLE__(event.persisted ? "pageshow restaurado desde caché" : "pageshow inicial"));
 })();
 
 (() => {
@@ -47,11 +53,21 @@
     window.__IMPETU_DIAG_BANNER__?.(phase);
     console.info("[ÍMPETU ciclo]", diagnostic.count, phase);
   };
+  const markLifecycle = (eventName) => {
+    try {
+      const current = JSON.parse(localStorage.getItem(diagnosticKey) || "{}");
+      current.lifecycle = eventName;
+      current.lifecycleAt = Date.now();
+      localStorage.setItem(diagnosticKey, JSON.stringify(current));
+    } catch (_) {}
+    window.__IMPETU_DIAG_LIFECYCLE__?.(eventName);
+    console.info("[ÍMPETU ciclo]", diagnostic.count, "CICLO", eventName);
+  };
   const nativeSetStatus = setStatus;
   const setStatusWithDiagnostic = (message) => nativeSetStatus(diagnosticPrefix + message);
   markDiagnostic("telegram-auth iniciado");
-  window.addEventListener("pagehide", () => markDiagnostic("pagehide recibido"));
-  window.addEventListener("pageshow", () => markDiagnostic("pageshow recibido"));
+  window.addEventListener("pagehide", () => markLifecycle("pagehide recibido"));
+  window.addEventListener("pageshow", (event) => markLifecycle(event.persisted ? "pageshow restaurado desde caché" : "pageshow inicial"));
   window.addEventListener("error", () => markDiagnostic("error de JavaScript"));
   window.addEventListener("unhandledrejection", () => markDiagnostic("promesa rechazada"));
 
