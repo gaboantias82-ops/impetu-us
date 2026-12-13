@@ -1,5 +1,12 @@
 (() => {
   const byId=id=>document.getElementById(id);
+  const startupMark = (phase) => {
+    try {
+      if (typeof window.__IMPETU_DIAG_STARTUP__ === "function") window.__IMPETU_DIAG_STARTUP__(phase);
+      else window.__IMPETU_STARTUP_PENDING__ = phase;
+    } catch (_) {}
+  };
+  startupMark("app.js iniciado");
   const tg = window.Telegram && window.Telegram.WebApp;
   if (tg) document.documentElement.classList.add("telegram-mini-app");
   const requestId = () => window.crypto?.randomUUID?.() || ("impetu-" + Date.now() + "-" + Math.random().toString(36).slice(2));
@@ -919,7 +926,9 @@
     byId("workPreview").hidden=true;notify("Jornada cerrada. Tu experiencia, historial y saldo se conservaron.");renderDemo();
   });
   renderDemo();
+  startupMark("render inicial de Inicio completado");
   renderMissions();
+  startupMark("render inicial de misiones completado");
   byId("businessGrid")?.addEventListener("click",async event=>{
     const toggle=event.target.closest("[data-empire-toggle]");
     if(toggle&&!toggle.disabled){const id=toggle.dataset.empireToggle;const result=await runEconomyAction("empire_toggle",{id});if(result){notify(result.active?"Operación iniciada. Consumirá energía por hora.":"Operación detenida.");renderDemo();}return;}
@@ -941,4 +950,5 @@
   document.querySelectorAll("[data-reward]").forEach(button=>button.addEventListener("click",()=>notify("Esta campaña solo podrá activarse cuando su presupuesto esté confirmado y reservado.")));
   byId("profileRefresh")?.addEventListener("click",()=>refreshProfile(true));
   // La pestaña activa y el contenido se actualizan juntos para mantener cada sección independiente.
+  startupMark("app.js inicializado");
 })();
