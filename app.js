@@ -374,7 +374,25 @@
     finally{empirePollBusy=false;}
   },60000);
   async function runEconomyAction(action,payload={}){if(!serverReady||!window.IMPETU_API){notify("Verifica tu cuenta de Telegram para usar la billetera.");return null;}if(serverActionBusy){notify("Espera a que termine la operación anterior.");return null;}serverActionBusy=true;try{const data=await window.IMPETU_API(action,payload,requestId());applyServerState(data);saveDemo();renderProfile();if(views.perfil&&!views.perfil.hidden)refreshProfile(true);return data;}catch(error){notify(error.message||"No se pudo completar la operación.");return null;}finally{serverActionBusy=false;}}
-  window.addEventListener("impetu:account-ready",async()=>{try{await window.IMPETU_API("load");serverReady=true;const data=await window.IMPETU_API("empire_status",{},requestId());applyServerState(data);if(!views.comunidad.hidden)loadCommunity();if(!views.perfil.hidden)refreshProfile(true,data);notify("Billetera y energía del imperio sincronizadas.");}catch(error){console.error("Ímpetu wallet sync:",error);notify("No se pudo sincronizar la billetera. Reintenta abrir el juego.");}});
+  window.addEventListener("impetu:account-ready",async()=>{
+    startupMark("sincronización de cuenta iniciada");
+    try{
+      await window.IMPETU_API("load");
+      startupMark("datos de cuenta recibidos");
+      serverReady=true;
+      const data=await window.IMPETU_API("empire_status",{},requestId());
+      startupMark("estado del Imperio recibido");
+      applyServerState(data);
+      if(!views.comunidad.hidden)loadCommunity();
+      if(!views.perfil.hidden)refreshProfile(true,data);
+      notify("Billetera y energía del imperio sincronizadas.");
+      startupMark("cuenta sincronizada");
+    }catch(error){
+      startupMark("error en sincronización de cuenta");
+      console.error("Ímpetu wallet sync:",error);
+      notify("No se pudo sincronizar la billetera. Reintenta abrir el juego.");
+    }
+  });
   // MERCADO ÍMPETU · catálogo, colección, evolución y comercio conectado.
   const rarityOrder=["COMÚN","POCO COMÚN","RARO","ÉPICO","LEGENDARIO","MÍTICO","ÚNICO"];
   const rarityClass={"COMÚN":"common","POCO COMÚN":"uncommon","RARO":"rare","ÉPICO":"epic","LEGENDARIO":"legendary","MÍTICO":"mythic","ÚNICO":"unique"};
