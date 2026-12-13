@@ -4,6 +4,12 @@
   const telegram = window.Telegram && window.Telegram.WebApp;
   const config = window.IMPETU_SUPABASE_CONFIG;
 
+  // Diagnóstico aislado: permite probar la estabilidad del WebView sin autenticación ni llamadas a Supabase.
+  if (new URLSearchParams(window.location.search).get("diag") === "idle") {
+    setStatus("MODO DIAGNÓSTICO · SIN SESIÓN");
+    return;
+  }
+
   if (!telegram || !telegram.initData) {
     setStatus("ABRE DESDE TELEGRAM");
     return;
