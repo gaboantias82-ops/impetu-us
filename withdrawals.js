@@ -66,7 +66,7 @@
       const intakeEnabled=Boolean(treasuryInfo?.intakeEnabled);
       const createButton=$("payoutCreateButton");
       if(createButton){createButton.disabled=!intakeEnabled;createButton.textContent=intakeEnabled?"Crear solicitud de retiro":"Tesorería en comprobación";}
-      setText("payoutTreasuryStatus","Saldo disponible: "+money(availableUS)+" US · "+(intakeEnabled?"Redes verificadas · pagos manuales":"Recepción desactivada · no envíes fondos"));
+      setText("payoutTreasuryStatus","Saldo disponible: "+money(availableUS)+" US · Equivalente: "+money(availableUS/1000)+" USDT · "+(intakeEnabled?"Cálculo de conversión activo · pagos manuales":"Conversión calculable · recepción desactivada; no envíes fondos"));
       const host=$("payoutPlayerHistory");
       host.replaceChildren();
       if (!history.data?.length) { host.textContent="Todavía no tienes solicitudes de retiro."; return; }
