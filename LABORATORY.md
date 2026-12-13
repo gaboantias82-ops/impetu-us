@@ -74,3 +74,16 @@ El laboratorio es el único lugar donde se integran y prueban cambios antes de c
 - Build preview de laboratorio: `dpl_DDYAriPSGoQZSwvTFyhWM4yfEh9y`, commit `3a3e28b37b8bcc1b1304f3b9518e271374bc9edd`, estado READY.
 - CI de laboratorio run `49078013692`: sintaxis JavaScript y smoke checks completados con éxito.
 - Pendiente de aprobación manual: el propietario debe probar en Telegram la energía, el aviso de producción del Imperio y la navegación completa. Este checkpoint no autoriza publicación en producción.
+
+
+## Checkpoint IMPETU-016 — conversión US a USDT visible en Retiros
+
+- Se corrigió el estado contradictorio de la interfaz: la tarjeta ya no dice «NO ACTIVADO TODAVÍA»; informa que el cálculo de conversión está activo y que el retiro sigue sujeto a validación.
+- Se actualizó la explicación de Retiros: tasa de referencia fija de 1.000 US = 1 USDT, aplicada al saldo US elegible al crear una solicitud.
+- El módulo ahora muestra el saldo disponible en US y su equivalente de referencia en USDT (balanceUS / 1000).
+- La lógica de conversión ya existía en withdrawals.js y en impetu_create_payout_request: divide el importe bruto entre 1.000, calcula mantenimiento del 20 %, desbloqueo separado del 10 % y reserva el bruto en US. Se mantuvo esa lógica sin duplicar conversiones ni crear una segunda billetera.
+- No se ejecutaron migraciones ni escrituras en Supabase; no se modificaron banderas de tesorería ni se habilitaron transferencias. Los pagos siguen siendo manuales y sujetos a revisión.
+- Cambios limitados a index.html y withdrawals.js en lab/impetu-013-laboratorio.
+- Preview de código: commit 0f3bb8a710767ab1a7cdcb921cde4b91a4d2e28d, deployment dpl_8UfU3amjaFWTPJkjBo7ocGSdpqgd, estado READY, target Preview.
+- Producción permanece sin cambios en el deployment estable dpl_94uA8vgveV99SSypLxqsqRipeBnR.
+- Pendiente: validar visualmente en Telegram que el saldo US y el equivalente USDT se muestran correctamente y que el formulario sigue aplicando el mínimo de 10.000 US.
