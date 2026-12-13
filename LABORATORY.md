@@ -87,3 +87,15 @@ El laboratorio es el único lugar donde se integran y prueban cambios antes de c
 - Preview de código: commit 0f3bb8a710767ab1a7cdcb921cde4b91a4d2e28d, deployment dpl_8UfU3amjaFWTPJkjBo7ocGSdpqgd, estado READY, target Preview.
 - Producción permanece sin cambios en el deployment estable dpl_94uA8vgveV99SSypLxqsqRipeBnR.
 - Pendiente: validar visualmente en Telegram que el saldo US y el equivalente USDT se muestran correctamente y que el formulario sigue aplicando el mínimo de 10.000 US.
+
+
+## Checkpoint IMPETU-017 — pantalla de entrada con emblema ÍMPETU US
+
+- Se recuperó el emblema vectorial de marca (corona dorada, gema violeta y órbita ascendente) desde el historial del propio repositorio y se agregó como `assets/impetu-loading-emblem.svg`.
+- `index.html` muestra el emblema, el nombre ÍMPETU US y el lema al entrar a la aplicación.
+- Animación CSS autónoma de aproximadamente 1,06 segundos en total; no espera a Telegram Auth, Supabase, llamadas de red ni a la carga de datos.
+- La capa usa `pointer-events:none`, no cambia navegación ni estado de autenticación y no introduce JavaScript, temporizadores, polling ni diagnósticos de arranque.
+- Se evita reutilizar el arranque diagnóstico histórico que coincidió con los cierres de Telegram. Se reutiliza únicamente el recurso vectorial de marca y una animación CSS nueva y breve.
+- Actualizado el parámetro de versión del CSS para evitar caché antigua.
+- Cambios limitados a `assets/impetu-loading-emblem.svg`, `index.html` y `style.css` en la rama de laboratorio.
+- Producción sigue sin cambios; pendiente validar visualmente en Telegram el tiempo de aparición y que no retrase la interacción.
