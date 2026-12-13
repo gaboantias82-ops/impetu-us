@@ -1,4 +1,23 @@
 (() => {
+  const key = "impetu_open_cycle_diag_v1";
+  let d = {count: 0, previous: "sin registro", phase: "documento cargado"};
+  try {
+    const old = JSON.parse(localStorage.getItem(key) || "null");
+    if (old) d = {...d, ...old, previous: old.phase || "sin registro"};
+    d.count = Number(d.count || 0) + 1;
+    d.phase = "documento cargado";
+    localStorage.setItem(key, JSON.stringify(d));
+  } catch (_) {}
+  const banner = document.createElement("div");
+  banner.id = "impetu-cycle-diagnostic";
+  banner.textContent = "PRUEBA " + d.count + " · ANTERIOR: " + d.previous + " · ACTUAL: documento cargado";
+  banner.style.cssText = "position:fixed;z-index:2147483647;top:8px;left:8px;right:8px;padding:10px;background:#21152f;color:white;border:2px solid #d6b45b;border-radius:10px;font:600 12px system-ui;overflow-wrap:anywhere";
+  const mount = () => { if (!document.getElementById(banner.id) && document.body) document.body.appendChild(banner); };
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", mount, {once:true}); else mount();
+  window.addEventListener("error", () => { banner.textContent = "PRUEBA " + d.count + " · ERROR DE JAVASCRIPT"; });
+  window.addEventListener("unhandledrejection", () => { banner.textContent = "PRUEBA " + d.count + " · PROMESA RECHAZADA"; });
+})();
+(() => {
   const status = document.querySelector(".profile-entry-label small");
   const setStatus = (message) => { if (status) status.textContent = message; };
   const telegram = window.Telegram && window.Telegram.WebApp;
