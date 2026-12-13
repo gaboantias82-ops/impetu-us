@@ -162,6 +162,7 @@
           <div><small>PRODUCCIÓN TOTAL</small><strong id="empireIncome">0 US/h</strong></div>
           <button id="empireCollectButton" type="button">COBRAR INGRESOS <span id="empirePending">0 US</span></button>
         </div>
+        <p class="empire-income-timing" id="empireNextPayout" aria-live="polite">Los ingresos se acreditan al completar cada hora de operación.</p>
         <div class="empire-section-title"><div><small>ELIGE TU PRÓXIMA INVERSIÓN</small><h3>Oportunidades de negocio</h3></div><span>12 EMPRESAS</span></div>
         <div class="business-grid empire-grid" id="businessGrid"><article class="business-card empire-card" data-empire-card="foodcart">
 <div class="business-art empire-art food-art"><span>🥙</span><i></i><i></i><i></i><small class="empire-art-label">ÍMPETU</small></div>
@@ -202,6 +203,18 @@
         <p class="business-footnote">Los US acumulados podrán ser elegibles para conversión a USDT conforme a las reglas de conversión, validación y disponibilidad de tesorería de ÍMPETU.</p>
         <button class="back-home" data-action="inicio">← VOLVER AL CENTRO DE OPERACIONES</button>
       </section>
+      <section class="section-block market-view panel" id="marketView" hidden>
+        <div class="section-heading">
+          <div><p class="eyebrow">ECONOMÍA · COLECCIÓN Y COMERCIO</p><h2>Mercado Ímpetu</h2></div>
+          <span class="phase-tag">CATÁLOGO · 50 ARTÍCULOS</span>
+        </div>
+        <p class="tab-intro">Explora artículos, completa tu colección, evoluciona piezas y administra tu inventario. Las compras y el saldo se validan en tu cuenta.</p>
+        <div id="marketMount" class="market-mount" aria-live="polite">
+          <div class="mk-empty">Cargando el catálogo de Ímpetu…</div>
+        </div>
+        <button class="back-home" data-action="inicio">← VOLVER AL CENTRO DE OPERACIONES</button>
+      </section>
+
       <section class="section-block energy-view panel" id="energyView" hidden>
         <div class="section-heading">
           <div><p class="eyebrow">GESTIÓN DE RECURSOS</p><h2>Centro de energía</h2></div>
