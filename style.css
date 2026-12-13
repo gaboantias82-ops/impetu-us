@@ -1210,3 +1210,19 @@ button:focus-visible{outline:2px solid #80e5ff;outline-offset:3px}
     flex: 1 1 0;
   }
 }
+
+
+/* IMPETU-011 · identidad visual ligera durante la entrada */
+.impetu-splash{position:fixed;inset:0;z-index:10000;display:grid;place-items:center;pointer-events:none;background:radial-gradient(ellipse at 50% 42%,#342050 0%,#171126 42%,#090b10 100%);animation:impetuSplashOut .75s ease-in 2.15s forwards}
+.impetu-splash-lockup{display:grid;justify-items:center;gap:10px;animation:impetuSplashIn .55s ease-out both}
+.impetu-splash-lockup img{display:block;width:112px;height:112px;object-fit:contain}
+.impetu-splash-lockup strong{font:900 27px/1 Manrope,sans-serif;letter-spacing:3px;color:#fff0c8;text-shadow:0 2px 18px #a77bdf55}
+.impetu-splash-lockup strong b{color:#f1c66e}
+.impetu-splash-lockup small{font:700 8px/1.4 "DM Sans",sans-serif;letter-spacing:3px;color:#c9b9e8}
+.impetu-splash-line{width:116px;height:2px;margin-top:9px;border-radius:5px;background:linear-gradient(90deg,transparent,#f1c66e,#a56aff,transparent);transform-origin:left;animation:impetuSplashProgress 2.1s ease-out both}
+@keyframes impetuSplashIn{from{opacity:0;transform:translateY(9px) scale(.96)}to{opacity:1;transform:translateY(0) scale(1)}}
+@keyframes impetuSplashOut{to{opacity:0;visibility:hidden}}
+@keyframes impetuSplashProgress{from{transform:scaleX(.08)}to{transform:scaleX(1)}}
+@media(prefers-reduced-motion:reduce){.impetu-splash,.impetu-splash-lockup,.impetu-splash-line{animation:none}.impetu-splash{display:none}}
+.telegram-mini-app .impetu-splash{animation-duration:.35s;animation-delay:1.65s}
+.telegram-mini-app .impetu-splash-lockup,.telegram-mini-app .impetu-splash-line{animation:none}
