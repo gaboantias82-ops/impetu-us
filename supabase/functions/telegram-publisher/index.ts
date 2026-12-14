@@ -56,7 +56,7 @@ Deno.serve(async (req: Request) => {
 
     if (action === "create_draft") {
       const channel = clean(body.channel, 20) as keyof typeof CHANNELS;
-      if (!(channel in CHANNELS)) return reply({ error: "Canal no válido" }, 400);
+      if (!Object.hasOwn(CHANNELS, channel)) return reply({ error: "Canal no válido" }, 400);
       let message = clean(body.message_text, 4096);
       let payload: Record<string, unknown> = {};
 
@@ -67,7 +67,7 @@ Deno.serve(async (req: Request) => {
         const txid = clean((payment as Record<string, unknown>).txid, 128);
         const paymentDate = clean((payment as Record<string, unknown>).date, 10);
         if (body.payment_confirmed !== true) return reply({ error: "Confirma que la transferencia ya fue realizada manualmente" }, 400);
-        if (!Number.isFinite(amount) || amount <= 0 || amount > 1000000000) return reply({ error: "Importe de pago inválido" }, 400);
+        if (!Number.isFinite(amount) || amount < 0.01 || amount > 1000000000) return reply({ error: "Importe de pago inválido" }, 400);
         if (!["TRC20", "BEP20"].includes(network)) return reply({ error: "Red no válida" }, 400);
         if (!/^[a-fA-F0-9]{64}$/.test(txid)) return reply({ error: "El TXID debe contener 64 caracteres hexadecimales" }, 400);
         const parsedPaymentDate = new Date(paymentDate + "T00:00:00Z");
@@ -113,6 +113,7 @@ Deno.serve(async (req: Request) => {
       if (!draft) return reply({ error: "Borrador no encontrado" }, 404);
       if (draft.status !== "draft") return reply({ error: "Este borrador ya fue procesado y no puede enviarse otra vez" }, 409);
 
+      if (Deno.env.get("TELEGRAM_PUBLISHING_ENABLED") !== "true") return reply({ error: "Publicación desactivada en este entorno. El borrador permanece guardado." }, 503);
       const token = Deno.env.get("TELEGRAM_BOT_TOKEN")?.trim() || "";
       const chatId = CHANNELS[draft.channel as keyof typeof CHANNELS];
       if (!token) return reply({ error: "Falta configurar TELEGRAM_BOT_TOKEN en los secretos de Supabase" }, 503);
