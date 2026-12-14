@@ -113,7 +113,7 @@ Deno.serve(async (req: Request) => {
       if (!draft) return reply({ error: "Borrador no encontrado" }, 404);
       if (draft.status !== "draft") return reply({ error: "Este borrador ya fue procesado y no puede enviarse otra vez" }, 409);
 
-      if (Deno.env.get("TELEGRAM_PUBLISHING_ENABLED") !== "true") return reply({ error: "Publicación desactivada en este entorno. El borrador permanece guardado." }, 503);
+      if (Deno.env.get("TELEGRAM_PUBLISHING_ENABLED") !== "I_AUTHORIZE_IMPETU_TELEGRAM_PUBLISHING") return reply({ error: "Publicación desactivada en este entorno. El borrador permanece guardado." }, 503);
       const token = Deno.env.get("TELEGRAM_BOT_TOKEN")?.trim() || "";
       const chatId = CHANNELS[draft.channel as keyof typeof CHANNELS];
       if (!token) return reply({ error: "Falta configurar TELEGRAM_BOT_TOKEN en los secretos de Supabase" }, 503);
