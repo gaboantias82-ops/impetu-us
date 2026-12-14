@@ -57,6 +57,8 @@ Deno.serve(async (req: Request) => {
     if (action === "create_draft") {
       const channel = clean(body.channel, 20) as keyof typeof CHANNELS;
       if (!Object.hasOwn(CHANNELS, channel)) return reply({ error: "Canal no válido" }, 400);
+      if (channel === "payments" && !["super_admin", "admin", "finance"].includes(admin.role)) return reply({ error: "Permisos insuficientes para comprobantes de pago" }, 403);
+      if (channel !== "payments" && !["super_admin", "admin"].includes(admin.role)) return reply({ error: "Solo administradores pueden publicar anuncios y noticias" }, 403);
       let message = clean(body.message_text, 4096);
       let payload: Record<string, unknown> = {};
 
@@ -112,6 +114,7 @@ Deno.serve(async (req: Request) => {
       if (readError) throw readError;
       if (!draft) return reply({ error: "Borrador no encontrado" }, 404);
       if (draft.status !== "draft") return reply({ error: "Este borrador ya fue procesado y no puede enviarse otra vez" }, 409);
+      if (draft.channel !== "payments" && !["super_admin", "admin"].includes(admin.role)) return reply({ error: "Solo administradores pueden publicar en este canal" }, 403);
 
       if (Deno.env.get("TELEGRAM_PUBLISHING_ENABLED") !== "I_AUTHORIZE_IMPETU_TELEGRAM_PUBLISHING") return reply({ error: "Publicación desactivada en este entorno. El borrador permanece guardado." }, 503);
       const token = Deno.env.get("TELEGRAM_BOT_TOKEN")?.trim() || "";
