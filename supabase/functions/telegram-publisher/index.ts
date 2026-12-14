@@ -76,6 +76,7 @@ Deno.serve(async (req: Request) => {
           "✓ PAGO COMPROBADO · ÍMPETU US",
           "",
           "Importe: " + amount.toFixed(2) + " USDT",
+          "Fecha: " + paymentDate,
           "Red: " + network,
           "TXID: " + txid,
           "",
