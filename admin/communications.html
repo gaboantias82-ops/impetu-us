@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>ÍMPETU US · Centro de comunicaciones</title>
+<style>
+:root{color-scheme:dark;--bg:#0b0b13;--panel:#171525;--line:#34304a;--gold:#e0bd75;--purple:#9571d4;--muted:#aaa6ba;--text:#f5f2fb}
+*{box-sizing:border-box}body{margin:0;min-height:100vh;background:radial-gradient(ellipse at top,#282044 0,#0b0b13 58%);color:var(--text);font:15px system-ui,sans-serif}
+main{width:min(100%,980px);margin:auto;padding:28px 18px 60px}.brand{color:var(--gold);font-size:11px;font-weight:800;letter-spacing:.2em}
+header{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}h1{font-size:clamp(27px,5vw,40px);margin:8px 0}h2{font-size:18px;margin:0 0 12px}p{color:var(--muted);line-height:1.55}
+.panel{margin-top:16px;padding:20px;border:1px solid var(--line);border-radius:16px;background:rgba(23,21,37,.95)}
+input,textarea,select,button{width:100%;font:inherit;border-radius:10px;padding:12px;border:1px solid var(--line)}
+input,textarea,select{display:block;background:#100f1a;color:var(--text);margin:7px 0 14px}
+textarea{min-height:130px;resize:vertical}label{font-size:12px;color:#ded6ed}
+button{cursor:pointer;background:linear-gradient(120deg,#c9a45f,#f0d79e);color:#17120b;font-weight:800;border:0}
+button.secondary{background:#29243b;color:var(--text);border:1px solid #4b4263}
+button:disabled{opacity:.5;cursor:not-allowed}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.hidden{display:none!important}.notice{padding:12px;border:1px solid #74603a;border-radius:10px;background:#282116;color:#ecd9ae;font-size:12px;line-height:1.5}
+.msg{min-height:22px;color:var(--gold);white-space:pre-wrap;font-size:12px}
+.preview{white-space:pre-wrap;overflow-wrap:anywhere;padding:14px;border:1px dashed #665a83;border-radius:10px;background:#100f1a;color:#eee7ff}
+.entry{padding:13px 0;border-top:1px solid var(--line);display:grid;gap:6px}
+.entry small{color:var(--muted)}.pill{display:inline-block;width:max-content;padding:4px 8px;border-radius:20px;background:#302843;color:#e2ceff;font-size:10px}
+.confirm{display:flex;align-items:flex-start;gap:9px;margin:12px 0}.confirm input{width:auto;margin:2px 0}
+@media(max-width:620px){main{padding:20px 13px 40px}.panel{padding:15px}.grid{grid-template-columns:1fr}}
+</style>
+</head>
+<body><main>
+<header><div><div class="brand">ÍMPETU US · ADMINISTRACIÓN</div><h1>Centro de comunicaciones</h1><p>Prepara, revisa y publica avisos oficiales con registro de auditoría.</p></div><button id="logout" class="secondary hidden" style="width:auto">Cerrar sesión</button></header>
+<div class="notice">Solo administradores autorizados. Ningún mensaje se envía al crear un borrador. Cada publicación exige confirmación explícita. Los pagos comprobados requieren confirmar que la transferencia ya fue realizada manualmente.</div>
+<section id="login" class="panel"><h2>Acceso administrativo</h2><form id="loginForm"><label>Correo<input id="email" type="email" autocomplete="username" required></label><label>Contraseña<input id="password" type="password" autocomplete="current-password" required></label><button type="submit">Entrar</button></form><div id="loginMsg" class="msg"></div></section>
+<section id="dashboard" class="hidden">
+<div class="panel"><h2>Nuevo borrador</h2>
+<label for="channel">Canal oficial</label><select id="channel"><option value="news">Noticias y actualizaciones</option><option value="community">Comunidad</option><option value="payments">Pagos comprobados</option></select>
+<div id="normalFields"><label for="message">Mensaje</label><textarea id="message" maxlength="4096" placeholder="Escribe el anuncio oficial…"></textarea></div>
+<div id="paymentFields" class="hidden">
+<div class="notice">Este canal se reserva para pagos realmente realizados. El formulario no transfiere fondos ni acredita saldos.</div>
+<div class="grid"><div><label for="paymentAmount">Importe USDT</label><input id="paymentAmount" type="number" min="0.01" max="1000000000" step="0.01" placeholder="Ej. 10.00"></div><div><label for="paymentNetwork">Red</label><select id="paymentNetwork"><option value="TRC20">TRC20</option><option value="BEP20">BEP20</option></select></div></div>
+<label for="paymentTx">TXID (64 caracteres hexadecimales)</label><input id="paymentTx" maxlength="64" placeholder="TXID de la transferencia confirmada">
+<label class="confirm"><input id="paymentConfirmed" type="checkbox">Confirmo que ya realicé manualmente este pago y que el TXID corresponde a la transferencia finalizada.</label>
+</div>
+<button id="saveDraft" type="button">Guardar borrador y ver vista previa</button><div id="draftMsg" class="msg"></div>
+<div id="previewPanel" class="hidden"><h3>Vista previa</h3><div id="previewText" class="preview"></div><label class="confirm"><input id="publishConfirmed" type="checkbox">He revisado el canal y el contenido. Autorizo publicar este mensaje ahora.</label><button id="publishButton" type="button" disabled>Publicar en Telegram</button></div>
+</div>
+<div class="panel"><div style="display:flex;justify-content:space-between;gap:10px;align-items:center"><h2>Registro de publicaciones</h2><button id="refresh" class="secondary" style="width:auto">Actualizar</button></div><div id="history"><p>Cargando registro…</p></div></div>
+</section>
+</main>
+<script src="../supabase-config.js"></script><script type="module" src="./communications.js?v=20261214-impetu019"></script>
+</body></html>
