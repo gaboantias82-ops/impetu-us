@@ -354,7 +354,7 @@
           <article><small>CONVERSIÓN DE REFERENCIA</small><strong>1.000 US = 1 USDT</strong><p>Cálculo activo sobre saldo US elegible. Retiro mínimo: 10 USDT brutos (10.000 US).</p><span>CÁLCULO DE CONVERSIÓN ACTIVO · RETIRO SUJETO A VALIDACIÓN</span></article>
         </div>
         <div class="withdrawal-preview">
-          <div><span class="holo-icon">⇧</span><div><small>RETIROS EN USDT</small><h3>Redes disponibles previstas</h3><p>El jugador podrá elegir una red para recibir su retiro en su propia dirección de billetera:</p><p><b>USDT · BEP20 (BNB Smart Chain)</b><br><b>USDT · TRC20 (TRON)</b></p></div></div>
+          <div><span class="holo-icon">⇧</span><div><small>RETIROS EN USDT</small><h3>Red habilitada: BEP20</h3><p>Los depósitos, pagos de desbloqueo y retiros de ÍMPETU US utilizan USDT en BNB Smart Chain (BEP20).</p><p><b>USDT · BEP20 (BNB Smart Chain)</b></p></div></div>
           <div class="withdrawal-status" id="withdrawalTreasuryStatus">SOLICITUDES CON VALIDACIÓN · PAGO MANUAL</div>
         </div>
         <div class="chest-disclosure withdrawal-fee-disclosure">
@@ -369,9 +369,9 @@
           <label for="payoutGrossUS">Importe bruto en US (mínimo 10.000 US)</label>
           <input id="payoutGrossUS" type="number" min="10000" step="1000" inputmode="numeric" placeholder="Ej. 10000">
           <label for="payoutNetwork">Red de recepción y desbloqueo</label>
-          <select id="payoutNetwork"><option value="TRC20">USDT · TRC20 (TRON)</option><option value="BEP20">USDT · BEP20 (BNB Smart Chain)</option></select>
+          <select id="payoutNetwork"><option value="BEP20" selected>USDT · BEP20 (BNB Smart Chain)</option></select>
           <label for="payoutDestination">Tu dirección de billetera para recibir USDT</label>
-          <input id="payoutDestination" type="text" autocomplete="off" placeholder="Dirección TRC20 o BEP20">
+          <input id="payoutDestination" type="text" autocomplete="off" placeholder="Dirección BEP20 (0x...)">
           <div id="payoutCalculation" class="missions-footnote">Introduce un importe para calcular el neto y el desbloqueo.</div>
           <div class="payout-breakdown" aria-live="polite" aria-label="Desglose de importes del retiro">
             <article><small>1 · IMPORTE BRUTO</small><strong id="payoutGrossValue">10.00 USDT</strong><span id="payoutGrossHint">Ejemplo mínimo</span></article>
