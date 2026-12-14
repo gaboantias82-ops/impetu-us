@@ -70,7 +70,7 @@ Deno.serve(async (req: Request) => {
         if (!Number.isFinite(amount) || amount <= 0 || amount > 1000000000) return reply({ error: "Importe de pago inválido" }, 400);
         if (!["TRC20", "BEP20"].includes(network)) return reply({ error: "Red no válida" }, 400);
         if (!/^[a-fA-F0-9]{64}$/.test(txid)) return reply({ error: "El TXID debe contener 64 caracteres hexadecimales" }, 400);
-        if (!/^\\d{4}-\\d{2}-\\d{2}$/.test(paymentDate) || Number.isNaN(Date.parse(paymentDate + "T00:00:00Z"))) return reply({ error: "Fecha de pago inválida" }, 400);
+        if (!/^\d{4}-\d{2}-\d{2}$/.test(paymentDate) || Number.isNaN(Date.parse(paymentDate + "T00:00:00Z"))) return reply({ error: "Fecha de pago inválida" }, 400);
         payload = { amount, network, txid, date: paymentDate };
         message = [
           "✓ PAGO COMPROBADO · ÍMPETU US",
