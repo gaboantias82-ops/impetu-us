@@ -13,10 +13,10 @@
 
 ### Requisitos pendientes antes de activar
 1. Aplicar la migración versionada únicamente al proyecto de pruebas.
-2. Mantener `TELEGRAM_PUBLISHING_ENABLED` ausente o en `false` durante la validación inicial.\n3. Configurar `TELEGRAM_BOT_TOKEN` como secreto de Edge Functions en pruebas.
+2. Mantener `TELEGRAM_PUBLISHING_ENABLED` sin el valor de autorización exacto (la función queda bloqueada por defecto) durante la validación inicial.\n3. Configurar `TELEGRAM_BOT_TOKEN` como secreto de Edge Functions en pruebas.
 4. Desplegar `telegram-publisher` con verificación JWT habilitada.
 5. Confirmar que el bot conserva permiso de publicación en los tres canales.
-6. Activar `TELEGRAM_PUBLISHING_ENABLED=true` solo después de la prueba administrativa y autorización expresa.\n7. Probar primero un anuncio inocuo en el canal de Noticias y revisar el registro.
+6. Configurar `TELEGRAM_PUBLISHING_ENABLED=I_AUTHORIZE_IMPETU_TELEGRAM_PUBLISHING` solo después de la prueba administrativa y autorización expresa.\n7. Probar primero un anuncio inocuo en el canal de Noticias y revisar el registro.
 8. Verificar el flujo de comprobantes con datos de prueba que no representen pagos reales.
 
 ### Seguridad
