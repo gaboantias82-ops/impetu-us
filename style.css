@@ -1149,3 +1149,15 @@ button:focus-visible{outline:2px solid #80e5ff;outline-offset:3px}
 @keyframes impetuSplashOut{to{opacity:0;visibility:hidden}}
 @keyframes impetuSplashProgress{from{transform:scaleX(.05);opacity:.4}to{transform:scaleX(1);opacity:1}}
 @media(prefers-reduced-motion:reduce){.impetu-splash,.impetu-splash-lockup,.impetu-splash-line{animation-duration:.01ms;animation-delay:0s}}
+
+
+/* ÍMPETU-018 · enlaces a los canales oficiales de Telegram */
+.social-channel-links{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:14px}
+.social-channel-link{display:flex;align-items:center;gap:10px;min-width:0;padding:12px;border:1px solid rgba(183,151,225,.28);border-radius:11px;background:linear-gradient(145deg,rgba(113,82,157,.18),rgba(255,255,255,.025));color:#f3efff;text-decoration:none}
+.social-channel-link>span:first-child{display:grid;place-items:center;flex:0 0 30px;width:30px;height:30px;border-radius:9px;background:rgba(202,169,105,.14);color:#e8ce91;font-weight:900}
+.social-channel-link>span:nth-child(2){display:grid;gap:4px;flex:1;min-width:0}
+.social-channel-link b{font:800 10px Manrope}
+.social-channel-link small{font-size:8px;line-height:1.45;color:#aeb2c3}
+.social-channel-link>strong{font-size:7px;letter-spacing:.5px;color:#e7ce94;white-space:nowrap}
+.social-channel-link:hover{border-color:rgba(207,174,116,.65);background:linear-gradient(145deg,rgba(113,82,157,.28),rgba(255,255,255,.05))}
+@media(max-width:650px){.social-channel-links{grid-template-columns:1fr}.social-channel-link{padding:13px}.social-channel-link b{font-size:11px}}
