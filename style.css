@@ -1149,3 +1149,6 @@ button:focus-visible{outline:2px solid #80e5ff;outline-offset:3px}
 @keyframes impetuSplashOut{to{opacity:0;visibility:hidden}}
 @keyframes impetuSplashProgress{from{transform:scaleX(.05);opacity:.4}to{transform:scaleX(1);opacity:1}}
 @media(prefers-reduced-motion:reduce){.impetu-splash,.impetu-splash-lockup,.impetu-splash-line{animation-duration:.01ms;animation-delay:0s}}
+
+/* Version marker: visible in the laboratory only. */
+.app-version{display:block;margin-top:4px;color:var(--gold2);font:700 9px Manrope,sans-serif;letter-spacing:1.1px}
