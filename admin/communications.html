@@ -36,7 +36,7 @@ button:disabled{opacity:.5;cursor:not-allowed}
 <div id="normalFields"><label for="message">Mensaje</label><textarea id="message" maxlength="4096" placeholder="Escribe el anuncio oficial…"></textarea></div>
 <div id="paymentFields" class="hidden">
 <div class="notice">Este canal se reserva para pagos realmente realizados. El formulario no transfiere fondos ni acredita saldos.</div>
-<div class="grid"><div><label for="paymentAmount">Importe USDT</label><input id="paymentAmount" type="number" min="0.01" max="1000000000" step="0.01" placeholder="Ej. 10.00"></div><div><label for="paymentNetwork">Red</label><select id="paymentNetwork"><option value="TRC20">TRC20</option><option value="BEP20">BEP20</option></select></div></div>
+<div class="grid"><div><label for="paymentAmount">Importe USDT</label><input id="paymentAmount" type="number" min="0.01" max="1000000000" step="0.01" placeholder="Ej. 10.00"></div><div><label for="paymentDate">Fecha del pago</label><input id="paymentDate" type="date"></div><div><label for="paymentNetwork">Red</label><select id="paymentNetwork"><option value="TRC20">TRC20</option><option value="BEP20">BEP20</option></select></div></div>
 <label for="paymentTx">TXID (64 caracteres hexadecimales)</label><input id="paymentTx" maxlength="64" placeholder="TXID de la transferencia confirmada">
 <label class="confirm"><input id="paymentConfirmed" type="checkbox">Confirmo que ya realicé manualmente este pago y que el TXID corresponde a la transferencia finalizada.</label>
 </div>
