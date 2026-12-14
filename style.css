@@ -1129,3 +1129,7 @@ button:focus-visible{outline:2px solid #80e5ff;outline-offset:3px}
 .empire-operation-status{display:block;margin:6px 0 0;color:#aaa2bd;font-size:9px;letter-spacing:.55px}
 .energy-track span{display:block;width:100%;height:100%;border-radius:99px;background:linear-gradient(90deg,#8e65d8,#e5c16a);transition:width .25s}
 @media(max-width:480px){.empire-energy-panel{grid-template-columns:1fr}.empire-energy-panel>span{grid-column:auto}}
+
+
+/* Visible version label for the official build. */
+.app-version{display:block;margin-top:4px;color:var(--gold2);font:700 9px Manrope,sans-serif;letter-spacing:1.1px}
