@@ -1,0 +1,38 @@
+# ÍMPETU US · IMPETU-019
+## Centro de comunicaciones y auditoría de Telegram
+
+### Alcance
+- Página administrativa aislada en `/admin/communications.html`.
+- Inicio de sesión Supabase y comprobación del rol activo en `admin_users` desde Edge Function.
+- Borradores y registro de auditoría en `public.telegram_publication_log`.
+- Publicación manual en los tres canales oficiales.
+- Protección idempotente y bloqueo de reenvío cuando Telegram devuelve un resultado incierto.
+- Los pagos comprobados requieren confirmación explícita, importe, fecha, red y TXID hexadecimal de 64 caracteres.
+- La Mini App incorpora enlaces a Pagos comprobados, Comunidad y Noticias.
+- No se automatizan transferencias ni se marca un pago como realizado por sí solo.
+
+### Requisitos pendientes antes de activar
+1. Aplicar la migración versionada únicamente al proyecto de pruebas.
+2. Configurar `TELEGRAM_BOT_TOKEN` como secreto de Edge Functions en pruebas.
+3. Desplegar `telegram-publisher` con verificación JWT habilitada.
+4. Confirmar que el bot conserva permiso de publicación en los tres canales.
+5. Probar primero un anuncio inocuo en el canal de Noticias y revisar el registro.
+6. Verificar el flujo de comprobantes con datos de prueba que no representen pagos reales.
+
+### Seguridad
+- La clave del bot y la clave service-role no llegan al navegador.
+- El navegador solo envía solicitudes a la Edge Function.
+- La Edge Function valida JWT, consulta `admin_users` y exige rol activo `super_admin`, `admin` o `finance`.
+- La tabla tiene RLS habilitado y no concede acceso a `anon` ni `authenticated`.
+- Si el envío queda en estado incierto, se bloquea el reenvío automático para evitar duplicados.
+
+### Estado
+- Preparado en rama: `feature/impetu-019-comms-admin`.
+- No fusionado.
+- No aplicado a Supabase.
+- No desplegado.
+- No se ha enviado ningún mensaje a Telegram.
+- No se ha movido ningún fondo.
+
+### Nota de compatibilidad
+Esta rama parte de `feat/treasury-payout-lifecycle` para evitar heredar el splash IMPETU-017 rechazado. No se debe fusionar sobre la rama de laboratorio que contiene ese splash sin corregir primero su base.
