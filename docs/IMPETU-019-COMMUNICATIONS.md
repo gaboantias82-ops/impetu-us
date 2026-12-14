@@ -22,7 +22,7 @@
 ### Seguridad
 - La clave del bot y la clave service-role no llegan al navegador.
 - El navegador solo envía solicitudes a la Edge Function.
-- La Edge Function valida JWT, consulta `admin_users` y exige rol activo `super_admin`, `admin` o `finance`.
+- La Edge Function valida JWT, consulta `admin_users` y exige rol activo; `finance` solo puede preparar comprobantes de pago, mientras que noticias y comunidad quedan restringidas a `admin` y `super_admin`.
 - La tabla tiene RLS habilitado y no concede acceso a `anon` ni `authenticated`.
 - Si el envío queda en estado incierto, se bloquea el reenvío automático para evitar duplicados.
 
