@@ -9,7 +9,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="style.css?v=20261213-empireenergy1">
+  <link rel="stylesheet" href="style.css?v=20261214-impetu019">
   <script src="https://telegram.org/js/telegram-web-app.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="supabase-config.js?v=20261212-envroute1"></script>
@@ -402,6 +402,15 @@
           <article class="social-card"><small>INVITA Y CRECE</small><h3>Programa de referidos</h3><p>Comparte tu código. Cuando un invitado se registre con él y complete su primera actividad recompensada, ambos reciben 100 US una sola vez.</p><div class="social-code" id="referralCode">Cargando código…</div><button id="copyReferralCode" type="button">COPIAR CÓDIGO</button><div class="social-inline-form"><input id="referralInput" maxlength="32" placeholder="Código de quien te invitó"><button id="attachReferral" type="button">VINCULAR</button></div><small id="referralStats">Consultando referidos…</small></article>
           <article class="social-card"><small>JUEGA EN EQUIPO</small><h3>Alianzas</h3><p>Crea una alianza o únete con un código. Cada jugador solo puede pertenecer a una alianza a la vez.</p><div id="allianceSummary" class="social-summary">Cargando alianza…</div><div class="social-inline-form"><input id="allianceName" maxlength="32" placeholder="Nombre de tu alianza"><button id="createAlliance" type="button">CREAR</button></div><div class="social-inline-form"><input id="allianceInvite" maxlength="32" placeholder="Código de invitación"><button id="joinAlliance" type="button">UNIRME</button></div><div class="social-inline-actions"><button id="leaveAlliance" class="social-secondary" type="button" hidden>ABANDONAR ALIANZA</button><button id="disbandAlliance" class="social-secondary" type="button" hidden>CERRAR ALIANZA</button></div></article>
         </div>
+        <section class="social-card social-channels" aria-label="Canales oficiales de Ímpetu US">
+          <div class="section-heading"><div><small>CONECTA CON ÍMPETU</small><h3>Comunidad ÍMPETU</h3></div><span class="phase-tag">CANALES OFICIALES</span></div>
+          <p>Consulta pagos comprobados, participa en la comunidad y conoce las novedades oficiales.</p>
+          <div class="social-channel-links">
+            <a class="social-channel-link" href="https://t.me/ImpetuPagos" target="_blank" rel="noopener noreferrer"><span>✓</span><span><b>Pagos comprobados</b><small>Comprobantes publicados tras confirmar cada pago.</small></span><strong>ABRIR ↗</strong></a>
+            <a class="social-channel-link" href="https://t.me/ImpetuComunidad" target="_blank" rel="noopener noreferrer"><span>✦</span><span><b>Comunidad</b><small>Conversaciones, propuestas y participación.</small></span><strong>PARTICIPAR ↗</strong></a>
+            <a class="social-channel-link" href="https://t.me/ImpetuNoticias" target="_blank" rel="noopener noreferrer"><span>◈</span><span><b>Noticias y actualizaciones</b><small>Anuncios y novedades oficiales del juego.</small></span><strong>LEER ↗</strong></a>
+          </div>
+        </section>
         <div class="social-card social-leaderboard"><div class="section-heading"><div><small>LOS MEJORES DEL UNIVERSO ÍMPETU</small><h3>Clasificación global</h3></div><button id="refreshLeaderboard" type="button">ACTUALIZAR</button></div><div id="leaderboardRows" class="social-table"><p>Consultando clasificación del servidor…</p></div></div>
         <div class="social-card social-market"><div class="section-heading"><div><small>INTERCAMBIO ENTRE JUGADORES</small><h3>Mercado global</h3></div><span class="phase-tag">5% COMISIÓN</span></div><p>Publica un artículo de tu inventario y fija un precio en US. Al venderse, el artículo pasa al comprador y el vendedor recibe el 95% del precio.</p><div class="social-market-form"><select id="marketItemSelect"><option value="">Selecciona un artículo de tu colección</option></select><input id="marketPriceInput" type="number" min="1" max="1000000000" step="1" placeholder="Precio en US"><button id="publishMarketItem" type="button">PUBLICAR</button></div><h4>Publicaciones disponibles</h4><div id="globalMarketListings"><p>Consultando mercado…</p></div><h4>Mis publicaciones</h4><div id="myMarketListings"><p>No tienes publicaciones activas.</p></div></div>
         <p class="social-footnote">La clasificación ordena por XP y luego por saldo US del juego. El mercado utiliza US para intercambios internos; el saldo elegible podrá convertirse a USDT conforme a las reglas vigentes cuando la conversión esté habilitada. Las publicaciones reservan el artículo hasta que se venda o se retire.</p>
