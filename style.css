@@ -1152,3 +1152,22 @@ button:focus-visible{outline:2px solid #80e5ff;outline-offset:3px}
 
 /* Version marker: visible in the laboratory only. */
 .app-version{display:block;margin-top:4px;color:var(--gold2);font:700 9px Manrope,sans-serif;letter-spacing:1.1px}
+
+
+/* IMPETU-014 · Enlaces oficiales de Telegram */
+.telegram-channels-panel{margin:18px 0 22px;padding:20px;border:1px solid rgba(191,157,88,.25);border-radius:20px;background:linear-gradient(135deg,rgba(54,36,91,.42),rgba(15,18,29,.94) 62%,rgba(102,76,35,.16));box-shadow:0 14px 36px rgba(0,0,0,.16)}
+.telegram-channels-heading{display:flex;align-items:center;justify-content:space-between;gap:14px;margin-bottom:16px}
+.telegram-channels-heading h3{margin:3px 0 6px;font:800 clamp(19px,3vw,24px) Manrope,sans-serif;color:#f7f2e8}
+.telegram-channels-heading p:not(.eyebrow){margin:0;color:var(--muted,#a9a9b8);font-size:13px;line-height:1.5}
+.telegram-channels-mark{display:grid;place-items:center;flex:0 0 42px;width:42px;height:42px;border:1px solid rgba(220,184,111,.35);border-radius:14px;color:#e6c27d;background:rgba(220,184,111,.08);font-size:22px}
+.telegram-channel-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.telegram-channel-card{display:grid;grid-template-columns:42px minmax(0,1fr);align-items:start;gap:12px;padding:16px;border:1px solid rgba(255,255,255,.09);border-radius:16px;background:rgba(8,10,18,.48)}
+.telegram-channel-icon{display:grid;place-items:center;width:40px;height:40px;border-radius:13px;background:linear-gradient(145deg,rgba(129,91,193,.3),rgba(208,169,94,.18));border:1px solid rgba(211,174,105,.25);color:#f0cc83;font-size:21px;font-weight:800}
+.telegram-channel-copy{min-width:0}
+.telegram-channel-copy small{color:#d8b879;font-size:9px;font-weight:800;letter-spacing:1px}
+.telegram-channel-copy h4{margin:5px 0;color:#fff;font:800 15px Manrope,sans-serif}
+.telegram-channel-copy p{margin:0;color:#b7b7c4;font-size:12px;line-height:1.5}
+.telegram-channel-card a{grid-column:2;justify-self:start;margin-top:4px;padding:9px 12px;border:1px solid rgba(215,180,112,.4);border-radius:10px;color:#f1d59b;text-decoration:none;font-size:10px;font-weight:800;letter-spacing:.6px;transition:background .18s ease,border-color .18s ease}
+.telegram-channel-card a:hover,.telegram-channel-card a:focus-visible{background:rgba(215,180,112,.13);border-color:#d7b470;outline:none}
+.telegram-channels-note{margin:13px 0 0;color:#9999aa;font-size:10px;line-height:1.5}
+@media(max-width:620px){.telegram-channels-panel{padding:16px}.telegram-channel-grid{grid-template-columns:1fr}.telegram-channel-card{grid-template-columns:38px minmax(0,1fr)}.telegram-channel-icon{width:36px;height:36px}}
