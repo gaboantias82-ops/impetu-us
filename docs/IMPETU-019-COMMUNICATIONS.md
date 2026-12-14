@@ -12,12 +12,13 @@
 - No se automatizan transferencias ni se marca un pago como realizado por sí solo.
 
 ### Requisitos pendientes antes de activar
-1. Aplicar la migración versionada únicamente al proyecto de pruebas.
-2. Mantener `TELEGRAM_PUBLISHING_ENABLED` sin el valor de autorización exacto (la función queda bloqueada por defecto) durante la validación inicial.\n3. Configurar `TELEGRAM_BOT_TOKEN` como secreto de Edge Functions en pruebas.
-4. Desplegar `telegram-publisher` con verificación JWT habilitada.
-5. Confirmar que el bot conserva permiso de publicación en los tres canales.
-6. Configurar `TELEGRAM_PUBLISHING_ENABLED=I_AUTHORIZE_IMPETU_TELEGRAM_PUBLISHING` solo después de la prueba administrativa y autorización expresa.\n7. Probar primero un anuncio inocuo en el canal de Noticias y revisar el registro.
-8. Verificar el flujo de comprobantes con datos de prueba que no representen pagos reales.
+1. La migración ya está aplicada únicamente al proyecto de pruebas.
+2. Mantener `TELEGRAM_PUBLISHING_ENABLED` sin el valor de autorización exacto; la función queda bloqueada por defecto.
+3. Configurar `TELEGRAM_BOT_TOKEN` como secreto de Edge Functions en pruebas cuando llegue el momento de habilitar publicaciones.
+4. Confirmar que el bot conserva permiso de publicación en los tres canales.
+5. Configurar `TELEGRAM_PUBLISHING_ENABLED=I_AUTHORIZE_IMPETU_TELEGRAM_PUBLISHING` solo después de una prueba administrativa y autorización expresa.
+6. Probar primero un anuncio inocuo en el canal de Noticias y revisar el registro.
+7. Verificar el flujo de comprobantes con datos de prueba que no representen pagos reales.
 
 ### Seguridad
 - La clave del bot y la clave service-role no llegan al navegador.
@@ -29,8 +30,9 @@
 ### Estado
 - Preparado en rama: `feature/impetu-019-comms-admin`.
 - No fusionado.
-- No aplicado a Supabase.
-- No desplegado.
+- Migración aplicada únicamente al proyecto Supabase de pruebas.
+- Edge Function `telegram-publisher` activa en pruebas, versión 3, con verificación JWT obligatoria.
+- La publicación exige el interruptor secreto del servidor; no se ha configurado en este trabajo.
 - No se ha enviado ningún mensaje a Telegram.
 - No se ha movido ningún fondo.
 
