@@ -54,7 +54,7 @@ $("saveDraft").onclick=async()=>{
   const channel=$("channel").value;
   const payload={action:"create_draft",channel,idempotency_key:idempotencyKey};
   if(channel==="payments"){
-   payload.payment={amount:$("paymentAmount").value,network:$("paymentNetwork").value,txid:$("paymentTx").value.trim()};
+   payload.payment={amount:$("paymentAmount").value,network:$("paymentNetwork").value,txid:$("paymentTx").value.trim(),date:$("paymentDate").value};
    payload.payment_confirmed=$("paymentConfirmed").checked;
   }else payload.message_text=$("message").value;
   const r=await invoke(payload);currentDraft=r.publication;
