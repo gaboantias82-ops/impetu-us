@@ -571,9 +571,19 @@ h1 span{color:var(--gold2);text-shadow:0 0 24px #e5b84f35}
 @media(max-width:380px){.nav-item span{font-size:16px}.nav-item small{font-size:5.5px;letter-spacing:.2px}}
 .withdrawals-view .balance-separation{margin-top:16px}
 
-/* ÍMPETU-037.5 · evita que el gesto vertical de Telegram cierre la Mini App dentro de Retiros */
+/* ÍMPETU-037.7 · Retiros usa su propio scroll para que el gesto superior no llegue al WebView de Telegram */
+body.impetu-withdrawals-active{overscroll-behavior-y:none;overscroll-behavior-block:none}
+body.impetu-withdrawals-active #withdrawalsView{
+  height:calc(100vh - 110px);
+  height:calc(100dvh - 110px);
+  overflow-y:auto;
+  overscroll-behavior:contain;
+  overscroll-behavior-y:contain;
+  -webkit-overflow-scrolling:touch;
+  touch-action:pan-y;
+  padding-bottom:calc(86px + env(safe-area-inset-bottom));
+}
 .withdrawals-view{overscroll-behavior-y:contain;-webkit-overflow-scrolling:touch}
-html:has(body.impetu-withdrawals-active),body.impetu-withdrawals-active{overscroll-behavior-y:none;overscroll-behavior-block:none}
 .withdrawals-view :where(button,input,select,textarea){touch-action:manipulation}
 
 
