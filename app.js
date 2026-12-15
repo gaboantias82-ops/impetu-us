@@ -28,7 +28,6 @@
     trabajar: document.getElementById("workView"),
     negocios: document.getElementById("businessView"),
     energia: document.getElementById("energyView"),
-    misiones: document.getElementById("missionsView"),
     recompensas: document.getElementById("rewardsView"),
     mercado: document.getElementById("marketView"),
     perfil: document.getElementById("profileView"),
@@ -87,7 +86,7 @@
     if(action==="negocios")renderDemo();
     if(action==="mercado")renderMarket();
     if(action==="comunidad")loadCommunity();
-    if(action==="perfil"){renderProfile();refreshProfile(true);}if(action==="misiones"){renderMissions();}
+    if(action==="perfil"){renderProfile();refreshProfile(true);}
     if(action==="perfil") completeOnboardingStep("profile");
     if(action==="mercado") completeOnboardingStep("market");
     if(view) view.scrollIntoView({behavior:"smooth",block:"start"});
@@ -97,7 +96,6 @@
       trabajar:"Centro de Trabajo.",
       negocios:"Tu Imperio: catálogo de negocios.",
       energia:"Centro de Energía.",
-      misiones:"Centro de Misiones.",
       recompensas:"Centro de recompensas y economía.",
       mercado:"Mercado de jugadores.",
       perfil:"Tu perfil de jugador.",
@@ -219,16 +217,9 @@
     if(byId("cityProgressText"))byId("cityProgressText").textContent=owned.length+" / 12 empresas";
     if(byId("cityStage"))byId("cityStage").textContent=owned.length>=9?"ETAPA 04 · METRÓPOLI":owned.length>=5?"ETAPA 03 · EXPANSIÓN":owned.length>=2?"ETAPA 02 · CRECIMIENTO":"ETAPA 01 · FUNDACIÓN";
     document.querySelectorAll("[data-city-business]").forEach(btn=>{const has=(demo.empireOwned[btn.dataset.cityBusiness]||0)>0;btn.classList.toggle("is-owned",has);btn.classList.toggle("is-locked",!has);});
-    const missionDefs=[{id:"first",done:owned.length>=1,progress:owned.length?100:0},{id:"district",done:owned.length>=3,progress:Math.min(100,owned.length/3*100)},{id:"innovation",done:(demo.empireOwned.tech||0)>0,progress:(demo.empireOwned.tech||0)>0?100:0}];
-    missionDefs.forEach(m=>{const progress=byId("mission"+m.id[0].toUpperCase()+m.id.slice(1)+"Progress"),button=document.querySelector('[data-claim-mission="'+m.id+'"]'),claimed=!!demo.empireMissions[m.id];if(progress)progress.style.width=m.progress+"%";if(button){button.disabled=!m.done||claimed;button.textContent=claimed?"COMPLETADA":m.done?"RECLAMAR":"BLOQUEADA";}});
     Object.entries(specialCatalog).forEach(([id,b])=>{const ownedSpecial=!!demo.specialOwned[id],button=document.querySelector('[data-special-buy="'+id+'"]'),state=byId("specialState"+id[0].toUpperCase()+id.slice(1));if(button){button.disabled=ownedSpecial;button.textContent=ownedSpecial?"CONSTRUIDO ✓":"CONSTRUIR · "+b.price.toLocaleString("es-ES")+" US";}if(state)state.textContent=ownedSpecial?"CONSTRUCCIÓN COMPLETADA":"PROYECTO DISPONIBLE";});
     const specialEnergyPerHour=Object.entries(specialCatalog).reduce((sum,[id,b])=>sum+(demo.specialOwned[id]?b.energyPerHour:0),0);
     if(byId("specialEnergyBonusLabel"))byId("specialEnergyBonusLabel").textContent="BONO PASIVO DE MEGAPROYECTOS · +"+specialEnergyPerHour+" ⚡ / HORA · REGENERACIÓN BASE +12 ⚡ / HORA";
-    const eventCount=owned.length, eventDone=!!demo.expansionEventClaimed;
-    if(byId("eventProgress"))byId("eventProgress").style.width=Math.min(100,eventCount/2*100)+"%";
-    if(byId("eventProgressText"))byId("eventProgressText").textContent=Math.min(2,eventCount)+" / 2 negocios";
-    if(byId("eventClaim")){byId("eventClaim").disabled=eventCount<2||eventDone;byId("eventClaim").textContent=eventDone?"RECOMPENSA RECLAMADA":"RECLAMAR +120 US";}
-    if(byId("eventStatus"))byId("eventStatus").textContent=eventDone?"Evento completado en este perfil local.":eventCount>=2?"¡Objetivo cumplido! Ya puedes reclamar.":"Adquiere 2 negocios para desbloquear la recompensa.";
     if(byId("allianceStatus"))byId("allianceStatus").textContent="GESTIONADA DESDE COMUNIDAD";
     if(byId("allianceCreate")){byId("allianceCreate").disabled=false;byId("allianceCreate").textContent="GESTIONAR ALIANZAS";}
   }
@@ -318,28 +309,6 @@
       profileBusy=false;
       if(button){button.disabled=false;button.textContent="↻ ACTUALIZAR";}
     }
-  }
-  function renderMissions(){
-    const root=byId("missionGrid");if(!root)return;
-    const owned=demo.empireOwned||{}, claimed=demo.empireMissions||{};
-    const distinct=Object.values(owned).filter(level=>Number(level)>0).length;
-    const defs=[
-      {id:"first",icon:"⌂",title:"Primera inversión",desc:"Adquiere tu primer negocio en el Imperio.",goal:1,progress:Math.min(1,distinct),reward:80,done:distinct>=1},
-      {id:"district",icon:"▥",title:"Expande el distrito",desc:"Construye tres negocios diferentes.",goal:3,progress:Math.min(3,distinct),reward:180,done:distinct>=3},
-      {id:"innovation",icon:"✦",title:"Impulso tecnológico",desc:"Adquiere el Laboratorio tecnológico.",goal:1,progress:(Number(owned.tech)>0?1:0),reward:250,done:Number(owned.tech)>0}
-    ];
-    const completed=defs.filter(m=>!!claimed[m.id]).length;
-    const available=defs.filter(m=>m.done&&!claimed[m.id]).length;
-    const stats=byId("missionSummary");
-    if(stats)stats.innerHTML='<div><small>COMPLETADAS</small><strong>'+completed+'/3</strong></div><div><small>POR RECLAMAR</small><strong>'+available+'</strong></div><div><small>SALDO ACTUAL</small><strong>'+Number(demo.balance||0).toLocaleString("es-ES")+' US</strong></div>';
-    root.innerHTML=defs.map(m=>{
-      const wasClaimed=!!claimed[m.id],pct=Math.round(m.progress/m.goal*100);
-      const state=wasClaimed?"RECOMPENSA COBRADA":m.done?"OBJETIVO LISTO":"EN PROGRESO";
-      const button=wasClaimed?"RECLAMADA":m.done?"RECLAMAR":"BLOQUEADA";
-      return '<article class="mission-live-card '+(wasClaimed?'is-claimed':m.done?'is-ready':'')+'"><div class="mission-live-icon">'+m.icon+'</div><div class="mission-live-main"><div class="mission-live-title"><strong>'+m.title+'</strong><span>'+state+'</span></div><p>'+m.desc+'</p><div class="mission-progress"><i style="width:'+pct+'%"></i></div><small>'+m.progress+'/'+m.goal+' · '+pct+'% completado</small></div><div class="mission-live-reward"><strong>+'+m.reward+' US</strong><button type="button" data-claim-mission="'+m.id+'" '+(!serverReady||!m.done||wasClaimed?'disabled':'')+'>'+button+'</button></div></article>';
-    }).join("");
-    const note=byId("missionNote");
-    if(note)note.textContent=serverReady?"Progreso sincronizado con tu cuenta. Las recompensas se acreditan una sola vez desde el servidor.":"Conecta tu cuenta desde Telegram para consultar y reclamar misiones.";
   }
   function setProfileStatus(value){const el=byId("profileSyncState");if(el)el.textContent=value;}
   let empirePollBusy=false;
@@ -895,7 +864,6 @@
     byId("workPreview").hidden=true;notify("Jornada cerrada. Tu experiencia, historial y saldo se conservaron.");renderDemo();
   });
   renderDemo();
-  renderMissions();
   byId("businessGrid")?.addEventListener("click",async event=>{
     const toggle=event.target.closest("[data-empire-toggle]");
     if(toggle&&!toggle.disabled){const id=toggle.dataset.empireToggle;const result=await runEconomyAction("empire_toggle",{id});if(result){notify(result.active?"Operación iniciada. Consumirá energía por hora.":"Operación detenida.");renderDemo();}return;}
@@ -905,15 +873,11 @@
 
   byId("empireCity")?.addEventListener("click",event=>{const btn=event.target.closest("[data-city-business]");if(!btn)return;const id=btn.dataset.cityBusiness;const card=byId("businessGrid")?.querySelector('[data-empire-card="'+id+'"]');if(card){card.scrollIntoView({behavior:"smooth",block:"center"});card.classList.add("city-highlight");setTimeout(()=>card.classList.remove("city-highlight"),1400);}});
   document.querySelectorAll("[data-special-buy]").forEach(button=>button.addEventListener("click",async()=>{const id=button.dataset.specialBuy,b=specialCatalog[id];if(!b||demo.specialOwned[id])return;const result=await runEconomyAction("special_buy",{id});if(result)notify("¡"+b.name+" ya forma parte de tu ciudad!");}));
-  // Los botones de misión se gestionan con un único listener delegado en missionGrid.
-  byId("missionGrid")?.addEventListener("click",async event=>{const button=event.target.closest("[data-claim-mission]");if(!button||button.disabled)return;const id=button.dataset.claimMission;if(demo.empireMissions[id])return;button.disabled=true;const result=await runEconomyAction("mission_claim",{id});if(result){notify("¡Recompensa acreditada: +"+result.amount+" US!");renderMissions();}else renderMissions();});
   byId("allianceCreate")?.addEventListener("click",()=>navigate("comunidad"));
-  byId("eventClaim")?.addEventListener("click",async()=>{if(demo.expansionEventClaimed)return;const result=await runEconomyAction("event_claim");if(result)notify("Evento completado: +"+result.amount+" US.");});
 
     byId("empireCollectButton")?.addEventListener("click",async()=>{
     const result=await runEconomyAction("empire_collect");if(result)notify(result.amount>0?"Has cobrado "+result.amount+" US de tus empresas.":"Todavía no hay ingresos acumulados.");
   });
-  document.querySelectorAll("[data-mission]").forEach(button=>button.addEventListener("click",()=>notify(button.dataset.mission+": este objetivo aún no tiene validación activa.")));
   document.querySelectorAll("[data-reward]").forEach(button=>button.addEventListener("click",()=>notify("Esta campaña solo podrá activarse cuando su presupuesto esté confirmado y reservado.")));
   byId("profileRefresh")?.addEventListener("click",()=>refreshProfile(true));
   // La pestaña activa y el contenido se actualizan juntos para mantener cada sección independiente.
