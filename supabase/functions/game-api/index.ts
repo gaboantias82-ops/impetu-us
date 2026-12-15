@@ -64,6 +64,11 @@ Deno.serve(async (req) => {
         + Object.values(specialOwned).filter(Boolean).length;
       const workCount = workResult.count || 0;
       const missionCount = missionResult.count || 0;
+      const inventory = stateData.marketInventory && typeof stateData.marketInventory === "object" ? stateData.marketInventory : {};
+      const inventoryCount = Object.values(inventory).reduce((sum, qty) => sum + Math.max(0, Number(qty) || 0), 0);
+      const ownedSpecialCount = Object.values(specialOwned).filter(Boolean).length;
+      const recentTasks = Array.isArray(stateData.history) ? stateData.history.slice(-10) : [];
+      const latestTask = recentTasks.length ? recentTasks[recentTasks.length - 1] : null;
       const badges = [
         { id: "first", earned: workCount >= 1 },
         { id: "five", earned: workCount >= 5 },
@@ -72,6 +77,12 @@ Deno.serve(async (req) => {
         { id: "daily", earned: !!state.daily_done },
         { id: "expert", earned: (expertResult.count || 0) >= 1 },
         { id: "record", earned: Number(state.best_score || 0) > 0 },
+        { id: "streak7", earned: Number(state.best_streak || 0) >= 7 },
+        { id: "work20", earned: workCount >= 20 },
+        { id: "firstBusiness", earned: Object.values(empireOwned).some((level) => Number(level) > 0) },
+        { id: "empire5", earned: Object.values(empireOwned).filter((level) => Number(level) > 0).length >= 5 },
+        { id: "specialOwner", earned: ownedSpecialCount >= 1 },
+        { id: "collector10", earned: inventoryCount >= 10 },
       ];
       return json({ ok: true, data: {
         telegram_id: player.telegram_id,
@@ -88,7 +99,10 @@ Deno.serve(async (req) => {
         mission_count: missionCount,
         business_count: businessCount,
         last_work_date: state.last_work_date,
-        last_work_task: typeof stateData.lastWorkTask === "string" ? stateData.lastWorkTask : "",
+        last_work_task: typeof stateData.lastWorkTask === "string" && stateData.lastWorkTask
+          ? stateData.lastWorkTask
+          : (latestTask && typeof latestTask.task === "string" ? latestTask.task : ""),
+        recent_tasks: recentTasks,
         daily_done: !!state.daily_done,
         badges,
       }});
