@@ -436,7 +436,7 @@
     }));
     root.querySelectorAll("[data-mk-evolve]").forEach(b=>b.addEventListener("click",async()=>{const item=marketItem(b.dataset.mkEvolve);if(!item)return;const result=await runEconomyAction("market_evolve",{id:item.id});if(result){const evolved=marketItem(result.market_item_id);marketRender();notify("¡Evolución completada! Has creado "+(evolved?.name||"un nuevo artículo")+".");}}));
   }
-  function renderMarket(){marketRender();}
+  function renderMarket(){marketRender();if(marketTab==="subastas")loadMarketAuctions();}
   function renderDemo(){
     syncDaily();
     if(byId("balance")) byId("balance").textContent=String(demo.balance);
