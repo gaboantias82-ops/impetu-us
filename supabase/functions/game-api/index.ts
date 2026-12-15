@@ -73,20 +73,22 @@ Deno.serve(async (req) => {
       const latestTask = recentTasks.length ? recentTasks[recentTasks.length - 1] : null;
       const storedBadges = Array.isArray(stateData.badges) ? stateData.badges : [];
       const hasBadge = (id: string) => storedBadges.includes(id);
+      const empireOperations = stateData.empireOperations && typeof stateData.empireOperations === "object" ? stateData.empireOperations : {};
+      const hasActiveBusiness = Object.values(empireOperations).some((operation: any) => operation && operation.active === true);
+      const evolvedItems = Array.isArray(stateData.marketEvolvedItems) ? stateData.marketEvolvedItems : [];
       const badges = [
         { id: "first", earned: workCount >= 1 || hasBadge("first") },
         { id: "five", earned: workCount >= 5 || hasBadge("five") },
         { id: "streak3", earned: Number(state.best_streak || 0) >= 3 || hasBadge("streak3") },
-        { id: "precision", earned: Number(state.best_score || 0) >= 80 || hasBadge("precision") },
-        { id: "daily", earned: !!state.daily_done || hasBadge("daily") },
         { id: "expert", earned: (expertResult.count || 0) >= 1 || hasBadge("expert") },
-        { id: "record", earned: Number(state.best_score || 0) > 0 || hasBadge("record") },
         { id: "streak7", earned: Number(state.best_streak || 0) >= 7 || hasBadge("streak7") },
         { id: "work20", earned: workCount >= 20 || hasBadge("work20") },
         { id: "firstBusiness", earned: Object.values(empireOwned).some((level) => Number(level) > 0) || hasBadge("firstBusiness") },
         { id: "empire5", earned: Object.values(empireOwned).filter((level) => Number(level) > 0).length >= 5 || hasBadge("empire5") },
         { id: "specialOwner", earned: ownedSpecialCount >= 1 || hasBadge("specialOwner") },
         { id: "collector10", earned: inventoryCount >= 10 || hasBadge("collector10") },
+        { id: "energyOperator", earned: hasActiveBusiness || hasBadge("energyOperator") },
+        { id: "marketEvolved", earned: evolvedItems.length > 0 || hasBadge("marketEvolved") },
       ];
       return json({ ok: true, data: {
         telegram_id: player.telegram_id,
