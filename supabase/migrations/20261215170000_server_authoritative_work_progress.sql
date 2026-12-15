@@ -310,7 +310,7 @@ begin
   select * into v_state from public.game_states where player_id=p_player_id;
   return jsonb_build_object('balance_us',v_balance,'energy',v_state.energy,'xp',v_state.xp,'streak',v_state.streak,'best_streak',v_state.best_streak,'last_work_date',v_state.last_work_date,'state_data',v_state.state_data,'amount',v_amount,'market_item_id',v_market_item_id,'challenge_id',v_challenge_id);
 end;
-$function$
+$function$;
 
 revoke all on function public.impetu_game_action(uuid,text,jsonb,text) from public,anon,authenticated;
 grant execute on function public.impetu_game_action(uuid,text,jsonb,text) to service_role;
