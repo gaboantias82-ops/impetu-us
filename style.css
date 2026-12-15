@@ -1149,3 +1149,18 @@ button:focus-visible{outline:2px solid #80e5ff;outline-offset:3px}
 @keyframes impetuSplashOut{to{opacity:0;visibility:hidden}}
 @keyframes impetuSplashProgress{from{transform:scaleX(.05);opacity:.4}to{transform:scaleX(1);opacity:1}}
 @media(prefers-reduced-motion:reduce){.impetu-splash,.impetu-splash-lockup,.impetu-splash-line{animation-duration:.01ms;animation-delay:0s}}
+
+
+/* ÍMPETU-037 · progreso, historial, megaproyectos y subastas */
+#homeXpProgress{display:block;height:100%;width:0;background:linear-gradient(90deg,#8c64ff,#e5c36c);border-radius:inherit;transition:width .35s ease}
+.profile-task-history{margin:14px 0;padding:14px;border:1px solid rgba(170,150,255,.18);border-radius:14px;background:rgba(85,65,145,.08)}
+.profile-task-history>small{display:block;margin-bottom:8px;color:#c9b8ff;letter-spacing:.12em;font-size:.68rem}
+.profile-task-history article{display:flex;justify-content:space-between;gap:12px;padding:9px 0;border-top:1px solid rgba(170,150,255,.12)}
+.profile-task-history article b{font-size:.84rem}
+.profile-task-history article span{font-size:.72rem;color:var(--muted,#a6a6b7);text-align:right}
+.special-energy-output{display:block;margin:5px 0;color:#d8c47c;font-weight:700;font-size:.75rem;letter-spacing:.06em}
+.mk-auction-card{display:grid;gap:8px;margin:12px 0;padding:16px;border:1px solid rgba(174,148,255,.24);border-radius:14px;background:rgba(78,58,125,.12)}
+.mk-auction-card button{width:100%;margin-top:4px}
+.mk-auction-card small{color:var(--muted,#a6a6b7)}
+.mk-auction-create label{display:block;margin:12px 0 6px}
+.mk-auction-create select,.mk-auction-create input{width:100%;min-height:42px;margin-bottom:8px}
