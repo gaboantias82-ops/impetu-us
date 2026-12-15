@@ -73,13 +73,34 @@
   }
   document.querySelectorAll("[data-onboarding-step]").forEach(button => button.addEventListener("click", () => navigate(({profile:"perfil",work:"trabajar",market:"mercado"})[button.dataset.onboardingStep])));
   renderOnboarding();
+  let withdrawalsSwipeLocked = false;
+  let withdrawalsTouchY = null;
   function setWithdrawalsSwipeLock(enabled) {
+    withdrawalsSwipeLocked = !!enabled;
+    document.body.classList.toggle("impetu-withdrawals-active", withdrawalsSwipeLocked);
     if (!tg) return;
     try {
-      if (enabled && typeof tg.disableVerticalSwipes === "function") tg.disableVerticalSwipes();
-      else if (!enabled && typeof tg.enableVerticalSwipes === "function") tg.enableVerticalSwipes();
+      if (withdrawalsSwipeLocked && typeof tg.disableVerticalSwipes === "function") tg.disableVerticalSwipes();
+      else if (!withdrawalsSwipeLocked && typeof tg.enableVerticalSwipes === "function") tg.enableVerticalSwipes();
     } catch (_) {}
   }
+  // Fallback for Telegram WebViews that do not implement disableVerticalSwipes:
+  // stop only the downward overscroll at the document's top while Retiros is open.
+  document.addEventListener("touchstart", event => {
+    if (withdrawalsSwipeLocked && event.touches && event.touches.length === 1) withdrawalsTouchY = event.touches[0].clientY;
+    else withdrawalsTouchY = null;
+  }, {passive:true,capture:true});
+  document.addEventListener("touchmove", event => {
+    if (!withdrawalsSwipeLocked || withdrawalsTouchY === null || !event.touches || event.touches.length !== 1) return;
+    const nextY = event.touches[0].clientY;
+    const movingDown = nextY > withdrawalsTouchY;
+    withdrawalsTouchY = nextY;
+    if (movingDown && window.scrollY <= 1 && !event.target.closest("input,textarea,select,[contenteditable=true]")) {
+      if (event.cancelable) event.preventDefault();
+    }
+  }, {passive:false,capture:true});
+  document.addEventListener("touchend", () => { withdrawalsTouchY = null; }, {passive:true,capture:true});
+  document.addEventListener("touchcancel", () => { withdrawalsTouchY = null; }, {passive:true,capture:true});
   function navigate(action) {
     setWithdrawalsSwipeLock(action === "retiros");
     if (!Object.prototype.hasOwnProperty.call(views, action)) { notify("Esta sección aún no está disponible."); return; }
