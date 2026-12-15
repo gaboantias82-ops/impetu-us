@@ -73,7 +73,15 @@
   }
   document.querySelectorAll("[data-onboarding-step]").forEach(button => button.addEventListener("click", () => navigate(({profile:"perfil",work:"trabajar",market:"mercado"})[button.dataset.onboardingStep])));
   renderOnboarding();
+  function setWithdrawalsSwipeLock(enabled) {
+    if (!tg) return;
+    try {
+      if (enabled && typeof tg.disableVerticalSwipes === "function") tg.disableVerticalSwipes();
+      else if (!enabled && typeof tg.enableVerticalSwipes === "function") tg.enableVerticalSwipes();
+    } catch (_) {}
+  }
   function navigate(action) {
+    setWithdrawalsSwipeLock(action === "retiros");
     if (!Object.prototype.hasOwnProperty.call(views, action)) { notify("Esta sección aún no está disponible."); return; }
     homeItems.forEach(el => el.hidden = action !== "inicio");
     Object.entries(views).forEach(([key,view]) => { if(view) view.hidden = key !== action; });
