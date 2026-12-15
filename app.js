@@ -196,7 +196,7 @@
     }
   }
 
-  const specialCatalog={sky:{name:"Torre del Horizonte",price:1800},mall:{name:"Centro Comercial",price:1200},airport:{name:"Aeropuerto Ímpetu",price:3000},lab:{name:"Complejo Tecnológico",price:2500}};
+  const specialCatalog={sky:{name:"Torre del Horizonte",price:1800,energyPerHour:1},mall:{name:"Centro Comercial",price:1200,energyPerHour:1},airport:{name:"Aeropuerto Ímpetu",price:3000,energyPerHour:2},lab:{name:"Complejo Tecnológico",price:2500,energyPerHour:2}};
   if(!demo.specialOwned||typeof demo.specialOwned!=="object")demo.specialOwned={};
   if(!demo.empireMissions||typeof demo.empireMissions!=="object")demo.empireMissions={};
   function empireRankData(owned,income){
@@ -222,6 +222,8 @@
     const missionDefs=[{id:"first",done:owned.length>=1,progress:owned.length?100:0},{id:"district",done:owned.length>=3,progress:Math.min(100,owned.length/3*100)},{id:"innovation",done:(demo.empireOwned.tech||0)>0,progress:(demo.empireOwned.tech||0)>0?100:0}];
     missionDefs.forEach(m=>{const progress=byId("mission"+m.id[0].toUpperCase()+m.id.slice(1)+"Progress"),button=document.querySelector('[data-claim-mission="'+m.id+'"]'),claimed=!!demo.empireMissions[m.id];if(progress)progress.style.width=m.progress+"%";if(button){button.disabled=!m.done||claimed;button.textContent=claimed?"COMPLETADA":m.done?"RECLAMAR":"BLOQUEADA";}});
     Object.entries(specialCatalog).forEach(([id,b])=>{const ownedSpecial=!!demo.specialOwned[id],button=document.querySelector('[data-special-buy="'+id+'"]'),state=byId("specialState"+id[0].toUpperCase()+id.slice(1));if(button){button.disabled=ownedSpecial;button.textContent=ownedSpecial?"CONSTRUIDO ✓":"CONSTRUIR · "+b.price.toLocaleString("es-ES")+" US";}if(state)state.textContent=ownedSpecial?"CONSTRUCCIÓN COMPLETADA":"PROYECTO DISPONIBLE";});
+    const specialEnergyPerHour=Object.entries(specialCatalog).reduce((sum,[id,b])=>sum+(demo.specialOwned[id]?b.energyPerHour:0),0);
+    if(byId("specialEnergyBonusLabel"))byId("specialEnergyBonusLabel").textContent="BONO PASIVO DE MEGAPROYECTOS · +"+specialEnergyPerHour+" ⚡ / HORA · REGENERACIÓN BASE +12 ⚡ / HORA";
     const eventCount=owned.length, eventDone=!!demo.expansionEventClaimed;
     if(byId("eventProgress"))byId("eventProgress").style.width=Math.min(100,eventCount/2*100)+"%";
     if(byId("eventProgressText"))byId("eventProgressText").textContent=Math.min(2,eventCount)+" / 2 negocios";
