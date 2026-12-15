@@ -597,7 +597,7 @@
   async function finishWork(){
     clearInterval(workInterval);workInterval=null;running=false;
     const config=workCatalog[selectedJob];
-    const result=await runEconomyAction("work_complete",{job:selectedJob,task:selectedTask,xp_bonus:25,challenge_id:window.IMPETU_WORK_CHALLENGE});if(!result)return;window.IMPETU_WORK_CHALLENGE=null;
+    const result=await runEconomyAction("work_complete",{job:selectedJob,task:selectedTask,challenge_id:window.IMPETU_WORK_CHALLENGE});if(!result)return;window.IMPETU_WORK_CHALLENGE=null;
     demo.energy=Number(result.energy??demo.energy);
     const record={job:selectedJob,task:selectedTask,reward:config.reward,when:new Date().toLocaleString("es-ES")};
     demo.completed.push(record);demo.history.push(record);saveDemo();
