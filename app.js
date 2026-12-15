@@ -95,7 +95,10 @@
     const nextY = event.touches[0].clientY;
     const movingDown = nextY > withdrawalsTouchY;
     withdrawalsTouchY = nextY;
-    if (movingDown && window.scrollY <= 1 && !event.target.closest("input,textarea,select,[contenteditable=true]")) {
+    const withdrawalsView = byId("withdrawalsView");
+    const target = event.target instanceof Element ? event.target : null;
+    const atWithdrawalsTop = withdrawalsView && withdrawalsView.scrollTop <= 1;
+    if (movingDown && atWithdrawalsTop && target && !target.closest("input,textarea,select,[contenteditable=true]")) {
       if (event.cancelable) event.preventDefault();
     }
   }, {passive:false,capture:true});
