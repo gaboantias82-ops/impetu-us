@@ -34,7 +34,9 @@ Deno.serve(async (req) => {
     const socialActions = new Set(["social_dashboard","leaderboard","referral_attach","alliance_create","alliance_join","alliance_leave","alliance_disband","market_list","market_cancel","market_buy_listing"]);
     const allowed = new Set(["load", "save_progress", "work_start", "work_cancel", "work_complete", "business_buy", "business_upgrade", "special_buy", "mission_claim", "event_claim", "market_buy", "market_collection_claim", "market_style_buy", "market_evolve", "profile_summary", "empire_status", "empire_toggle", "empire_collect", "auction_feed", "auction_list", "auction_bid", ...socialActions]);
     if (!allowed.has(action)) return json({ error: "Acción no permitida." }, 400);
-    const payload = body?.payload && typeof body.payload === "object" && !Array.isArray(body.payload) ? body.payload : {};
+    const submittedPayload = body?.payload && typeof body.payload === "object" && !Array.isArray(body.payload) ? body.payload : {};
+    // Progress is written only by trusted game RPCs; browser save_progress cannot overwrite XP, streaks, badges or history.
+    const payload = action === "save_progress" ? {} : submittedPayload;
     const requestId = action === "load" || action === "save_progress" || action === "auction_feed" ? null : body?.requestId;
     if (action === "market_buy" && /^(chest_|key_)/.test(String(payload?.id || ""))) return json({ error: "Los cofres y las llaves fueron retirados del juego." }, 400);
     if (requestId !== null && (typeof requestId !== "string" || requestId.length > 100)) {
