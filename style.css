@@ -571,6 +571,10 @@ h1 span{color:var(--gold2);text-shadow:0 0 24px #e5b84f35}
 @media(max-width:380px){.nav-item span{font-size:16px}.nav-item small{font-size:5.5px;letter-spacing:.2px}}
 .withdrawals-view .balance-separation{margin-top:16px}
 
+/* ÍMPETU-037.5 · evita que el gesto vertical de Telegram cierre la Mini App dentro de Retiros */
+.withdrawals-view{overscroll-behavior-y:contain;-webkit-overflow-scrolling:touch}
+.withdrawals-view :where(button,input,select,textarea){touch-action:manipulation}
+
 
 
 /* Actividades y animaciones del centro de trabajo */
