@@ -344,6 +344,20 @@
           <article><small>MONEDA DEL JUEGO</small><strong>US · saldo interno</strong><p>Se utiliza para inversiones, mejoras y progreso dentro de ÍMPETU US.</p><span>SALDO US · CONVERSIÓN SUJETA A CONDICIONES</span></article>
           <article><small>CONVERSIÓN DE REFERENCIA</small><strong>1.000 US = 1 USDT</strong><p>Cálculo activo sobre saldo US elegible. Retiro mínimo: 10 USDT brutos (10.000 US).</p><span>CÁLCULO DE CONVERSIÓN ACTIVO · RETIRO SUJETO A VALIDACIÓN</span></article>
         </div>
+        <section class="chest-disclosure" id="usPurchasePanel">
+          <strong>COMPRAR US · RECARGA DE TU SALDO DE JUEGO</strong>
+          <p>Compra saldo US mediante USDT por la red BEP20. La equivalencia es fija: <b>1 USDT = 1.000 US</b>. El crédito se registra después de verificar la transacción y de la revisión manual de tesorería; no hay acreditación automática.</p>
+          <label for="purchaseAmountUSDT">Importe a comprar · USDT (1 a 10)</label>
+          <input id="purchaseAmountUSDT" type="number" min="1" max="10" step="0.01" value="1" inputmode="decimal">
+          <div id="purchaseExpectedUS" class="missions-footnote">Recibirás 1.000 US en tu saldo interno después de la aprobación.</div>
+          <label>Dirección oficial de recepción · BEP20</label>
+          <div id="purchaseDepositAddress" class="mono">Consultando dirección de tesorería…</div>
+          <label for="purchaseTxHash">TXID de tu transferencia USDT</label>
+          <input id="purchaseTxHash" type="text" autocomplete="off" placeholder="Pega aquí el TXID de BEP20">
+          <button type="button" id="purchaseSubmitButton" disabled>REGISTRAR COMPRA DE US</button>
+          <p id="purchaseMessage" class="missions-footnote" aria-live="polite"></p>
+          <div><strong>HISTORIAL DE COMPRAS</strong><div id="purchaseHistory" class="missions-footnote">Inicia sesión desde Telegram para consultar tus compras.</div></div>
+        </section>
         <div class="withdrawal-preview">
           <div><span class="holo-icon">⇧</span><div><small>RETIROS EN USDT</small><h3>Red habilitada: BEP20</h3><p>El jugador podrá elegir una red para recibir su retiro en su propia dirección de billetera:</p><p><b>USDT · BEP20 (BNB Smart Chain)</b></p></div></div>
           <div class="withdrawal-status" id="withdrawalTreasuryStatus">SOLICITUDES CON VALIDACIÓN · PAGO MANUAL</div>
