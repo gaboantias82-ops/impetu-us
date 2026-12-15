@@ -45,12 +45,12 @@
         <div class="player-heading">
           <div class="player-ident">
             <div class="player-avatar" id="playerInitial">G</div>
-            <div><p class="muted tiny">PRESIDENTE DEL IMPERIO</p><h2 id="playerName">Nuevo jugador</h2><p class="rank">ASPIRANTE <span>•</span> NIVEL 1</p></div>
+            <div><p class="muted tiny">PRESIDENTE DEL IMPERIO</p><h2 id="playerName">Nuevo jugador</h2><p class="rank" id="homePlayerRank">ASPIRANTE · NIVEL 1</p></div>
           </div>
-          <span class="level-pill">LVL 01</span>
+          <span class="level-pill" id="homeLevelPill">LVL 01</span>
         </div>
-        <div class="level-track"><span></span></div>
-        <div class="level-foot"><span>0 / 100 XP</span><span>Próximo nivel</span></div>
+        <div class="level-track"><span id="homeXpProgress" style="width:0%"></span></div>
+        <div class="level-foot"><span id="homeXpValue">0 / 100 XP</span><span id="homeXpNext">100 XP para el próximo nivel</span></div>
         <div class="stats-grid">
           <div class="stat"><span class="stat-icon gold">✦</span><small>CAPITAL</small><strong><span id="balance">500</span> <em>US</em></strong></div>
           
@@ -121,7 +121,7 @@
         <section class="empire-energy-panel panel" aria-label="Energía del imperio">
           <div><small>ENERGÍA OPERATIVA</small><strong id="empireEnergyValue">100 / 100</strong><p id="empireActiveBusinesses">Ningún negocio está trabajando.</p></div>
           <div class="empire-energy-track"><i id="empireEnergyBar"></i></div>
-          <span>15 ENERGÍA / HORA POR NIVEL ACTIVO</span>
+          <span id="specialEnergyBonusLabel">BONO DE ENERGÍA POR CONSTRUCCIONES ESPECIALES</span>
         </section>
         <section class="empire-city-panel panel">
           <div class="empire-subhead"><div><p class="eyebrow">MAPA URBANO INTERACTIVO</p><h3>Ciudad Ímpetu</h3><p>Selecciona un distrito para administrar sus negocios.</p></div><span class="city-level" id="cityStage">ETAPA 01 · FUNDACIÓN</span></div>
@@ -144,17 +144,9 @@
             <article class="special-building" data-special-card="lab"><div class="special-art art-lab"><span>⌬</span><i></i></div><small>INNOVACIÓN</small><h4>Complejo Tecnológico</h4><p>Un núcleo dedicado a investigación y desarrollo.</p><b>2,500 US</b><button data-special-buy="lab">CONSTRUIR</button><em id="specialStateLab">PROYECTO DISPONIBLE</em></article>
           </div>
         </section>
-        <section class="empire-missions panel">
-          <div class="empire-subhead"><div><p class="eyebrow">OBJETIVOS DE EXPANSIÓN</p><h3>Misiones empresariales</h3><p>Completa hitos para ganar recompensas dentro del juego.</p></div><span class="phase-tag">PROGRESO DE CUENTA</span></div>
-          <div class="empire-mission-list">
-            <article class="empire-mission" data-empire-mission="first"><span>01</span><div><b>Primer paso empresarial</b><small>Adquiere tu primer negocio.</small><div class="mission-track"><i id="missionFirstProgress"></i></div></div><strong>+80 US</strong><button data-claim-mission="first">RECLAMAR</button></article>
-            <article class="empire-mission" data-empire-mission="district"><span>02</span><div><b>Expande el distrito</b><small>Adquiere 3 negocios diferentes.</small><div class="mission-track"><i id="missionDistrictProgress"></i></div></div><strong>+180 US</strong><button data-claim-mission="district">RECLAMAR</button></article>
-            <article class="empire-mission" data-empire-mission="innovation"><span>03</span><div><b>Impulso tecnológico</b><small>Adquiere el Laboratorio tecnológico.</small><div class="mission-track"><i id="missionInnovationProgress"></i></div></div><strong>+250 US</strong><button data-claim-mission="innovation">RECLAMAR</button></article>
-          </div>
-        </section>
         <div class="empire-social-grid">
           <section class="empire-alliance panel"><p class="eyebrow">RED DE EMPRESARIOS</p><h3>Alianzas empresariales</h3><p>Crea una alianza, invita jugadores y construye tu red empresarial desde la comunidad.</p><div class="alliance-emblem">✦</div><strong id="allianceStatus">SIN ALIANZA</strong><button id="allianceCreate">GESTIONAR ALIANZAS</button><small>Alianzas conectadas a cuentas verificadas de Telegram.</small></section>
-          <section class="empire-event panel"><p class="eyebrow">EVENTO DE EXPANSIÓN</p><h3>Operación Ciudad Futuro</h3><span class="event-countdown">EVENTO DE EXPANSIÓN</span><p>Adquiere al menos 2 negocios y reclama un impulso de capital para tu próxima expansión.</p><div class="event-progress"><i id="eventProgress"></i></div><b id="eventProgressText">0 / 2 negocios</b><button id="eventClaim">RECLAMAR +120 US</button><small id="eventStatus">Recompensa única por cuenta.</small></section>
+
         </div>
         <div class="empire-overview">
           <div><small>CAPITAL DISPONIBLE</small><strong><span id="empireBalance">500</span> US</strong></div>
@@ -427,7 +419,8 @@
           <div class="profile-stat-tile"><span>⚡</span><div><small>ENERGÍA DISPONIBLE</small><strong id="profileEnergy">— <em>/ 100</em></strong></div></div>
         </div>
         <div class="profile-activity-card"><div><small>ÚLTIMA TAREA REGISTRADA</small><strong id="profileLastTask">Aún no hay tareas completadas.</strong></div><span id="profileLastActivity">SIN ACTIVIDAD</span></div>
-        <div class="profile-section-title"><div><p class="eyebrow">DISTINCIONES</p><h3>Logros desbloqueados</h3></div><span id="profileBadgeCount">0 / 7</span></div>
+        <div class="profile-task-history" id="profileTaskHistory" aria-live="polite"><small>HISTORIAL RECIENTE</small><p>Las tareas completadas aparecerán aquí.</p></div>
+        <div class="profile-section-title"><div><p class="eyebrow">DISTINCIONES</p><h3>Logros desbloqueados</h3></div><span id="profileBadgeCount">0 / 12</span></div>
         <div class="profile-badges" id="profileBadges">
           <div class="profile-badge locked"><span>✧</span><strong>Primera victoria</strong><small>Pendiente</small></div>
         </div>
