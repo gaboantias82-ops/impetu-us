@@ -925,7 +925,9 @@
   function renderAuctionPanel() {
     const root = auctionRoot();
     if (!root) return;
-    root.replaceChildren();
+    const tabs = root.querySelector(".mk-tabs");
+    if(!tabs)return;
+    while(tabs.nextSibling)tabs.nextSibling.remove();
     const heading = document.createElement("div");
     heading.className = "mk-panel";
     const title = document.createElement("h3");
