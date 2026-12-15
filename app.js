@@ -727,11 +727,8 @@
       const accuracy=Math.max(0,Math.round(100*gameTotal/(gameTotal+gameErrors)));
       const speedBonus=remaining>=Math.ceil(gameTimers[gameMode]*0.5)?10:0;
       const comboBonus=Math.min(20,gameBestCombo*2);
-      const xpEarned=(gameMode==="basic"?20:gameMode==="pro"?35:50)+Math.round(accuracy/10)+speedBonus+comboBonus;
-      const today=localDateKey(),yesterday=localDateKey(new Date(Date.now()-86400000));
-      const nextStreak=demo.lastWorkDate===yesterday?(demo.streak||0)+1:demo.lastWorkDate===today?(demo.streak||1):1;
-      const dailyBonus=selectedTask===getDailyTask()&&!demo.dailyDone;
-      const rewardResult=await runEconomyAction("work_complete",{job:selectedJob,task:selectedTask,xp_bonus:xpEarned+(dailyBonus?25:0),challenge_id:window.IMPETU_WORK_CHALLENGE});
+      const previousXp=Number(demo.xp||0);
+      const rewardResult=await runEconomyAction("work_complete",{job:selectedJob,task:selectedTask,challenge_id:window.IMPETU_WORK_CHALLENGE});
       if(!rewardResult){
         const failedChallenge=window.IMPETU_WORK_CHALLENGE;window.IMPETU_WORK_CHALLENGE=null;
         const cancelResult=failedChallenge?await runEconomyAction("work_cancel",{challenge_id:failedChallenge}):null;
@@ -741,22 +738,14 @@
         renderDemo();return;
       }
       window.IMPETU_WORK_CHALLENGE=null;
-      demo.streak=nextStreak;demo.lastWorkDate=today;demo.bestStreak=Math.max(demo.bestStreak||0,demo.streak);
+      const serverXpEarned=Math.max(0,Number(rewardResult.xp||0)-previousXp);
       demo.energy=Number(rewardResult.energy??demo.energy);
-      if(dailyBonus){demo.dailyDone=true;awardBadge("daily");}
-      const record={job:selectedJob,task:selectedTask,reward:config.reward,xp:xpEarned+(dailyBonus?25:0),accuracy,elapsed,errors:gameErrors,combo:gameBestCombo,score:Math.max(0,Math.round(accuracy*0.8+Math.max(0,remaining)*2+gameBestCombo*3)),when:new Date().toLocaleString("es-ES")};
-      const newRecord=record.score>(demo.bestScore||0);if(newRecord)demo.bestScore=record.score;
-      demo.completed.push(record);demo.history.push(record);
-      if(demo.completed.length>=1)awardBadge("first");
-      if(demo.completed.length>=5)awardBadge("five");
-      if(demo.streak>=3)awardBadge("streak3");
-      if(accuracy>=90)awardBadge("precision");
-      if(gameMode==="expert")awardBadge("expert");
-      if(newRecord)awardBadge("record");
+      const record={job:selectedJob,task:selectedTask,reward:config.reward,xp:serverXpEarned,accuracy,elapsed,errors:gameErrors,combo:gameBestCombo,score:Math.max(0,Math.round(accuracy*0.8+Math.max(0,remaining)*2+gameBestCombo*3)),when:new Date().toLocaleString("es-ES")};
+      demo.completed.push(record);demo.history=Array.isArray(demo.history)?demo.history:[];demo.history.push(record);
       saveDemo();
       completeOnboardingStep("work");
       byId("arcadeMessage").textContent="¡RETO SUPERADO! +"+config.reward+" US · +"+record.xp+" XP";
-      byId("workPreviewFoot").textContent="RESULTADO · "+record.score+" PUNTOS · "+accuracy+"% PRECISIÓN · "+elapsed+" s · "+gameErrors+" ERRORES · MEJOR COMBO x"+gameBestCombo+" · +"+record.xp+" XP"+(dailyBonus?" · BONO DIARIO +25 XP":"")+". US acreditados en tu saldo de juego; el saldo elegible podrá convertirse a USDT cuando la conversión esté habilitada y se cumplan sus reglas.";
+      byId("workPreviewFoot").textContent="RESULTADO · "+record.score+" PUNTOS · "+accuracy+"% PRECISIÓN · "+elapsed+" s · "+gameErrors+" ERRORES · MEJOR COMBO x"+gameBestCombo+" · +"+record.xp+" XP"+". US acreditados en tu saldo de juego; el saldo elegible podrá convertirse a USDT cuando la conversión esté habilitada y se cumplan sus reglas.";
       notify("¡Victoria! +"+config.reward+" US acreditados en tu billetera y +"+record.xp+" XP. Racha: "+demo.streak+".");
     }else{
       if(window.IMPETU_WORK_CHALLENGE){const challenge=window.IMPETU_WORK_CHALLENGE;window.IMPETU_WORK_CHALLENGE=null;await runEconomyAction("work_cancel",{challenge_id:challenge});}
