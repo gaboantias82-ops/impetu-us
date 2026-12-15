@@ -179,7 +179,7 @@ begin
   end if;
   v_price:=coalesce((p_payload->>'amount_us')::bigint,0);
   v_minimum:=a.current_bid_us+greatest(1,ceil(a.current_bid_us*0.05)::bigint);
-  if v_price<v_minimum then raise exception 'La puja mínima actual es '||v_minimum||' US'; end if;
+  if v_price<v_minimum then raise exception 'La puja mínima actual es % US',v_minimum; end if;
 
   select * into v_wallet from public.wallets where player_id=p_player_id for update;
   if not found then raise exception 'No existe tu billetera'; end if;
