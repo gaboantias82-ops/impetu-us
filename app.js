@@ -536,16 +536,15 @@
     {id:"first",icon:"🏅",name:"Primera victoria"},
     {id:"five",icon:"⚒️",name:"Constancia"},
     {id:"streak3",icon:"🔥",name:"Racha de 3 días"},
-    {id:"precision",icon:"🎯",name:"Precisión"},
-    {id:"daily",icon:"🌟",name:"Desafío diario"},
     {id:"expert",icon:"👑",name:"Maestría experta"},
-    {id:"record",icon:"🏆",name:"Récord personal"},
     {id:"streak7",icon:"🔥",name:"Racha de 7 días"},
     {id:"work20",icon:"⚒",name:"Operador veterano"},
     {id:"firstBusiness",icon:"🏙",name:"Primer negocio"},
     {id:"empire5",icon:"🏛",name:"Distrito en expansión"},
     {id:"specialOwner",icon:"✨",name:"Megaproyecto"},
-    {id:"collector10",icon:"💎",name:"Coleccionista"}
+    {id:"collector10",icon:"💎",name:"Coleccionista"},
+    {id:"energyOperator",icon:"⚡",name:"Imperio en marcha"},
+    {id:"marketEvolved",icon:"◇",name:"Evolución de mercado"}
   ];
   function localDateKey(date=new Date()){return date.getFullYear()+"-"+String(date.getMonth()+1).padStart(2,"0")+"-"+String(date.getDate()).padStart(2,"0");}
   function getDailyTask(){
