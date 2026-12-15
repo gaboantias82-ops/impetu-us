@@ -13,6 +13,17 @@
     if (typeof window.IMPETU_TREASURY_API !== "function") throw new Error("La sesión aún no está lista. Abre ÍMPETU US desde Telegram.");
     return window.IMPETU_TREASURY_API(action,payload);
   };
+  const updatePurchaseQuote = () => {
+    const amount=Number($("purchaseAmountUSDT")?.value||0);
+    const valid=Number.isFinite(amount)&&amount>=1&&amount<=10;
+    setText("purchaseExpectedUS",valid?`Recibirás ${(amount*1000).toLocaleString("es-ES")} US en tu saldo interno después de verificar y aprobar el depósito.`:"Elige un importe entre 1 y 10 USDT.");
+  };
+  const renderPurchaseHistory = (rows=[]) => {
+    const host=$("purchaseHistory");if(!host)return;
+    host.replaceChildren();
+    if(!rows.length){host.textContent="Todavía no tienes compras registradas.";return;}
+    rows.forEach(p=>{const item=document.createElement("article");item.style.cssText="padding:10px 0;border-top:1px solid rgba(160,180,210,.2)";item.innerHTML=`<strong>${money(p.amount_usdt)} USDT · ${(Number(p.amount_usdt)*1000).toLocaleString("es-ES")} US solicitados</strong><div>${escapeHtml(p.network)} · ${escapeHtml(p.status||"pendiente")}</div><small>${new Date(p.created_at).toLocaleString("es-ES")}</small>`;host.append(item);});
+  };
   const renderBreakdown = (gross, hint="Calculado según el importe introducido") => {
     const maintenance=gross*0.20, net=gross-maintenance, unlock=gross*0.10;
     setText("payoutGrossValue",money(gross)+" USDT");
@@ -58,10 +69,15 @@
   const load = async () => {
     if (!ready) return;
     try {
-      const [info,balance,history] = await Promise.all([
-        api("deposit_info"),api("payout_balance"),api("payout_history")
+      const [info,balance,history,deposits] = await Promise.all([
+        api("deposit_info"),api("payout_balance"),api("payout_history"),api("deposit_history")
       ]);
       treasuryInfo=info.data;
+      const purchaseButton=$("purchaseSubmitButton");
+      if(purchaseButton)purchaseButton.disabled=!Boolean(treasuryInfo?.intakeEnabled);
+      setText("purchaseDepositAddress",treasuryInfo?.networks?.BEP20?.address||"Dirección BEP20 no disponible. No envíes fondos.");
+      renderPurchaseHistory(deposits.data||[]);
+      updatePurchaseQuote();
       availableUS=Number(balance.data?.balanceUS || 0);
       const intakeEnabled=Boolean(treasuryInfo?.intakeEnabled);
       const createButton=$("payoutCreateButton");
@@ -69,8 +85,8 @@
       setText("payoutTreasuryStatus","Saldo disponible: "+money(availableUS)+" US · Equivalente: "+money(availableUS/1000)+" USDT · "+(intakeEnabled?"Cálculo de conversión activo · pagos manuales":"Conversión calculable · recepción desactivada; no envíes fondos"));
       const host=$("payoutPlayerHistory");
       host.replaceChildren();
-      if (!history.data?.length) { host.textContent="Todavía no tienes solicitudes de retiro."; return; }
-      for (const p of history.data) {
+      if (!history.data?.length) host.textContent="Todavía no tienes solicitudes de retiro.";
+      for (const p of (history.data||[])) {
         const item=document.createElement("article");
         item.style.cssText="padding:12px 0;border-top:1px solid rgba(160,180,210,.2)";
         const gross=p.gross_amount_us ? money(Number(p.gross_amount_us)/1000)+" USDT bruto" : "Importe bruto no disponible";
@@ -91,6 +107,23 @@
       }
     } catch(error) { setText("payoutFormMessage",error.message); }
   };
+  $("purchaseAmountUSDT")?.addEventListener("input",updatePurchaseQuote);
+  $("purchaseSubmitButton")?.addEventListener("click",async()=>{
+    const amount=Number($("purchaseAmountUSDT").value);
+    const txHash=$("purchaseTxHash").value.trim();
+    if(!Number.isFinite(amount)||amount<1||amount>10){setText("purchaseMessage","El importe debe estar entre 1 y 10 USDT.");return;}
+    if(!txHash){setText("purchaseMessage","Introduce el TXID de tu transferencia BEP20.");return;}
+    if(!treasuryInfo?.intakeEnabled){setText("purchaseMessage","La recepción de depósitos está desactivada. No envíes fondos.");return;}
+    if(!confirm("Confirma la compra de "+money(amount)+" USDT. Recibirás "+(amount*1000).toLocaleString("es-ES")+" US después de la verificación y aprobación manual de tesorería."))return;
+    const button=$("purchaseSubmitButton");button.disabled=true;setText("purchaseMessage","Registrando tu compra para verificación…");
+    try{
+      const result=await api("deposit_submit",{network:"BEP20",amountUsdt:String(amount),txHash});
+      setText("purchaseMessage","Solicitud registrada. El saldo US se acreditará únicamente después de la verificación y aprobación manual.");
+      $("purchaseTxHash").value="";
+      await load();
+    }catch(error){setText("purchaseMessage",error.message||"No se pudo registrar la compra.");}
+    finally{button.disabled=!Boolean(treasuryInfo?.intakeEnabled);}
+  });
   renderBreakdown(10,"Ejemplo del retiro mínimo · no es saldo disponible");
   grossInput.addEventListener("input",calculation);
   $("payoutCreateButton")?.addEventListener("click",async()=>{
