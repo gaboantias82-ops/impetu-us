@@ -164,7 +164,9 @@ Deno.serve(async (req) => {
         return reply({ error: "El mínimo de retiro es 10 USDT brutos (10.000 US)." }, 400);
       }
       const network = body.network;
+      if (network !== "BEP20") return reply({ error: "ÍMPETU US solo acepta BEP20 para nuevos retiros." }, 400);
       const destinationAddress = typeof body.destinationAddress === "string" ? body.destinationAddress.trim() : "";
+      if (!/^0x[0-9a-fA-F]{40}$/.test(destinationAddress)) return reply({ error: "Dirección BEP20 no válida." }, 400);
       const idempotencyKey = typeof body.idempotencyKey === "string" ? body.idempotencyKey : "";
       const { data, error } = await db.rpc("impetu_create_payout_request", {
         p_player_id: player.id, p_gross_amount_us: grossAmountUs, p_network: network,
@@ -229,7 +231,6 @@ Deno.serve(async (req) => {
       return reply({ ok: true, data: {
         asset: playerDepositConfig.asset_code,
         networks: {
-          TRC20: { address: playerDepositConfig.trc20_address, minimumConfirmations: playerDepositConfig.min_trc20_confirmations },
           BEP20: { address: playerDepositConfig.bep20_address, minimumConfirmations: playerDepositConfig.min_bep20_confirmations },
         },
         intakeEnabled: playerDepositConfig.deposit_intake_enabled, automaticCreditEnabled: playerDepositConfig.auto_credit_enabled,
@@ -248,7 +249,7 @@ Deno.serve(async (req) => {
       const network = body.network;
       const txHash = normalizeTxHash(body.txHash);
       const amountUsdt = normalizeUsdtAmount(body.amountUsdt);
-      if (!["TRC20", "BEP20"].includes(network)) return reply({ error: "Red no válida" }, 400);
+      if (network !== "BEP20") return reply({ error: "ÍMPETU US solo acepta BEP20 para nuevos depósitos." }, 400);
       if (!txHash || !amountUsdt) return reply({ error: "TXID o importe USDT no válido." }, 400);
       const since = new Date(Date.now() - 15 * 60 * 1000).toISOString();
       const { count, error: rateError } = await db.from("deposit_requests").select("id", { count: "exact", head: true })
