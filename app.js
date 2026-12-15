@@ -270,7 +270,11 @@
     set("profileWorkCount",fmt(profileData.work_count));
     set("profileMissionCount",fmt(profileData.mission_count));
     set("profileEnergy",fmt(profileData.energy)+" / 100");
-    set("profileLastTask",profileData.last_work_task||"Completa tu primera jornada para registrar una tarea.");
+    const recentTasks=Array.isArray(profileData.recent_tasks)?profileData.recent_tasks:[];
+    const latestTask=profileData.last_work_task||recentTasks[recentTasks.length-1]?.task||"";
+    set("profileLastTask",latestTask||"Completa tu primera jornada para registrar una tarea.");
+    const historyRoot=byId("profileTaskHistory");
+    if(historyRoot)historyRoot.innerHTML="<small>HISTORIAL RECIENTE</small>"+(recentTasks.length?recentTasks.slice().reverse().map(task=>'<article><b>'+escapeText(task.task||task.job||"Jornada completada")+'</b><span>'+escapeText(task.when||"Actividad registrada")+' · +'+Number(task.xp||0)+' XP</span></article>').join(""):"<p>Aún no hay tareas completadas. Tu primera jornada aparecerá aquí automáticamente.</p>");
     const lastDate=profileData.last_work_at?new Date(profileData.last_work_at).toLocaleDateString("es-ES"):profileData.last_work_date?new Date(profileData.last_work_date+"T12:00:00").toLocaleDateString("es-ES"):"SIN ACTIVIDAD";
     set("profileLastActivity",lastDate);
     set("profileCreatedAt",profileData.created_at?new Date(profileData.created_at).toLocaleDateString("es-ES"):"—");
@@ -386,7 +390,7 @@
     const owned=marketCount(),active=demo.marketListings.filter(x=>x.status==="ACTIVA");
     const items=marketCatalog.filter(x=>(marketFilter==="TODOS"||x.category===marketFilter)&&(marketTab!=="coleccion"||(demo.marketInventory[x.id]||0)>0));
     const categories=["TODOS",...new Set(marketCatalog.map(x=>x.category))];
-    const itemCards=items.map(x=>{const qty=Number(demo.marketInventory[x.id])||0;return '<article class="mk-item mk-r-'+rarityClass[x.rarity]+'"><div class="mk-item-art"><span>'+x.icon+'</span><small>'+x.category+'</small><b>'+x.rarity+'</b></div><div class="mk-item-copy"><h4>'+x.name+'</h4><p>'+x.rarity+' · '+x.category+'</p><div class="mk-item-foot"><strong>'+x.price.toLocaleString("es-ES")+' US</strong><button data-mk-buy="'+x.id+'" '+(qty>0?'disabled':'')+'>'+(qty>0?'EN COLECCIÓN':'ADQUIRIR')+'</button></div>'+(qty?'<small class="mk-owned">EN TU INVENTARIO · ×'+qty+'</small>':'')+'</div></article>';}).join("");
+    const itemCards=items.map(x=>{const qty=Number(demo.marketInventory[x.id])||0;return '<article class="mk-item mk-r-'+rarityClass[x.rarity]+'"><div class="mk-item-art"><span>'+x.icon+'</span><small>'+x.category+'</small><b>'+x.rarity+'</b></div><div class="mk-item-copy"><h4>'+x.name+'</h4><p>'+x.rarity+' · '+x.category+'</p><div class="mk-item-foot"><strong>'+x.price.toLocaleString("es-ES")+' US</strong><button data-mk-buy="'+x.id+'" '+(qty>=99?'disabled':'')+'>'+(qty>0?'COMPRAR OTRA · ×'+qty:'ADQUIRIR')+'</button></div>'+(qty?'<small class="mk-owned">EN TU INVENTARIO · ×'+qty+'</small>':'')+'</div></article>';}).join("");
     const inventory=marketCatalog.filter(x=>(Number(demo.marketInventory[x.id])||0)>0).map(x=>'<div class="mk-inventory-row"><span class="mk-mini-icon">'+x.icon+'</span><div><b>'+x.name+'</b><small>'+x.rarity+' · '+x.category+'</small></div><strong>×'+demo.marketInventory[x.id]+'</strong><button data-mk-list="'+x.id+'">PUBLICAR</button></div>').join("");
     const listings=active.map(x=>{const item=marketItem(x.itemId);return item?'<div class="mk-listing"><span>'+item.icon+'</span><div><b>'+item.name+'</b><small>Precio '+x.price+' US · Comisión 5% · '+x.date+'</small></div><strong>'+x.price+' US</strong><button data-mk-sell="'+x.id+'">VER COMUNIDAD</button><button data-mk-cancel="'+x.id+'">RETIRAR</button></div>':'';}).join("");
     const history=demo.marketHistory.slice(-8).reverse().map(x=>'<div class="mk-history-row"><span>'+marketEsc(x.type)+'</span><b>'+marketEsc(x.item)+'</b><small>'+marketEsc(x.date)+'</small><strong>'+(x.amount>0?'+'+x.amount:'')+' US</strong></div>').join("");
@@ -439,7 +443,12 @@
     if(byId("energyLabel"))byId("energyLabel").textContent=demo.energy+" / 100";
     if(byId("energyBar"))byId("energyBar").style.width=Math.max(0,Math.min(100,Number(demo.energy||0)))+"%";
     if(byId("workCompletedCount")) byId("workCompletedCount").textContent=demo.completed.length+" COMPLETADAS";
-    const level=Math.floor((demo.xp||0)/100)+1, levelXp=(demo.xp||0)%100, rank=level<4?"PRINCIPIANTE":level<8?"AVANZADO":"MAESTRO";
+    const level=Math.floor((demo.xp||0)/100)+1, levelXp=(demo.xp||0)%100, rank=level>=20?"LEYENDA":level>=10?"MAGNATE":level>=5?"EMPRESARIO":level>=2?"EMPRENDEDOR":"ASPIRANTE";
+    if(byId("homePlayerRank"))byId("homePlayerRank").textContent=rank+" · NIVEL "+level;
+    if(byId("homeLevelPill"))byId("homeLevelPill").textContent="LVL "+String(level).padStart(2,"0");
+    if(byId("homeXpProgress"))byId("homeXpProgress").style.width=levelXp+"%";
+    if(byId("homeXpValue"))byId("homeXpValue").textContent=levelXp+" / 100 XP";
+    if(byId("homeXpNext"))byId("homeXpNext").textContent=(100-levelXp)+" XP para el próximo nivel";
     if(byId("workLevelValue"))byId("workLevelValue").textContent="NIVEL "+level+" · "+rank;
     if(byId("workBestScore"))byId("workBestScore").textContent="RÉCORD "+(demo.bestScore||0)+" PTS";
     if(byId("workXpValue"))byId("workXpValue").textContent=(demo.xp||0)+" XP";
@@ -555,11 +564,17 @@
   const badgeCatalog=[
     {id:"first",icon:"🏅",name:"Primera victoria"},
     {id:"five",icon:"⚒️",name:"Constancia"},
-    {id:"streak3",icon:"🔥",name:"En racha"},
+    {id:"streak3",icon:"🔥",name:"Racha de 3 días"},
     {id:"precision",icon:"🎯",name:"Precisión"},
     {id:"daily",icon:"🌟",name:"Desafío diario"},
     {id:"expert",icon:"👑",name:"Maestría experta"},
-    {id:"record",icon:"🏆",name:"Récord personal"}
+    {id:"record",icon:"🏆",name:"Récord personal"},
+    {id:"streak7",icon:"🔥",name:"Racha de 7 días"},
+    {id:"work20",icon:"⚒",name:"Operador veterano"},
+    {id:"firstBusiness",icon:"🏙",name:"Primer negocio"},
+    {id:"empire5",icon:"🏛",name:"Distrito en expansión"},
+    {id:"specialOwner",icon:"✨",name:"Megaproyecto"},
+    {id:"collector10",icon:"💎",name:"Coleccionista"}
   ];
   function localDateKey(date=new Date()){return date.getFullYear()+"-"+String(date.getMonth()+1).padStart(2,"0")+"-"+String(date.getDate()).padStart(2,"0");}
   function getDailyTask(){
