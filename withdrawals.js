@@ -50,7 +50,6 @@
   };
   const networkAddress = (network) => treasuryInfo?.networks?.[network]?.address || "";
   const showUnlock = (payout) => {
-    if(!treasuryInfo?.intakeEnabled){setText("payoutFormMessage","La recepción está desactivada. No envíes el desbloqueo hasta que tesorería valide las redes.");return;}
     activePayout = payout;
     const address = networkAddress(payout.network);
     $("payoutUnlockPanel").hidden = false;
@@ -83,10 +82,10 @@
       renderPurchaseHistory(deposits.data||[]);
       updatePurchaseQuote();
       availableUS=Number(balance.data?.balanceUS || 0);
-      const intakeEnabled=Boolean(treasuryInfo?.intakeEnabled);
+      const withdrawalEnabled=Boolean(treasuryInfo?.withdrawalIntakeEnabled);
       const createButton=$("payoutCreateButton");
-      if(createButton){createButton.disabled=!intakeEnabled;createButton.textContent=intakeEnabled?"Crear solicitud de retiro":"Tesorería en comprobación";}
-      setText("payoutTreasuryStatus","Saldo disponible: "+money(availableUS)+" US · Equivalente: "+money(availableUS/1000)+" USDT · "+(intakeEnabled?"Cálculo de conversión activo · pagos manuales":"Conversión calculable · recepción desactivada; no envíes fondos"));
+      if(createButton){createButton.disabled=!withdrawalEnabled;createButton.textContent=withdrawalEnabled?"Crear solicitud de retiro":"Retiros temporalmente desactivados";}
+      setText("payoutTreasuryStatus","Saldo disponible: "+money(availableUS)+" US · Equivalente: "+money(availableUS/1000)+" USDT · "+(withdrawalEnabled?"Solicitudes de retiro habilitadas · pagos manuales":"Solicitudes de retiro desactivadas · consulta del saldo disponible"));
       const host=$("payoutPlayerHistory");
       host.replaceChildren();
       if (!history.data?.length) host.textContent="Todavía no tienes solicitudes de retiro.";
