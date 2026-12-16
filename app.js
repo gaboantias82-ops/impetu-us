@@ -475,7 +475,7 @@
   }
 
   // Comunidad multijugador: todas las operaciones sociales usan la API autenticada del servidor.
-  let communityData=null, communityBusy=false;
+  let communityData=null, communityBusy=false, communityLoadPromise=null, leaderboardBusy=false;
   const socialEscape=value=>escapeText(value??"");
   async function socialAction(action,payload={}) {
     if(!serverReady||!window.IMPETU_API){notify("Abre Ímpetu US desde Telegram para conectar tu cuenta.");return null;}
@@ -519,17 +519,27 @@
     }));
   }
   async function loadLeaderboard(){
+    if(leaderboardBusy)return;
+    leaderboardBusy=true;
     const root=byId("leaderboardRows");if(root)root.innerHTML="<p>Actualizando clasificación…</p>";
-    const data=await socialAction("leaderboard");
-    if(!data||!root)return;
-    const rows=data.rows||[];
-    root.innerHTML=rows.length?'<div class="social-table-head"><span>#</span><span>JUGADOR</span><span>XP</span><span>NIVEL</span></div>'+rows.map(row=>'<div class="social-table-row"><b>'+row.rank+'</b><span>'+socialEscape(row.player_name)+'</span><strong>'+Number(row.xp).toLocaleString("es-ES")+'</strong><span>LVL '+row.level+'</span></div>').join(""):'<p class="social-empty">Aún no hay jugadores en la clasificación.</p>';
+    try{
+      const data=await socialAction("leaderboard");
+      if(!data||!root)return;
+      const rows=data.rows||[];
+      root.innerHTML=rows.length?'<div class="social-table-head"><span>#</span><span>JUGADOR</span><span>XP</span><span>NIVEL</span></div>'+rows.map(row=>'<div class="social-table-row"><b>'+row.rank+'</b><span>'+socialEscape(row.player_name)+'</span><strong>'+Number(row.xp).toLocaleString("es-ES")+'</strong><span>LVL '+row.level+'</span></div>').join(""):'<p class="social-empty">Aún no hay jugadores en la clasificación.</p>';
+    }finally{leaderboardBusy=false;}
   }
   async function loadCommunity(){
     if(!serverReady||!window.IMPETU_API){notify("Esperando la verificación de Telegram.");return;}
-    const data=await socialAction("social_dashboard");
-    if(data)renderCommunity(data);
-    await loadLeaderboard();
+    if(communityLoadPromise)return communityLoadPromise;
+    communityLoadPromise=(async()=>{
+      const data=await socialAction("social_dashboard");
+      if(data)renderCommunity(data);
+      await loadLeaderboard();
+      return data;
+    })();
+    try{return await communityLoadPromise;}
+    finally{communityLoadPromise=null;}
   }
   byId("copyReferralCode")?.addEventListener("click",()=>{
     const code=communityData?.referral_code;if(!code)return;
