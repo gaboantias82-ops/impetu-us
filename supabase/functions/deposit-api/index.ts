@@ -109,13 +109,27 @@ Deno.serve(async (req) => {
         let transactionHash: string | null = null;
         if (payoutAction === "paid" || payoutAction === "refund_unlock") {
           const { data: payout, error: payoutError } = await db.from("cash_payout_requests")
-            .select("network,status").eq("id", payoutId).maybeSingle();
+            .select("network,status,amount,destination_address,unlock_fee_usdt").eq("id", payoutId).maybeSingle();
           if (payoutError || !payout) return reply({ error: "Retiro no encontrado." }, 404);
           if (payout.network !== "BEP20") return reply({ error: "Esta solicitud histórica usa una red retirada. No se puede registrar pago ni reembolso bajo TRC20." }, 409);
           const normalized = normalizeTxHash(typeof body.transactionHash === "string"
             ? body.transactionHash.replace(/^0x/i, "") : "");
-          if (!normalized) return reply({ error: "TXID de pago manual no válido." }, 400);
-          transactionHash = payout.network === "BEP20" ? "0x" + normalized : normalized;
+          if (!normalized) return reply({ error: "TXID BEP20 no válido." }, 400);
+          transactionHash = "0x" + normalized;
+          const { data: cfg, error: cfgError } = await db.from("treasury_config")
+            .select("min_bep20_confirmations").eq("id", true).single();
+          if (cfgError || !cfg) return reply({ error: "Configuración de verificación BEP20 no disponible." }, 503);
+          const expectedAmount = payoutAction === "paid" ? String(payout.amount) : String(payout.unlock_fee_usdt);
+          const evidence = await verifyIncomingUsdt({
+            network: "BEP20", txHash: transactionHash,
+            recipient: payout.destination_address, amount: expectedAmount,
+            minConfirmations: cfg.min_bep20_confirmations,
+          });
+          if (!evidence.verified) return reply({
+            ok: false, verified: false,
+            error: "La transferencia no pudo verificarse en BNB Smart Chain: " + evidence.reason,
+            evidence,
+          }, 422);
         }
         if (payoutAction === "refund_unlock") {
           const { data, error } = await db.rpc("impetu_admin_refund_payout_unlock", {
