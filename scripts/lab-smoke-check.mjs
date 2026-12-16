@@ -40,6 +40,14 @@ for (const href of localStyles) {
 }
 if (!process.exitCode) pass("Referencias locales de scripts y estilos válidas");
 
+const appSource = read("app.js");
+if (!appSource.includes('document.querySelector(".profile-entry-avatar")') ||
+    appSource.includes('document.querySelector(".avatar")')) {
+  fail("La inicial del perfil debe actualizar el elemento vigente del encabezado");
+}
+if (!process.exitCode) pass("El avatar del encabezado usa el selector vigente y tolera ausencia del nodo");
+
+
 const config = read("supabase-config.js");
 if (!config.includes('environment: "production"') || !config.includes('environment: "staging"')) {
   fail("La configuración debe distinguir producción y staging");
@@ -61,7 +69,6 @@ for (const file of scripts) {
 }
 if (!process.exitCode) pass("Archivos JavaScript principales localizados");
 
-const appSource = read("app.js");
 const withdrawalSource = read("withdrawals.js");
 if (!appSource.includes('dispatchEvent(new Event("impetu:withdrawals-open"))')) {
   fail("La navegación no notifica la apertura de Retiros");
