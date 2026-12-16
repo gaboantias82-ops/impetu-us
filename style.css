@@ -1179,3 +1179,71 @@ button:focus-visible{outline:2px solid #80e5ff;outline-offset:3px}
 .mk-auction-card small{color:var(--muted,#a6a6b7)}
 .mk-auction-create label{display:block;margin:12px 0 6px}
 .mk-auction-create select,.mk-auction-create input{width:100%;min-height:42px;margin-bottom:8px}
+
+
+/* ÍMPETU 037.27 — identidad cromática viva, sin aumentar el peso del juego */
+:root{--bg:#0e1020;--panel:#191b31;--panel2:#222541;--line:#373b60;--gold:#f1bd62;--gold2:#ffe2a0;--purple:#a88aff;--cyan:#65dcf2;--pink:#ed86bd;--green:#79dfb0}
+body{background:radial-gradient(ellipse at 12% 8%,rgba(126,86,255,.22),transparent 34%),radial-gradient(ellipse at 92% 26%,rgba(48,188,221,.13),transparent 30%),radial-gradient(ellipse at 55% 100%,rgba(201,119,62,.12),transparent 36%),var(--bg)}
+.panel{background:linear-gradient(145deg,rgba(34,37,68,.96),rgba(17,20,38,.98));border-color:#41466e}
+.topbar{border-bottom-color:#ffffff16}
+.brand-mark{border-color:#a88aff;color:#e1d5ff;box-shadow:inset 0 0 18px #a88aff2a,0 0 18px #a88aff1a}
+.brand-name b,h1 span{color:var(--gold2)}
+.eyebrow{color:#c1a5ff}
+.phase-tag{border-color:#7865aa;color:#d6c6ff;background:#a88aff12}
+.action-card{background:linear-gradient(145deg,#222643,#171a31);border-color:#3c4269}
+.action-card.featured{background:linear-gradient(145deg,#40315f,#1d203d);border-color:#9277d0}
+.action-card:nth-child(1) .action-icon{color:#c4a1ff}
+.action-card:nth-child(2) .action-icon{color:#69dcf2}
+.action-card:nth-child(3) .action-icon{color:#f5c76f}
+.action-card:nth-child(4) .action-icon{color:#f08bc0}
+.action-card:nth-child(5) .action-icon{color:#78e0bd}
+.nav-item.active{color:#d7c3ff;text-shadow:0 0 14px #a88aff77}
+.goal-card{border-color:#7764ad;background:linear-gradient(115deg,#3b2c5d,#1a2441 72%);box-shadow:0 14px 34px #0006,0 0 24px #9474df14}
+.goal-copy .eyebrow{color:#d1baff}
+.player-card{border-color:#4b507a;background:linear-gradient(145deg,#222745,#151a30)}
+.level-track span{background:linear-gradient(90deg,#9570ed,#61d8ed,#f4c86f)}
+.stat-icon.gold{color:#f5ca77}
+.energy-view{border-color:#62518c;background:linear-gradient(160deg,#202344f5,#13192bf7);box-shadow:0 18px 40px #0007,0 0 28px #9878ff13}
+.energy-main{border-color:#7463b0;background:linear-gradient(120deg,#392d60,#1d2947 62%,#153443)}
+.energy-orb{border-color:#b39aff;background-image:url("assets/impetu-core.svg"),radial-gradient(circle at 50% 40%,#4e3b7d,#17243c 68%);background-size:cover;background-position:center;box-shadow:0 0 0 7px #a88aff12,0 0 30px #a88aff36,inset 0 0 22px #d9ad5825;animation:energyOrbPulse 4.8s ease-in-out infinite}
+.energy-track{background:#202943;border-color:#ffffff16}
+.energy-track span{background:linear-gradient(90deg,#8c68eb,#55d5e9,#f4c76b);box-shadow:0 0 16px #8c68eb88}
+.energy-label strong,.energy-orb small,.energy-details p b{color:#e2d2ff}
+.energy-demo{color:#78d9e9}
+.energy-purchase-feature{position:relative;display:grid;grid-template-columns:142px minmax(0,1fr);align-items:center;gap:17px;margin-top:15px;padding:16px;border:1px solid #7665b4;border-radius:16px;overflow:hidden;background:radial-gradient(circle at 15% 40%,#60458b88,transparent 42%),linear-gradient(120deg,#302b57,#172b43 76%);box-shadow:0 12px 30px #0005,inset 0 1px #ffffff16}
+.energy-purchase-feature:after{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(110deg,transparent 22%,#ffffff0c 48%,transparent 72%);transform:translateX(-100%);animation:energyShimmer 7s ease-in-out infinite}
+.energy-purchase-art{position:relative;min-height:132px;display:grid;place-items:center;isolation:isolate}
+.energy-purchase-art img{position:relative;z-index:2;width:128px;height:128px;object-fit:contain;filter:drop-shadow(0 10px 20px #55cfff44);animation:energyCoreFloat 5s ease-in-out infinite}
+.energy-art-ring{position:absolute;z-index:1;width:112px;height:112px;border:1px solid #c8adff8c;border-radius:50%;box-shadow:0 0 20px #a88aff32}
+.energy-art-ring.ring-a{transform:rotateX(68deg) rotateZ(-24deg);animation:energyRingSpin 13s linear infinite}
+.energy-art-ring.ring-b{width:94px;height:94px;border-color:#65dcf288;transform:rotateY(68deg) rotateZ(28deg);animation:energyRingSpin 17s linear infinite reverse}
+.energy-art-spark{position:absolute;z-index:3;color:#ffe2a0;text-shadow:0 0 12px #f4c76f;font-size:18px;animation:sparkPulse 2.8s ease-in-out infinite}
+.energy-art-spark.spark-a{right:7px;top:12px}.energy-art-spark.spark-b{left:10px;bottom:13px;color:#65dcf2;animation-delay:1.2s}
+.energy-purchase-copy{position:relative;z-index:2;min-width:0}
+.energy-pack-status{font-size:7px;font-weight:800;letter-spacing:1px;color:#8fe8ef}
+.energy-purchase-copy h3{font:800 17px Manrope;margin:6px 0;color:#fff0ce}
+.energy-purchase-copy p{font-size:9px;line-height:1.5;color:#c5c6dc;margin:0 0 10px}
+.energy-pack-price{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:11px}
+.energy-pack-price>div{display:grid;gap:2px}.energy-pack-price strong{font:800 25px Manrope;color:#fff0ce}.energy-pack-price small{font-size:7px;letter-spacing:.8px;color:#c5b8ef}
+.energy-pack-price>b{font:800 17px Manrope;color:#72e2ed;background:#102d42aa;border:1px solid #5ed5e788;border-radius:9px;padding:8px 10px;white-space:nowrap}
+.energy-preview-button{width:100%;padding:10px 12px;border:1px solid #d7c3ff;border-radius:9px;background:linear-gradient(100deg,#8d6ce3,#4f91bb);color:#fff;font-size:8px;font-weight:800;letter-spacing:.8px;cursor:pointer;box-shadow:0 4px 0 #332858,0 8px 18px #0004;transition:transform .18s,filter .18s}
+.energy-preview-button:hover{filter:brightness(1.12);transform:translateY(-2px)}
+.energy-preview-button:active{transform:translateY(2px);box-shadow:0 2px 0 #332858}
+.energy-purchase-preview{margin-top:10px;padding:13px 14px;border:1px solid #65dce788;border-radius:12px;background:linear-gradient(110deg,#123b4b,#24264c)}
+.energy-purchase-preview[hidden]{display:none}
+.energy-purchase-preview>div{display:flex;align-items:center;gap:8px;color:#e8faff;font-size:11px}
+.preview-check{width:22px;height:22px;border-radius:50%;display:grid;place-items:center;background:#65dcae22;border:1px solid #65dcae;color:#8bf0bd}
+.energy-purchase-preview p{font-size:9px;line-height:1.55;color:#d3d9eb;margin:9px 0}
+.preview-no-charge{font-size:7px;letter-spacing:.8px;color:#82e7c1;font-weight:800}
+.energy-rules>div{border-top-color:#ffffff18}
+.energy-rules>div>span{color:#9f8bff}
+.market-view .mk-hero,.profile-hero-3d{border-color:#6c64a9;box-shadow:0 18px 42px #0008,0 0 28px #8f73d51a}
+.bottom-nav{background:#10142bea;border-top-color:#45466e}
+.toast{background:#282748;border-color:#8b75c4;color:#f2eaff}
+@keyframes energyOrbPulse{0%,100%{filter:saturate(1);transform:scale(1)}50%{filter:saturate(1.2);transform:scale(1.025)}}
+@keyframes energyCoreFloat{0%,100%{transform:translateY(0) rotate(-2deg)}50%{transform:translateY(-7px) rotate(2deg)}}
+@keyframes energyRingSpin{from{rotate:0deg}to{rotate:360deg}}
+@keyframes energyShimmer{0%,70%,100%{transform:translateX(-100%)}82%{transform:translateX(100%)}}
+@keyframes sparkPulse{0%,100%{opacity:.55;transform:scale(.85)}50%{opacity:1;transform:scale(1.18)}}
+@media(max-width:430px){.energy-purchase-feature{grid-template-columns:100px minmax(0,1fr);gap:10px;padding:12px}.energy-purchase-art{min-height:112px}.energy-purchase-art img{width:102px;height:102px}.energy-art-ring{width:92px;height:92px}.energy-art-ring.ring-b{width:78px;height:78px}.energy-purchase-copy h3{font-size:14px}.energy-pack-price strong{font-size:21px}.energy-pack-price>b{font-size:14px;padding:7px 8px}}
+@media(prefers-reduced-motion:reduce){.energy-orb,.energy-purchase-art img,.energy-art-ring,.energy-art-spark,.energy-purchase-feature:after{animation:none}.energy-preview-button{transition:none}}
