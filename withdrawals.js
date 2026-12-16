@@ -70,6 +70,8 @@
   const load = async () => {
     if (!ready || loadBusy) return;
     loadBusy = true;
+    const historyRefreshButton=$("payoutHistoryRefresh");
+    if(historyRefreshButton){historyRefreshButton.disabled=true;historyRefreshButton.textContent="ACTUALIZANDO…";}
     try {
       const [info,balance,history,deposits] = await Promise.all([
         api("deposit_info"),api("payout_balance"),api("payout_history"),api("deposit_history")
@@ -108,8 +110,9 @@
         host.append(item);
       }
     } catch(error) { setText("payoutFormMessage",error.message); }
-    finally { loadBusy = false; }
+    finally { loadBusy = false; if(historyRefreshButton){historyRefreshButton.disabled=false;historyRefreshButton.textContent="ACTUALIZAR HISTORIAL";} }
   };
+  $("payoutHistoryRefresh")?.addEventListener("click",()=>{if(!loadBusy){setText("payoutFormMessage","Actualizando historial de retiros…");load();}});
   $("purchaseAmountUSDT")?.addEventListener("input",updatePurchaseQuote);
   $("purchaseSubmitButton")?.addEventListener("click",async()=>{
     const amount=Number($("purchaseAmountUSDT").value);
