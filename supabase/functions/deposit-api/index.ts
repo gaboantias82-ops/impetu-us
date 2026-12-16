@@ -56,13 +56,10 @@ Deno.serve(async (req) => {
           p_enabled: enabled,
         });
         if (updateError || !updated?.ok) return reply({ error: "No se pudo actualizar y registrar el control de tesorería." }, 500);
-        const { data: currentConfig, error: configError } = await db.from("treasury_config")
-          .select("auto_credit_enabled").eq("id", true).single();
-        if (configError || !currentConfig) return reply({ error: "El control se guardó, pero no se pudo consultar el estado de acreditación automática." }, 500);
         return reply({ ok: true, data: {
           depositIntakeEnabled: updated.depositIntakeEnabled,
           withdrawalIntakeEnabled: updated.withdrawalIntakeEnabled,
-          autoCreditEnabled: currentConfig.auto_credit_enabled,
+          autoCreditEnabled: updated.autoCreditEnabled,
           changed: kind, enabled
         } });
       }
