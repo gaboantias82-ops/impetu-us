@@ -167,7 +167,8 @@
     load();
     // Mantiene el historial sincronizado sin botón manual; evita llamadas en segundo plano.
     window.setInterval(() => {
-      if (ready && !document.hidden && withdrawalsOpened && !loadBusy) load();
+      const view = $("withdrawalsView");
+      if (ready && !document.hidden && withdrawalsOpened && view && !view.hidden && !loadBusy) load();
     }, 60000);
   };
   window.addEventListener("impetu:account-ready", () => { accountReady = true; init(); });
