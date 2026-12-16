@@ -28,6 +28,10 @@ if (!html.includes("style.css?v=20261216-impetu03725")) {
   fail("La hoja de estilos debe usar la clave de caché del checkpoint vigente");
 }
 if (!process.exitCode) pass("La hoja de estilos usa la clave de caché vigente");
+if (!html.includes("app.js?v=20261216-impetu03726")) {
+  fail("El bundle principal debe usar la clave de caché del checkpoint vigente");
+}
+if (!process.exitCode) pass("El bundle principal usa la clave de caché vigente");
 const localScripts = [...html.matchAll(/<script\b[^>]*\bsrc=["']([^"']+)["'][^>]*>/gi)]
   .map((match) => match[1])
   .filter((src) => !/^(https?:)?\/\//i.test(src) && !src.startsWith("data:"));
