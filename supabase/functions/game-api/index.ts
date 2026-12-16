@@ -32,12 +32,12 @@ Deno.serve(async (req) => {
     const body = await req.json();
     const action = typeof body?.action === "string" ? body.action : "";
     const socialActions = new Set(["social_dashboard","leaderboard","referral_attach","alliance_create","alliance_join","alliance_leave","alliance_disband","market_list","market_cancel","market_buy_listing"]);
-    const allowed = new Set(["load", "save_progress", "work_start", "work_cancel", "work_complete", "business_buy", "business_upgrade", "special_buy", "market_buy", "market_collection_claim", "market_style_buy", "market_evolve", "profile_summary", "empire_status", "empire_toggle", "empire_collect", "auction_feed", "auction_list", "auction_bid", ...socialActions]);
+    const allowed = new Set(["load", "save_progress", "work_start", "work_cancel", "work_complete", "business_buy", "business_upgrade", "special_buy", "market_buy", "market_collection_claim", "market_style_buy", "market_evolve", "profile_summary", "empire_status", "empire_toggle", "empire_collect", ...socialActions]);
     if (!allowed.has(action)) return json({ error: "Acción no permitida." }, 400);
     const submittedPayload = body?.payload && typeof body.payload === "object" && !Array.isArray(body.payload) ? body.payload : {};
     // Progress is written only by trusted game RPCs; browser save_progress cannot overwrite XP, streaks, badges or history.
     const payload = action === "save_progress" ? {} : submittedPayload;
-    const requestId = new Set(["load", "save_progress", "auction_feed", "profile_summary", "social_dashboard", "leaderboard", "empire_status"]).has(action) ? null : body?.requestId;
+    const requestId = new Set(["load", "save_progress", "profile_summary", "social_dashboard", "leaderboard", "empire_status"]).has(action) ? null : body?.requestId;
     if (action === "market_buy" && /^(chest_|key_)/.test(String(payload?.id || ""))) return json({ error: "Los cofres y las llaves fueron retirados del juego." }, 400);
     if (requestId !== null && (typeof requestId !== "string" || requestId.length > 100)) {
       return json({ error: "Identificador de operación no válido." }, 400);
@@ -48,7 +48,7 @@ Deno.serve(async (req) => {
       .from("players").select("id,status,telegram_id,username,display_name,created_at").eq("auth_user_id", userData.user.id).maybeSingle();
     if (playerError || !player || player.status !== "active") return json({ error: "No se encontró una cuenta de jugador activa." }, 403);
 
-    const readOnlyActions = new Set(["load", "save_progress", "auction_feed", "profile_summary", "social_dashboard", "leaderboard", "empire_status"]);
+    const readOnlyActions = new Set(["load", "save_progress", "profile_summary", "social_dashboard", "leaderboard", "empire_status"]);
     const rateBuckets = [
       { key: `game:all:${player.id}`, max: 180, seconds: 300 },
       ...(!readOnlyActions.has(action) ? [{ key: `game:write:${player.id}`, max: 60, seconds: 300 }] : []),
@@ -138,10 +138,7 @@ Deno.serve(async (req) => {
     const { data, error } = socialActions.has(action)
       ? await admin.rpc("impetu_social_action", { p_player_id: player.id, p_action: action, p_payload: payload, p_request_id: requestId })
       : action.startsWith("empire_")
-        ? await admin.rpc("impetu_empire_operation", { p_player_id: player.id, p_action: action, p_payload: payload, p_request_id: requestId })
-        : action.startsWith("auction_")
-          ? await admin.rpc("impetu_market_auction_action", { p_player_id: player.id, p_action: action, p_payload: payload, p_request_id: requestId })
-          : await admin.rpc("impetu_game_action", {
+        ? await admin.rpc("impetu_empire_operation", { p_player_id: player.id, p_action: action, p_payload: payload, p_request_id: requestId }) : await admin.rpc("impetu_game_action", {
               p_player_id: player.id,
               p_action: action,
               p_payload: payload,
