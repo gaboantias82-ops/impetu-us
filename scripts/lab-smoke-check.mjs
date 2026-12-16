@@ -39,6 +39,18 @@ if (!html.includes("RECARGAS ADICIONALES · EN PREPARACIÓN")) {
   fail("El Centro de Energía debe distinguir regeneración gratuita y recargas pagadas pendientes");
 }
 if (!process.exitCode) pass("El Centro de Energía refleja el modelo híbrido sin activar cobros");
+if (!html.includes('id="energyPackPreviewButton"') || !html.includes("+100") || !html.includes("1 USDT") ||
+    !html.includes("NO SE REALIZÓ NINGÚN COBRO")) {
+  fail("El paquete de energía debe mostrar 100 puntos por 1 USDT en modo de prueba sin cobro");
+}
+if (!appSource.includes('byId("energyPackPreviewButton")?.addEventListener("click"') ||
+    !appSource.includes('preview.hidden=!preview.hidden')) {
+  fail("La vista previa del paquete de energía debe poder abrirse y cerrarse");
+}
+if (!css.includes("@keyframes energyCoreFloat") || !css.includes("@media(prefers-reduced-motion:reduce)")) {
+  fail("La animación del núcleo debe respetar la preferencia de movimiento reducido");
+}
+if (!process.exitCode) pass("Paquete de 100 puntos por 1 USDT con vista previa sin cobro y animaciones accesibles");
 if (html.includes("<strong>US · saldo interno</strong>") || html.includes("Se utiliza para inversiones, mejoras y progreso dentro de ÍMPETU US.")) {
   fail("La moneda US no debe describirse como saldo exclusivamente interno");
 }
