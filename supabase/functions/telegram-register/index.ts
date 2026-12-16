@@ -86,6 +86,20 @@ Deno.serve(async (req) => {
       auth: { persistSession: false, autoRefreshToken: false },
     });
 
+    const { data: rateRows, error: rateError } = await admin.rpc("impetu_check_rate_limit", {
+      p_bucket_key: `telegram:register:${telegramIdText}`,
+      p_max_requests: 10,
+      p_window_seconds: 900,
+    });
+    if (rateError) return json({ error: "No se pudo validar el límite de acceso. Inténtalo nuevamente." }, 503);
+    const rate = Array.isArray(rateRows) ? rateRows[0] : rateRows;
+    if (!rate?.allowed) {
+      return new Response(JSON.stringify({ error: "Demasiados intentos de acceso. Espera antes de volver a abrir Ímpetu US." }), {
+        status: 429,
+        headers: { ...corsHeaders, "Content-Type": "application/json", "Retry-After": String(rate?.retry_after_seconds || 900), "Cache-Control": "no-store" },
+      });
+    }
+
     let authUserId: string | null = null;
     const { data: existingPlayer, error: lookupError } = await admin
       .from("players")
