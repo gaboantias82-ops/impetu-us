@@ -50,17 +50,19 @@ Deno.serve(async (req) => {
         if (!["deposits", "withdrawals"].includes(kind) || typeof enabled !== "boolean") {
           return reply({ error: "Control o estado no válido." }, 400);
         }
-        const patch = kind === "deposits"
-          ? { deposit_intake_enabled: enabled, updated_at: new Date().toISOString() }
-          : { withdrawal_intake_enabled: enabled, updated_at: new Date().toISOString() };
-        const { data: updated, error: updateError } = await db.from("treasury_config")
-          .update(patch).eq("id", true)
-          .select("deposit_intake_enabled,withdrawal_intake_enabled,auto_credit_enabled").single();
-        if (updateError || !updated) return reply({ error: "No se pudo actualizar el control de tesorería." }, 500);
+        const { data: updated, error: updateError } = await db.rpc("impetu_admin_set_treasury_intake", {
+          p_admin_user_id: auth.user.id,
+          p_kind: kind,
+          p_enabled: enabled,
+        });
+        if (updateError || !updated?.ok) return reply({ error: "No se pudo actualizar y registrar el control de tesorería." }, 500);
+        const { data: currentConfig, error: configError } = await db.from("treasury_config")
+          .select("auto_credit_enabled").eq("id", true).single();
+        if (configError || !currentConfig) return reply({ error: "El control se guardó, pero no se pudo consultar el estado de acreditación automática." }, 500);
         return reply({ ok: true, data: {
-          depositIntakeEnabled: updated.deposit_intake_enabled,
-          withdrawalIntakeEnabled: updated.withdrawal_intake_enabled,
-          autoCreditEnabled: updated.auto_credit_enabled,
+          depositIntakeEnabled: updated.depositIntakeEnabled,
+          withdrawalIntakeEnabled: updated.withdrawalIntakeEnabled,
+          autoCreditEnabled: currentConfig.auto_credit_enabled,
           changed: kind, enabled
         } });
       }
