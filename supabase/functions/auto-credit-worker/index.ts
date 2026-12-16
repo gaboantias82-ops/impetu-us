@@ -15,7 +15,8 @@ Deno.serve(async (req) => {
     if (authError || authorized !== true) return reply({error:"Unauthorized"},401);
     const {data:claimed,error:claimError}=await db.rpc("impetu_claim_auto_credit_worker",{p_lease_seconds:240});
     if (claimError) return reply({error:"Worker lock unavailable"},503);
-    if (claimed !== true) return reply({ok:true,skipped:"another worker holds the lease"});
+    const lockToken = typeof claimed === "string" ? claimed : null;
+    if (!lockToken) return reply({ok:true,skipped:"another worker holds the lease"});
     let processed=0,credited=0,unverified=0,errors=0;
     try {
       const {data:cfg,error:cfgError}=await db.from("treasury_config").select("deposit_intake_enabled,auto_credit_enabled,bep20_address,min_bep20_confirmations").eq("id",true).single();
@@ -45,7 +46,10 @@ Deno.serve(async (req) => {
         credited++;
       }
       return reply({ok:true,processed,credited,unverified,errors});
-    } finally { await db.rpc("impetu_release_auto_credit_worker"); }
+    } finally {
+      const {error: releaseError} = await db.rpc("impetu_release_auto_credit_worker",{p_lock_token:lockToken});
+      if (releaseError) console.error("worker_lock_release_error",{message:releaseError.message});
+    }
   } catch (error) {
     console.error("auto-credit-worker",error);
     return reply({error:"Automatic credit worker failed safely"},500);
