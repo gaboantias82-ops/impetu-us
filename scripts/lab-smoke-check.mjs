@@ -67,6 +67,10 @@ if (appSource.includes('data-mk-tab="subastas"') || appSource.includes("loadMark
   fail("La sala de subastas debe permanecer retirada de la interfaz y de la API pública del juego");
 }
 if (!process.exitCode) pass("La sala de subastas permanece retirada del juego");
+if (!appSource.includes('if (action !== "trabajar" && running) void finishArcade(false);')) {
+  fail("Salir de Trabajo debe cancelar la sesión activa sin recompensas");
+}
+if (!process.exitCode) pass("Salir de Trabajo cierra la sesión activa del minijuego");
 
 
 const config = read("supabase-config.js");
