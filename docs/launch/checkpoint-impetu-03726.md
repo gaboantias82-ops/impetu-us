@@ -1,14 +1,14 @@
 # ÍMPETU US — Checkpoint 037.26
 
 **Rama:** `hotfix/impetu-0379-telegram-webview-stability`  
-**Commit de referencia:** `4d6f71a786e004d7146715fc4f01dcf4bfd5952b`  
+**Commit de referencia:** `e5c046481cfabca3374cfe0f3013afc2a380e29d`  
 **Frontend cache key:** `app.js?v=20261216-impetu03726`  
 **Fecha de trabajo:** 2026-12-16.
 
 ## Cambios de este checkpoint
 
 1. Las operaciones sociales del frontend envían `requestId`, requerido por la API para idempotencia. Esto cubre publicar/cancelar/comprar publicaciones, referidos y acciones de alianzas.
-2. La sala de subastas se retiró del Mercado y de las acciones públicas de `game-api`. La función `game-api` quedó en versión 15 tanto en staging como en producción.
+2. La sala de subastas se retiró del Mercado y de las acciones de creación/puja de `game-api`. La función `game-api` quedó en versión 16 en staging y producción; mantiene temporalmente un feed vacío para que el frontend antiguo no genere errores mientras se publica el frontend nuevo.
 3. El cron `impetu-market-auction-settlement` quedó inactivo en ambos proyectos Supabase. La comprobación posterior encontró cero subastas activas en staging y producción.
 4. Al salir de Trabajo durante un minijuego, se cancela la sesión activa del servidor; no se acredita premio ni se descuenta energía por abandonar.
 5. El Centro de Energía vuelve a reflejar el modelo híbrido acordado: regeneración gratuita activa y recargas pagadas pendientes de definir y verificar. No se habilitaron cobros.
@@ -19,7 +19,7 @@
 - Smoke checks de GitHub Actions para este commit: **SUCCESS**.
 - Quality Gates: en cola al registrar este checkpoint. El commit anterior `d2d69a2ca08a2173e1ca8aa213d5a8cc93c7c301`, que contiene los cambios de código, pasó ambos workflows.
 - Revisión estática: cero IDs HTML duplicados; las acciones de navegación existentes corresponden a vistas; no se detectaron referencias a la sala de subastas en la interfaz.
-- Supabase: `game-api` versión 15 en staging y producción; cron de subastas inactivo en ambos entornos.
+- Supabase: `game-api` versión 16 en staging y producción; feed de subastas vacío y sin acciones de creación/puja; cron de subastas inactivo en ambos entornos.
 - No se realizaron transferencias reales ni se activaron pagos automáticos.
 
 ## Estado de despliegue frontend
