@@ -71,6 +71,11 @@ if (!withdrawalSource.includes('window.addEventListener("impetu:withdrawals-open
   fail("Retiros no está protegido para esperar autenticación y apertura explícita");
 }
 if (!process.exitCode) pass("Retiros carga datos solo después de autenticación y apertura");
+if (!withdrawalSource.includes('const view = $("withdrawalsView");') ||
+    !withdrawalSource.includes("view && !view.hidden && !loadBusy")) {
+  fail("El refresco periódico de tesorería debe detenerse cuando Retiros no está visible");
+}
+if (!process.exitCode) pass("El refresco periódico de Retiros solo ocurre con su panel visible");
 if (!appSource.includes('if(views.negocios && !views.negocios.hidden) renderEmpire();')) {
   fail("El renderizado del Imperio debe limitarse a su panel visible");
 }
