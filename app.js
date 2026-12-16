@@ -401,10 +401,10 @@
     const evo=rarityOrder.slice(0,6).map((r,i)=>'<div class="mk-evo-step"><span class="mk-rarity mk-r-'+rarityClass[r]+'">'+r+'</span><b>3 artículos</b><span>→</span><span class="mk-rarity mk-r-'+rarityClass[rarityOrder[i+1]]+'">'+rarityOrder[i+1]+'</span></div>').join("");
     root.innerHTML='<div class="mk-dashboard"><div><small>CAPITAL DISPONIBLE</small><strong>'+demo.balance.toLocaleString("es-ES")+' <em>US</em></strong></div><div><small>ARTÍCULOS</small><strong>'+owned+' / '+marketCatalog.length+'</strong></div><div><small>PUBLICACIONES ACTIVAS</small><strong>'+active.length+'</strong></div></div>'+
     '<div class="mk-hero"><div><span>✦ MERCADO ÍMPETU · SERIE 01</span><h3>Construye una<br><b>colección legendaria.</b></h3><p>50 artículos de siete rarezas. Colecciona, combina y comercia en el universo Ímpetu.</p><small>3 ARTÍCULOS DEL NIVEL INFERIOR → 1 DEL SIGUIENTE</small></div><div class="mk-hero-gem">♛</div></div>'+
-    '<div class="mk-tabs"><button data-mk-tab="tienda" class="'+(marketTab==="tienda"?'active':'')+'">TIENDA</button><button data-mk-tab="coleccion" class="'+(marketTab==="coleccion"?'active':'')+'">MI COLECCIÓN</button><button data-mk-tab="comercio" class="'+(marketTab==="comercio"?'active':'')+'">COMERCIO</button><button data-mk-tab="subastas">SUBASTAS</button><button data-mk-tab="academia" class="'+(marketTab==="academia"?'active':'')+'">ACADEMIA</button></div>'+
+    '<div class="mk-tabs"><button data-mk-tab="tienda" class="'+(marketTab==="tienda"?'active':'')+'">TIENDA</button><button data-mk-tab="coleccion" class="'+(marketTab==="coleccion"?'active':'')+'">MI COLECCIÓN</button><button data-mk-tab="comercio" class="'+(marketTab==="comercio"?'active':'')+'">COMERCIO</button><button data-mk-tab="academia" class="'+(marketTab==="academia"?'active':'')+'">ACADEMIA</button></div>'+
     (marketTab==="tienda"||marketTab==="coleccion"?'<div class="mk-section-head"><div><small>CATÁLOGO ÍMPETU</small><h3>'+(marketTab==="tienda"?'Vitrina exclusiva':'Tus artículos')+'</h3></div><span>'+items.length+' RESULTADOS</span></div><div class="mk-filters">'+categories.map(x=>'<button data-mk-filter="'+x+'" class="'+(marketFilter===x?'active':'')+'">'+x+'</button>').join("")+'</div><div class="mk-grid">'+(itemCards||'<p class="mk-empty">No hay artículos en esta categoría todavía.</p>')+'</div>':
     marketTab==="comercio"?'<div class="mk-section-head"><div><small>INTERCAMBIO · MERCADO GLOBAL</small><h3>Centro de comercio</h3></div><span>COMISIÓN 5%</span></div><p class="mk-note">Publica una pieza de tu colección desde Comunidad. Las publicaciones y las ventas se registran en el servidor y son visibles para otros jugadores.</p><div class="mk-trade-grid"><section class="mk-panel"><h4>Tu inventario · '+owned+' piezas</h4>'+(inventory||'<p class="mk-empty">Compra artículos primero para poder publicarlos.</p>')+'</section><section class="mk-panel"><h4>Tus publicaciones · '+active.length+'</h4>'+(listings||'<p class="mk-empty">No tienes publicaciones activas.</p>')+'</section></div><div class="mk-panel"><h4>Historial reciente</h4>'+(history||'<p class="mk-empty">Aún no hay movimientos.</p>')+'</div><p class="mk-note">Comisión prevista: 5% por venta. Ejemplo: venta por 500 US → comisión 25 US → vendedor recibe 475 US. Las ventas entre cuentas reales requieren backend, cuentas verificadas y controles antifraude.</p>':
-    '<div class="mk-academy"><div class="mk-section-head"><div><small>APRENDE A COMERCIAR</small><h3>Academia del Mercado</h3></div><span>GUÍA 01</span></div><p>Conoce las reglas antes de invertir tus US del juego.</p><div class="mk-academy-grid">'+rarityOrder.map((r,i)=>'<article class="mk-rarity-card mk-r-'+rarityClass[r]+'"><span>✦</span><b>'+r+'</b><small>'+(["Piezas iniciales y frecuentes.","Apariciones menos comunes.","Piezas de colección especiales.","Artículos de alto valor.","Coleccionables destacados.","Piezas extremadamente escasas.","Ediciones singulares; no se fabrican."][i])+'</small></article>').join("")+'</div><section class="mk-panel"><h4>Evolución de artículos</h4><p>Combina tres unidades del mismo artículo y rareza para intentar crear una pieza del siguiente nivel. La demostración usa una receta fija: no hay azar ni pérdida adicional.</p>'+evo+'<p class="mk-note">La rareza ÚNICO no se puede fabricar. Los artículos ÚNICOS solo se obtendrán mediante ediciones especiales administradas en futuras temporadas.</p><button data-mk-tab="evolucion">ABRIR TALLER DE EVOLUCIÓN</button></section><section class="mk-panel"><h4>Compra, venta y protección</h4><ul><li>Revisa nombre, rareza y precio antes de comprar.</li><li>Una publicación bloquea temporalmente esa unidad.</li><li>Puedes retirar una publicación que siga activa.</li><li>La comisión prevista para ventas entre jugadores es del 5%.</li><li>No se permiten cuentas propias, operaciones falsas ni premios duplicados.</li><li>Las subastas temporizadas se habilitarán cuando exista servidor y cuentas reales.</li></ul></section></div>'+
+    '<div class="mk-academy"><div class="mk-section-head"><div><small>APRENDE A COMERCIAR</small><h3>Academia del Mercado</h3></div><span>GUÍA 01</span></div><p>Conoce las reglas antes de invertir tus US del juego.</p><div class="mk-academy-grid">'+rarityOrder.map((r,i)=>'<article class="mk-rarity-card mk-r-'+rarityClass[r]+'"><span>✦</span><b>'+r+'</b><small>'+(["Piezas iniciales y frecuentes.","Apariciones menos comunes.","Piezas de colección especiales.","Artículos de alto valor.","Coleccionables destacados.","Piezas extremadamente escasas.","Ediciones singulares; no se fabrican."][i])+'</small></article>').join("")+'</div><section class="mk-panel"><h4>Evolución de artículos</h4><p>Combina tres unidades del mismo artículo y rareza para intentar crear una pieza del siguiente nivel. La demostración usa una receta fija: no hay azar ni pérdida adicional.</p>'+evo+'<p class="mk-note">La rareza ÚNICO no se puede fabricar. Los artículos ÚNICOS solo se obtendrán mediante ediciones especiales administradas en futuras temporadas.</p><button data-mk-tab="evolucion">ABRIR TALLER DE EVOLUCIÓN</button></section><section class="mk-panel"><h4>Compra, venta y protección</h4><ul><li>Revisa nombre, rareza y precio antes de comprar.</li><li>Una publicación bloquea temporalmente esa unidad.</li><li>Puedes retirar una publicación que siga activa.</li><li>La comisión prevista para ventas entre jugadores es del 5%.</li><li>No se permiten cuentas propias, operaciones falsas ni premios duplicados.</li></ul></section></div>'+
     (marketTab==="evolucion"?'<div class="mk-section-head"><div><small>TALLER DE EVOLUCIÓN</small><h3>Fusiona tu colección</h3></div><span>3 → 1</span></div><div class="mk-evolution-grid">'+marketCatalog.filter(x=>x.rarity!=="ÚNICO").map(x=>{const next=rarityOrder[rarityOrder.indexOf(x.rarity)+1];const qty=Number(demo.marketInventory[x.id])||0;return '<div class="mk-evolution-row"><span>'+x.icon+'</span><div><b>'+x.name+'</b><small>'+x.rarity+' → '+next+'</small></div><strong>×'+qty+'</strong><button data-mk-evolve="'+x.id+'" '+(qty<3?'disabled':'')+'>EVOLUCIONAR</button></div>';}).join("")+'</div><p class="mk-note">La evolución consume tres unidades idénticas y entrega una pieza de la rareza siguiente. No aplica a artículos ÚNICOS.</p>':'') );
 
   function marketExtrasHtml(){
@@ -438,7 +438,7 @@
     }));
     root.querySelectorAll("[data-mk-evolve]").forEach(b=>b.addEventListener("click",async()=>{const item=marketItem(b.dataset.mkEvolve);if(!item)return;const result=await runEconomyAction("market_evolve",{id:item.id});if(result){const evolved=marketItem(result.market_item_id);marketRender();notify("¡Evolución completada! Has creado "+(evolved?.name||"un nuevo artículo")+".");}}));
   }
-  function renderMarket(){marketRender();if(marketTab==="subastas")loadMarketAuctions();}
+  function renderMarket(){marketRender();}
   function renderDemo(){
     syncDaily();
     if(byId("balance")) byId("balance").textContent=String(demo.balance);
@@ -913,127 +913,6 @@
   byId("profileRefresh")?.addEventListener("click",()=>refreshProfile(true));
   // La pestaña activa y el contenido se actualizan juntos para mantener cada sección independiente.
 
-  // Subastas temporizadas: interfaz conectada al RPC de Supabase y con pujas reservadas.
-  let auctionRows = [];
-  let auctionLoading = false;
-  const auctionRoot = () => marketRoot();
-  function renderAuctionPanel() {
-    const root = auctionRoot();
-    if (!root) return;
-    const tabs = root.querySelector(".mk-tabs");
-    if(!tabs)return;
-    while(tabs.nextSibling)tabs.nextSibling.remove();
-    const heading = document.createElement("div");
-    heading.className = "mk-panel";
-    const title = document.createElement("h3");
-    title.textContent = "Subastas temporizadas";
-    const intro = document.createElement("p");
-    intro.className = "mk-note";
-    intro.textContent = "Las pujas se reservan en tu saldo US. Si alguien supera tu oferta, el importe reservado se libera. Al cierre, el vendedor recibe el precio final menos 5% de comisión.";
-    heading.append(title,intro);
-    const form = document.createElement("div");
-    form.className = "mk-panel";
-    const formTitle = document.createElement("h4");
-    formTitle.textContent = "Publicar un artículo";
-    const itemSelect = document.createElement("select");
-    itemSelect.id = "mkAuctionItem";
-    const placeholder = document.createElement("option");
-    placeholder.value = "";
-    placeholder.textContent = "Selecciona un artículo de tu colección";
-    itemSelect.append(placeholder);
-    marketCatalog.filter(item => Number(demo.marketInventory[item.id] || 0) > 0).forEach(item => {
-      const option = document.createElement("option");
-      option.value = item.id;
-      option.textContent = item.name + " · disponibles: " + demo.marketInventory[item.id];
-      itemSelect.append(option);
-    });
-    const priceLabel = document.createElement("label");
-    priceLabel.textContent = "Precio inicial en US";
-    const priceInput = document.createElement("input");
-    priceInput.id = "mkAuctionStartPrice";
-    priceInput.type = "number";
-    priceInput.min = "1";
-    priceInput.step = "1";
-    priceInput.placeholder = "Ej. 100";
-    const durationLabel = document.createElement("label");
-    durationLabel.textContent = "Duración";
-    const durationSelect = document.createElement("select");
-    durationSelect.id = "mkAuctionDuration";
-    [[1,"1 hora"],[6,"6 horas"],[12,"12 horas"],[24,"24 horas"],[48,"48 horas"],[72,"72 horas"]].forEach(([value,label]) => {
-      const option = document.createElement("option");
-      option.value = String(value);
-      option.textContent = label;
-      if(value===24) option.selected = true;
-      durationSelect.append(option);
-    });
-    const publish = document.createElement("button");
-    publish.type = "button";
-    publish.textContent = "PUBLICAR SUBASTA";
-    publish.disabled = itemSelect.options.length < 2 || !serverReady;
-    publish.addEventListener("click",async()=>{
-      const item_id=itemSelect.value;
-      const starting_price_us=Number(priceInput.value);
-      const duration_hours=Number(durationSelect.value);
-      if(!item_id || !Number.isSafeInteger(starting_price_us) || starting_price_us<1) return notify("Selecciona un artículo y un precio inicial válido.");
-      const result=await runEconomyAction("auction_list",{item_id,starting_price_us,duration_hours});
-      if(result){notify("Subasta publicada. El artículo quedó reservado en el servidor.");await loadMarketAuctions();}
-    });
-    form.append(formTitle,itemSelect,priceLabel,priceInput,durationLabel,durationSelect,publish);
-    const list = document.createElement("div");
-    list.className = "mk-panel";
-    const listTitle = document.createElement("h3");
-    listTitle.textContent = "Subastas activas";
-    const refresh = document.createElement("button");
-    refresh.type = "button";
-    refresh.textContent = "ACTUALIZAR";
-    refresh.addEventListener("click",loadMarketAuctions);
-    list.append(listTitle,refresh);
-    if(!auctionRows.length){
-      const empty=document.createElement("p");
-      empty.className="mk-empty";
-      empty.textContent=auctionLoading?"Consultando subastas del servidor…":"No hay subastas activas todavía.";
-      list.append(empty);
-    }
-    auctionRows.forEach(auction=>{
-      const item=marketItem(auction.item_id);
-      if(!item)return;
-      const card=document.createElement("article");
-      card.className="mk-auction-card";
-      const name=document.createElement("h4");
-      name.textContent=item.icon+" "+item.name;
-      const seller=document.createElement("small");
-      seller.textContent="Vendedor: "+(auction.seller_name||"Jugador");
-      const bid=document.createElement("strong");
-      bid.textContent="PUJA ACTUAL · "+Number(auction.current_bid_us).toLocaleString("es-ES")+" US";
-      const end=document.createElement("p");
-      end.textContent="Finaliza: "+new Date(auction.ends_at).toLocaleString("es-ES");
-      const next=Number(auction.current_bid_us)+Math.max(1,Math.ceil(Number(auction.current_bid_us)*0.05));
-      const bidButton=document.createElement("button");
-      bidButton.type="button";
-      bidButton.textContent="PUJAR · "+next.toLocaleString("es-ES")+" US";
-      bidButton.addEventListener("click",async()=>{
-        if(!confirm("¿Confirmas una puja de "+next.toLocaleString("es-ES")+" US? El importe quedará reservado hasta que te superen o termine la subasta."))return;
-        const result=await runEconomyAction("auction_bid",{auction_id:auction.id,amount_us:next});
-        if(result){notify("Puja registrada y fondos reservados.");await loadMarketAuctions();}
-      });
-      card.append(name,seller,bid,end,bidButton);
-      list.append(card);
-    });
-    root.append(heading,form,list);
-  }
-  async function loadMarketAuctions(){
-    if(!serverReady || !window.IMPETU_API || auctionLoading)return;
-    auctionLoading=true;
-    renderAuctionPanel();
-    try{
-      const result=await window.IMPETU_API("auction_feed",{});
-      auctionRows=Array.isArray(result?.auctions)?result.auctions:[];
-    }catch(error){notify(error.message||"No se pudieron cargar las subastas.");}
-    finally{auctionLoading=false;renderAuctionPanel();}
-  }
-  marketRoot()?.addEventListener("click",event=>{
-    const tab=event.target.closest("[data-mk-tab]");
-    if(tab?.dataset.mkTab==="subastas")loadMarketAuctions();
-  });
+
   
 })();
