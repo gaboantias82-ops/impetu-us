@@ -1,7 +1,7 @@
 # ÍMPETU US — Checkpoint 037.26
 
 **Rama:** `hotfix/impetu-0379-telegram-webview-stability`  
-**Commit de referencia:** `e5c046481cfabca3374cfe0f3013afc2a380e29d`  
+**Commit de referencia:** `820193b5bacaba844b245e57f46f91f44f6c89e4`  
 **Frontend cache key:** `app.js?v=20261216-impetu03726`  
 **Fecha de trabajo:** 2026-12-16.
 
@@ -13,6 +13,8 @@
 4. Al salir de Trabajo durante un minijuego, se cancela la sesión activa del servidor; no se acredita premio ni se descuenta energía por abandonar.
 5. El Centro de Energía vuelve a reflejar el modelo híbrido acordado: regeneración gratuita activa y recargas pagadas pendientes de definir y verificar. No se habilitaron cobros.
 6. Se añadieron borradores internos de términos, privacidad y depósitos/retiros, además de las puertas de lanzamiento de la fase 4.
+7. El Centro de Energía refleja regeneración gratuita más recargas pagadas futuras, sin activar cobros; los paquetes y precios siguen pendientes de definición.
+8. La descripción de US se alineó con la economía ÍMPETU y su conversión elegible, sin presentarla como saldo exclusivamente interno.
 
 ## Validaciones
 
