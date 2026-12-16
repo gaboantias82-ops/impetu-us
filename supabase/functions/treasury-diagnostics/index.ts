@@ -3,6 +3,7 @@ import { createClient } from "npm:@supabase/supabase-js@2";
 const PREVIEW_ORIGINS = new Set([
   "https://impetu-us-game-git-feat-treasury-payout-lifecycle-jesustime.vercel.app",
   "https://impetu-us-game-git-lab-impetu-013-laboratorio-jesustime.vercel.app",
+  "https://impetu-us-game-git-hotfix-impetu-0379-telegram-d5b542-jesustime.vercel.app",
 ]);
 const TOKEN = "0x55d398326f99059fF775485246999027B3197955";
 const headers = (origin: string | null) => ({
@@ -80,56 +81,18 @@ Deno.serve(async (req: Request) => {
     }
 
     const { data: config, error: configError } = await db.from("treasury_config")
-      .select("trc20_address,bep20_address,min_trc20_confirmations,min_bep20_confirmations,deposit_intake_enabled,auto_credit_enabled")
+      .select("bep20_address,min_bep20_confirmations,deposit_intake_enabled,withdrawal_intake_enabled,auto_credit_enabled")
       .eq("id", true).single();
     if (configError || !config) return reply({ error: "No se pudo leer la configuración de tesorería" }, 503, origin);
-
-    const tronKey = Deno.env.get("TRONGRID_API_KEY")?.trim() || "";
-    const tronBase = (Deno.env.get("TRONGRID_BASE_URL") || "https://api.trongrid.io").trim().replace(/\/+$/, "");
     const bscUrl = Deno.env.get("BSC_RPC_URL")?.trim() || "";
     const result: any = {
-      checkedAt: new Date().toISOString(),
+      checkedAt: new Date().toISOString(), network: "BEP20",
       depositsCurrentlyEnabled: Boolean(config.deposit_intake_enabled),
+      withdrawalsCurrentlyEnabled: Boolean(config.withdrawal_intake_enabled),
       autoCreditCurrentlyEnabled: Boolean(config.auto_credit_enabled),
-      tron: {
-        ok: false, keyConfigured: Boolean(tronKey), addressConfigured: Boolean(config.trc20_address),
-        minimumConfirmations: config.min_trc20_confirmations
-      },
-      bsc: {
-        ok: false, rpcConfigured: Boolean(bscUrl), addressConfigured: Boolean(config.bep20_address),
-        minimumConfirmations: config.min_bep20_confirmations
-      }
+      bsc: { ok: false, rpcConfigured: Boolean(bscUrl), addressConfigured: Boolean(config.bep20_address),
+        minimumConfirmations: config.min_bep20_confirmations }
     };
-
-    if (!tronKey) result.tron.error = "Falta TRONGRID_API_KEY en los secretos del proyecto de pruebas";
-    else if (!config.trc20_address) result.tron.error = "Falta la dirección receptora TRC20 en treasury_config";
-    else {
-      try {
-        const baseUrl = new URL(tronBase);
-        if (baseUrl.protocol !== "https:" || baseUrl.username || baseUrl.password) throw new Error("TRONGRID_BASE_URL debe ser una URL HTTPS válida");
-        let response: Response;
-        try {
-          response = await fetch(baseUrl.origin + "/walletsolidity/getnowblock", {
-            method: "POST",
-            headers: { "TRON-PRO-API-KEY": tronKey, "content-type": "application/json" },
-            body: "{}",
-            signal: AbortSignal.timeout(10000)
-          });
-        } catch (error) {
-          if (error instanceof DOMException && error.name === "TimeoutError") throw new Error("Tiempo de espera agotado al consultar TRONGrid");
-          throw new Error("No se pudo conectar con TRONGrid; revisa el endpoint y la red");
-        }
-        if (!response.ok) throw new Error("TRONGrid respondió HTTP " + response.status + "; revisa la clave API y sus permisos");
-        let payload: any;
-        try { payload = await response.json(); } catch { throw new Error("TRONGrid devolvió una respuesta no válida"); }
-        const height = Number(payload?.block_header?.raw_data?.number);
-        if (!Number.isSafeInteger(height) || height < 1) throw new Error("TRONGrid no devolvió una altura de bloque solidificado válida");
-        result.tron = { ...result.tron, ok: true, latestSolidifiedBlock: height };
-      } catch (error) {
-        result.tron.error = error instanceof Error ? error.message : "Error consultando TRONGrid";
-      }
-    }
-
     if (!bscUrl) result.bsc.error = "Falta BSC_RPC_URL en los secretos del proyecto de pruebas";
     else if (!config.bep20_address) result.bsc.error = "Falta la dirección receptora BEP20 en treasury_config";
     else {
@@ -143,25 +106,15 @@ Deno.serve(async (req: Request) => {
           rpc(endpoint.toString(), "eth_call", [{ to: TOKEN, data: "0x313ce567" }, "latest"]),
           rpc(endpoint.toString(), "eth_blockNumber")
         ]);
-        const symbol = decodeAbiString(String(symbolRaw));
-        const decimals = Number(BigInt(String(decimalsRaw)));
-        const block = Number(BigInt(String(blockRaw)));
+        const symbol = decodeAbiString(String(symbolRaw)), decimals = Number(BigInt(String(decimalsRaw))), block = Number(BigInt(String(blockRaw)));
         if (symbol.toUpperCase() !== "USDT" || decimals !== 18) throw new Error("El contrato BEP20 consultado no coincide con USDT de 18 decimales");
         if (!Number.isSafeInteger(block) || block < 1) throw new Error("BNB RPC no devolvió una altura de bloque válida");
         result.bsc = { ...result.bsc, ok: true, chainId: 56, token: "USDT", decimals, latestBlock: block };
-      } catch (error) {
-        result.bsc.error = error instanceof Error ? error.message : "Error consultando BNB Smart Chain";
-      }
+      } catch (error) { result.bsc.error = error instanceof Error ? error.message : "Error consultando BNB Smart Chain"; }
     }
-
-    const bothNetworksReady = Boolean(result.tron.ok && result.bsc.ok);
-    return reply({
-      ok: true,
-      diagnostics: result,
-      bothNetworksReady,
-      intakeEnabled: result.depositsCurrentlyEnabled,
-      note: "Diagnóstico de solo lectura. No modifica controles, no acredita saldos y no mueve fondos."
-    }, 200, origin);
+    return reply({ ok: true, diagnostics: result, networkReady: Boolean(result.bsc.ok),
+      intakeEnabled: result.depositsCurrentlyEnabled, withdrawalIntakeEnabled: result.withdrawalsCurrentlyEnabled,
+      note: "Diagnóstico BEP20 de solo lectura. No modifica controles, no acredita saldos y no mueve fondos." }, 200, origin);
   } catch {
     return reply({ error: "Error interno durante el diagnóstico; consulta los registros del servidor" }, 500, origin);
   }
