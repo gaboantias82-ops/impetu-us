@@ -34,12 +34,37 @@ Deno.serve(async (req) => {
     if (!body || typeof body !== "object" || Array.isArray(body)) return reply({ error: "Solicitud no válida" }, 400);
     const action = typeof body.action === "string" ? body.action : "";
 
-    const adminActions = ["deposit_queue", "deposit_verify", "deposit_review", "payout_queue", "payout_review", "treasury_summary"];
+    const adminActions = ["deposit_queue", "deposit_verify", "deposit_review", "payout_queue", "payout_review", "treasury_summary", "treasury_set_intake"];
     if (adminActions.includes(action)) {
       const { data: adminRow, error: adminLookupError } = await db.from("admin_users").select("role,is_active")
         .eq("user_id", auth.user.id).maybeSingle();
       if (adminLookupError || !adminRow?.is_active || !["super_admin", "admin", "finance"].includes(adminRow.role)) {
         return reply({ error: "Solo tesorería autorizada puede acceder." }, 403);
+      }
+      if (action === "treasury_set_intake") {
+        // Only the active primary admin may change intake kill switches.
+        if (adminRow.role !== "super_admin" && adminRow.role !== "admin") {
+          return reply({ error: "Solo el administrador principal puede cambiar estos controles." }, 403);
+        }
+        const kind = body.kind;
+        const enabled = body.enabled;
+        if (!["deposits", "withdrawals"].includes(kind) || typeof enabled !== "boolean") {
+          return reply({ error: "Control o estado no válido." }, 400);
+        }
+        const column = kind === "deposits" ? "deposit_intake_enabled" : "withdrawal_intake_enabled";
+        const patch = kind === "deposits"
+          ? { deposit_intake_enabled: enabled, updated_at: new Date().toISOString() }
+          : { withdrawal_intake_enabled: enabled, updated_at: new Date().toISOString() };
+        const { data: updated, error: updateError } = await db.from("treasury_config")
+          .update(patch).eq("id", true)
+          .select("deposit_intake_enabled,withdrawal_intake_enabled,auto_credit_enabled").single();
+        if (updateError || !updated) return reply({ error: "No se pudo actualizar el control de tesorería." }, 500);
+        return reply({ ok: true, data: {
+          depositIntakeEnabled: updated.deposit_intake_enabled,
+          withdrawalIntakeEnabled: updated.withdrawal_intake_enabled,
+          autoCreditEnabled: updated.auto_credit_enabled,
+          changed: kind, enabled
+        } });
       }
       if (action === "treasury_summary") {
         const [pending, payouts, wallets, cfg] = await Promise.all([
