@@ -56,6 +56,13 @@ if (!appSource.includes("window.IMPETU_API(action,payload,requestId())")) {
 }
 if (!process.exitCode) pass("Las operaciones sociales envían identificadores idempotentes");
 
+const gameApiSource = read("supabase/functions/game-api/index.ts");
+if (appSource.includes('data-mk-tab="subastas"') || appSource.includes("loadMarketAuctions") ||
+    /auction_feed|auction_list|auction_bid|startsWith\\(\\s*["\']auction_/.test(gameApiSource)) {
+  fail("La sala de subastas debe permanecer retirada de la interfaz y de la API pública del juego");
+}
+if (!process.exitCode) pass("La sala de subastas permanece retirada del juego");
+
 
 const config = read("supabase-config.js");
 if (!config.includes('environment: "production"') || !config.includes('environment: "staging"')) {
