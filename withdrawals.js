@@ -69,8 +69,6 @@
   const load = async () => {
     if (!ready || loadBusy) return;
     loadBusy = true;
-    const historyRefreshButton=$("payoutHistoryRefresh");
-    if(historyRefreshButton){historyRefreshButton.disabled=true;historyRefreshButton.textContent="ACTUALIZANDO…";}
     try {
       const [info,balance,history,deposits] = await Promise.all([
         api("deposit_info"),api("payout_balance"),api("payout_history"),api("deposit_history")
@@ -109,9 +107,8 @@
         host.append(item);
       }
     } catch(error) { setText("payoutFormMessage",error.message); }
-    finally { loadBusy = false; if(historyRefreshButton){historyRefreshButton.disabled=false;historyRefreshButton.textContent="ACTUALIZAR HISTORIAL";} }
+    finally { loadBusy = false; }
   };
-  $("payoutHistoryRefresh")?.addEventListener("click",()=>{if(!loadBusy){setText("payoutFormMessage","Actualizando historial de retiros…");load();}});
   $("purchaseAmountUSDT")?.addEventListener("input",updatePurchaseQuote);
   $("purchaseSubmitButton")?.addEventListener("click",async()=>{
     const amount=Number($("purchaseAmountUSDT").value);
@@ -168,6 +165,10 @@
     if (ready || !accountReady || !withdrawalsOpened) return;
     ready = true;
     load();
+    // Mantiene el historial sincronizado sin botón manual; evita llamadas en segundo plano.
+    window.setInterval(() => {
+      if (ready && !document.hidden && withdrawalsOpened && !loadBusy) load();
+    }, 60000);
   };
   window.addEventListener("impetu:account-ready", () => { accountReady = true; init(); });
   window.addEventListener("impetu:withdrawals-open", () => { withdrawalsOpened = true; init(); });
