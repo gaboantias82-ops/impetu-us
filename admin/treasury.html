@@ -20,7 +20,7 @@ button{cursor:pointer;background:var(--gold);color:#17120a;font-weight:750;borde
 </style>
 </head>
 <body><main>
-<header class="top"><div><div class="brand">ÍMPETU US · CONTROL FINANCIERO</div><h1>Tesorería privada</h1><p>Depósitos USDT y retiros con liquidación manual · TRON y BNB Smart Chain</p></div><button id="logout" class="secondary hidden">Cerrar sesión</button></header>
+<header class="top"><div><div class="brand">ÍMPETU US · CONTROL FINANCIERO</div><h1>Tesorería privada</h1><p>Depósitos USDT y retiros con liquidación manual · BNB Smart Chain (BEP20)</p></div><button id="logout" class="secondary hidden">Cerrar sesión</button></header>
 <div class="notice">Panel restringido. La aprobación vuelve a verificar el TXID directamente en blockchain. Ningún dato de verificación enviado por el navegador se considera prueba.</div>
 <section id="login" class="panel login"><h2>Acceso administrativo</h2><p>Inicia sesión con una cuenta autorizada en la tabla de administradores.</p><form id="loginForm"><label>Correo<input id="email" type="email" autocomplete="username" required></label><label>Contraseña<input id="password" type="password" autocomplete="current-password" required></label><button type="submit">Entrar a tesorería</button></form><div id="loginMsg" class="msg"></div></section>
 <section id="dashboard" class="hidden">
@@ -36,5 +36,5 @@ button{cursor:pointer;background:var(--gold);color:#17120a;font-weight:750;borde
 <section class="panel" style="margin-top:16px"><div class="top"><div><h2>Retiros en seguimiento</h2><p>El desbloqueo se valida en blockchain. Aprobar no envía fondos: realiza la transferencia manualmente y registra su TXID aquí.</p></div></div><div id="payoutQueue"><p>Cargando…</p></div></section>
 </section>
 </main>
-<script src="../supabase-config.js"></script><script type="module" src="./treasury.js?v=treasury-controls-20261216-1"></script>
+<script src="../supabase-config.js"></script><script type="module" src="./treasury.js?v=treasury-controls-20261216-bep20-1"></script>
 </body></html>
