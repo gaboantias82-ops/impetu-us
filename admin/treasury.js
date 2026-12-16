@@ -28,7 +28,7 @@ async function load(){
   $("toggleWithdrawalIntake").textContent=summary.data.withdrawalIntakeEnabled?"Desactivar retiros":"Activar retiros";
   $("toggleDepositIntake").classList.toggle("danger",summary.data.depositIntakeEnabled);
   $("toggleWithdrawalIntake").classList.toggle("danger",summary.data.withdrawalIntakeEnabled);
-  $("networkConfig").innerHTML=`<div class="rowitem"><div><strong>TRON · TRC20</strong><div class="mono">${escapeHtml(summary.data.trc20Address)}</div></div><small>Mínimo ${summary.data.minTrc20Confirmations} confirmaciones</small></div><div class="rowitem"><div><strong>BNB Smart Chain · BEP20</strong><div class="mono">${escapeHtml(summary.data.bep20Address)}</div></div><small>Mínimo ${summary.data.minBep20Confirmations} confirmaciones</small></div>`;
+  $("networkConfig").innerHTML=`<div class="rowitem"><div><strong>BNB Smart Chain · BEP20</strong><div class="mono">${escapeHtml(summary.data.bep20Address)}</div></div><small>Mínimo ${summary.data.minBep20Confirmations} confirmaciones</small></div>`;
   const host=$("queue"); host.replaceChildren();
   if(!queue.data.length){host.innerHTML="<p>No hay depósitos pendientes.</p>";}
   for(const d of queue.data){
@@ -108,7 +108,7 @@ $("toggleDepositIntake").onclick=()=>changeIntake("deposits", $("depositIntakeSt
 $("toggleWithdrawalIntake").onclick=()=>changeIntake("withdrawals", $("withdrawalIntakeState").textContent==="HABILITADOS");
 $("runDiagnostics").onclick=async()=>{
  if(busy)return;
- if(!confirm("Se consultarán TRONGrid y BNB Smart Chain. Esta prueba NO habilita depósitos ni retiros y NO mueve fondos. ¿Continuar?"))return;
+ if(!confirm("Se consultará BNB Smart Chain (BEP20). Esta prueba NO habilita depósitos ni retiros y NO mueve fondos. ¿Continuar?"))return;
  busy=true;setMessage("diagnosticMsg","Comprobando conexiones y configuración…");$("runDiagnostics").disabled=true;
  try{
   const {data,error}=await supabase.functions.invoke("treasury-diagnostics",{body:{action:"diagnose"}});
@@ -123,9 +123,8 @@ $("runDiagnostics").onclick=async()=>{
    return name+": "+state+"\n"+credential+" · "+address+"\n"+reason;
   };
   setMessage("diagnosticMsg",
-   line("TRONGrid",d.tron,"Clave API",d.tron?.keyConfigured)+"\n\n"+
-   line("BNB Smart Chain",d.bsc,"Endpoint RPC",d.bsc?.rpcConfigured)+"\n\n"+
-   (data.bothNetworksReady?"Ambas redes respondieron correctamente.":"No se habilitará la recepción: ambas redes deben superar las comprobaciones.")+"\n"+
+   line("BNB Smart Chain · BEP20",d.bsc,"Endpoint RPC",d.bsc?.rpcConfigured)+"\n\n"+
+   (d.bsc?.ok?"BEP20 respondió correctamente.":"BEP20 no superó la comprobación.")+"\n"+
    (data.intakeEnabled?"Recepción: HABILITADA":"Recepción: DESACTIVADA")+
    "\nDiagnóstico de solo lectura: no modifica controles ni mueve fondos.");
   busy=false;await load();
