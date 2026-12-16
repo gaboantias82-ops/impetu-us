@@ -482,7 +482,7 @@
     if(!serverReady||!window.IMPETU_API){notify("Abre Ímpetu US desde Telegram para conectar tu cuenta.");return null;}
     if(communityBusy){notify("Espera a que termine la operación.");return null;}
     communityBusy=true;
-    try{return await window.IMPETU_API(action,payload);}
+    try{return await window.IMPETU_API(action,payload,requestId());}
     catch(error){notify(error.message||"No se pudo completar la operación.");return null;}
     finally{communityBusy=false;}
   }
