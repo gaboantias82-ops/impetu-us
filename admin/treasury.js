@@ -22,6 +22,12 @@ async function load(){
   $("available").textContent=money(summary.data.playerAvailableUsdt);
   $("pendingBalance").textContent=money(summary.data.playerPendingUsdt);
   $("safetyStatus").textContent="Recepción de depósitos: "+(summary.data.depositIntakeEnabled?"HABILITADA":"DESACTIVADA")+" · Auto-crédito: "+(summary.data.autoCreditEnabled?"HABILITADO":"DESACTIVADO");
+  $("depositIntakeState").textContent=summary.data.depositIntakeEnabled?"HABILITADOS":"DESACTIVADOS";
+  $("withdrawalIntakeState").textContent=summary.data.withdrawalIntakeEnabled?"HABILITADOS":"DESACTIVADOS";
+  $("toggleDepositIntake").textContent=summary.data.depositIntakeEnabled?"Desactivar depósitos":"Activar depósitos";
+  $("toggleWithdrawalIntake").textContent=summary.data.withdrawalIntakeEnabled?"Desactivar retiros":"Activar retiros";
+  $("toggleDepositIntake").classList.toggle("danger",summary.data.depositIntakeEnabled);
+  $("toggleWithdrawalIntake").classList.toggle("danger",summary.data.withdrawalIntakeEnabled);
   $("networkConfig").innerHTML=`<div class="rowitem"><div><strong>TRON · TRC20</strong><div class="mono">${escapeHtml(summary.data.trc20Address)}</div></div><small>Mínimo ${summary.data.minTrc20Confirmations} confirmaciones</small></div><div class="rowitem"><div><strong>BNB Smart Chain · BEP20</strong><div class="mono">${escapeHtml(summary.data.bep20Address)}</div></div><small>Mínimo ${summary.data.minBep20Confirmations} confirmaciones</small></div>`;
   const host=$("queue"); host.replaceChildren();
   if(!queue.data.length){host.innerHTML="<p>No hay depósitos pendientes.</p>";}
@@ -85,6 +91,21 @@ function escapeHtml(s){return s.replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;","
 $("loginForm").addEventListener("submit",async e=>{e.preventDefault();setMessage("loginMsg","Validando acceso…");const {error}=await supabase.auth.signInWithPassword({email:$("email").value,password:$("password").value});if(error){setMessage("loginMsg",error.message);return}try{await call("treasury_summary");showDashboard();await load()}catch(err){await supabase.auth.signOut();setMessage("loginMsg",err.message)}});
 $("logout").onclick=async()=>{await supabase.auth.signOut();showLogin()};
 $("refresh").onclick=load;
+async function changeIntake(kind, current){
+ const label=kind==="deposits"?"depósitos":"retiros";
+ const enabled=!current;
+ if(!confirm((enabled?"¿Habilitar":"¿Desactivar")+" la recepción de "+label+"? "+(enabled?"Esto permitirá registrar nuevas solicitudes.":"Esto impedirá nuevas solicitudes.")+" No procesa ni cancela operaciones existentes."))return;
+ $("toggleDepositIntake").disabled=true;$("toggleWithdrawalIntake").disabled=true;
+ setMessage("intakeControlMsg","Actualizando control independiente de "+label+"…");
+ try{
+  await call("treasury_set_intake",{kind,enabled});
+  setMessage("intakeControlMsg","Control de "+label+" actualizado correctamente.");
+  await load();
+ }catch(error){setMessage("intakeControlMsg",error.message)}
+ finally{$("toggleDepositIntake").disabled=false;$("toggleWithdrawalIntake").disabled=false}
+}
+$("toggleDepositIntake").onclick=()=>changeIntake("deposits", $("depositIntakeState").textContent==="HABILITADOS");
+$("toggleWithdrawalIntake").onclick=()=>changeIntake("withdrawals", $("withdrawalIntakeState").textContent==="HABILITADOS");
 $("runDiagnostics").onclick=async()=>{
  if(busy)return;
  if(!confirm("Se consultarán TRONGrid y BNB Smart Chain. Esta prueba NO habilita depósitos ni retiros y NO mueve fondos. ¿Continuar?"))return;
