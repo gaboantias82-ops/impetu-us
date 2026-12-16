@@ -131,7 +131,7 @@
   $("payoutCreateButton")?.addEventListener("click",async()=>{
     const calc=calculation();
     if (!calc) return;
-    const network=$("payoutNetwork").value;
+    const network="BEP20";
     const destinationAddress=$("payoutDestination").value.trim();
     if (!destinationAddress) {setText("payoutFormMessage","Introduce la dirección de tu billetera.");return;}
     if (calc.raw>availableUS) {setText("payoutFormMessage","Tu saldo disponible no cubre el importe bruto.");return;}
