@@ -39,6 +39,13 @@ if (!html.includes("RECARGAS ADICIONALES · EN PREPARACIÓN")) {
   fail("El Centro de Energía debe distinguir regeneración gratuita y recargas pagadas pendientes");
 }
 if (!process.exitCode) pass("El Centro de Energía refleja el modelo híbrido sin activar cobros");
+if (html.includes("<strong>US · saldo interno</strong>") || html.includes("Se utiliza para inversiones, mejoras y progreso dentro de ÍMPETU US.")) {
+  fail("La moneda US no debe describirse como saldo exclusivamente interno");
+}
+if (!html.includes("<strong>US · saldo ÍMPETU</strong>")) {
+  fail("La economía debe identificar US como la unidad de cuenta ÍMPETU");
+}
+if (!process.exitCode) pass("La descripción de US conserva la conversión elegible");
 const localScripts = [...html.matchAll(/<script\b[^>]*\bsrc=["']([^"']+)["'][^>]*>/gi)]
   .map((match) => match[1])
   .filter((src) => !/^(https?:)?\/\//i.test(src) && !src.startsWith("data:"));
