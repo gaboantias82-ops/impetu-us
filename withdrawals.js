@@ -6,6 +6,7 @@
   let activePayout = null;
   let availableUS = 0;
   let ready = false;
+  let loadBusy = false;
   const money = (value) => Number(value || 0).toLocaleString("en-US",{minimumFractionDigits:2,maximumFractionDigits:8});
   const escapeHtml = (value) => String(value ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
   const setText = (id, value) => { const node=$(id); if(node) node.textContent=value || ""; };
@@ -67,7 +68,8 @@
     return p.status;
   };
   const load = async () => {
-    if (!ready) return;
+    if (!ready || loadBusy) return;
+    loadBusy = true;
     try {
       const [info,balance,history,deposits] = await Promise.all([
         api("deposit_info"),api("payout_balance"),api("payout_history"),api("deposit_history")
@@ -106,6 +108,7 @@
         host.append(item);
       }
     } catch(error) { setText("payoutFormMessage",error.message); }
+    finally { loadBusy = false; }
   };
   $("purchaseAmountUSDT")?.addEventListener("input",updatePurchaseQuote);
   $("purchaseSubmitButton")?.addEventListener("click",async()=>{
