@@ -141,6 +141,7 @@
     notify(messages[action] || "Sección en preparación.");
   }
   document.querySelectorAll("[data-action]").forEach(button => button.addEventListener("click",()=>navigate(button.dataset.action)));
+  byId("energyPackPreviewButton")?.addEventListener("click",()=>{const preview=byId("energyPackPreview"),button=byId("energyPackPreviewButton");if(!preview||!button)return;preview.hidden=!preview.hidden;button.setAttribute("aria-expanded",String(!preview.hidden));notify(preview.hidden?"Vista previa cerrada.":"Paquete de 100 puntos por 1 USDT. Modo de prueba: no se ha cobrado nada.");});
   // Acceso al perfil conectado temprano para que no dependa de inicializaciones posteriores.
   byId("profileButton")?.addEventListener("click",()=>navigate("perfil"));
   // Simulador local de trabajo: los valores no tienen valor monetario ni se envían al servidor.
