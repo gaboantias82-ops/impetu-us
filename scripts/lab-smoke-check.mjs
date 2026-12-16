@@ -58,7 +58,8 @@ if (!process.exitCode) pass("Las operaciones sociales envían identificadores id
 
 const gameApiSource = read("supabase/functions/game-api/index.ts");
 if (appSource.includes('data-mk-tab="subastas"') || appSource.includes("loadMarketAuctions") ||
-    /auction_feed|auction_list|auction_bid|startsWith\\(\\s*["\']auction_/.test(gameApiSource)) {
+    gameApiSource.includes('"auction_feed"') || gameApiSource.includes('"auction_list"') ||
+    gameApiSource.includes('"auction_bid"') || gameApiSource.includes('startsWith("auction_")')) {
   fail("La sala de subastas debe permanecer retirada de la interfaz y de la API pública del juego");
 }
 if (!process.exitCode) pass("La sala de subastas permanece retirada del juego");
