@@ -24,19 +24,21 @@ if (process.exitCode) process.exit(1);
 pass("Archivos principales presentes");
 
 const html = read("index.html");
-if (!html.includes("style.css?v=20261216-impetu03725")) {
+const appSource = read("app.js");
+const css = read("style.css");
+if (!html.includes("style.css?v=20261216-impetu03727")) {
   fail("La hoja de estilos debe usar la clave de caché del checkpoint vigente");
 }
 if (!process.exitCode) pass("La hoja de estilos usa la clave de caché vigente");
-if (!html.includes("app.js?v=20261216-impetu03726")) {
+if (!html.includes("app.js?v=20261216-impetu03727")) {
   fail("El bundle principal debe usar la clave de caché del checkpoint vigente");
 }
 if (!process.exitCode) pass("El bundle principal usa la clave de caché vigente");
 if (html.includes("sin compras ni recargas") || html.includes("<b>Sin recargas</b>")) {
   fail("El Centro de Energía no debe descartar el modelo híbrido de recargas");
 }
-if (!html.includes("RECARGAS ADICIONALES · EN PREPARACIÓN")) {
-  fail("El Centro de Energía debe distinguir regeneración gratuita y recargas pagadas pendientes");
+if (!html.includes("REGENERACIÓN GRATUITA + RECARGA PREMIUM")) {
+  fail("El Centro de Energía debe distinguir regeneración gratuita y el nuevo paquete premium");
 }
 if (!process.exitCode) pass("El Centro de Energía refleja el modelo híbrido sin activar cobros");
 if (!html.includes('id="energyPackPreviewButton"') || !html.includes("+100") || !html.includes("1 USDT") ||
@@ -74,7 +76,6 @@ for (const href of localStyles) {
 }
 if (!process.exitCode) pass("Referencias locales de scripts y estilos válidas");
 
-const appSource = read("app.js");
 if (!appSource.includes('document.querySelector(".profile-entry-avatar")') ||
     appSource.includes('document.querySelector(".avatar")')) {
   fail("La inicial del perfil debe actualizar el elemento vigente del encabezado");
