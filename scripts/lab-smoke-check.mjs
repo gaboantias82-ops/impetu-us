@@ -24,6 +24,10 @@ if (process.exitCode) process.exit(1);
 pass("Archivos principales presentes");
 
 const html = read("index.html");
+if (!html.includes("style.css?v=20261216-impetu03725")) {
+  fail("La hoja de estilos debe usar la clave de caché del checkpoint vigente");
+}
+if (!process.exitCode) pass("La hoja de estilos usa la clave de caché vigente");
 const localScripts = [...html.matchAll(/<script\b[^>]*\bsrc=["']([^"']+)["'][^>]*>/gi)]
   .map((match) => match[1])
   .filter((src) => !/^(https?:)?\/\//i.test(src) && !src.startsWith("data:"));
