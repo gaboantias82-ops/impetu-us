@@ -37,7 +37,7 @@ Deno.serve(async (req) => {
     const submittedPayload = body?.payload && typeof body.payload === "object" && !Array.isArray(body.payload) ? body.payload : {};
     // Progress is written only by trusted game RPCs; browser save_progress cannot overwrite XP, streaks, badges or history.
     const payload = action === "save_progress" ? {} : submittedPayload;
-    const requestId = action === "load" || action === "save_progress" || action === "auction_feed" ? null : body?.requestId;
+    const requestId = new Set(["load", "save_progress", "auction_feed", "profile_summary", "social_dashboard", "leaderboard", "empire_status"]).has(action) ? null : body?.requestId;
     if (action === "market_buy" && /^(chest_|key_)/.test(String(payload?.id || ""))) return json({ error: "Los cofres y las llaves fueron retirados del juego." }, 400);
     if (requestId !== null && (typeof requestId !== "string" || requestId.length > 100)) {
       return json({ error: "Identificador de operación no válido." }, 400);
@@ -47,6 +47,27 @@ Deno.serve(async (req) => {
     const { data: player, error: playerError } = await admin
       .from("players").select("id,status,telegram_id,username,display_name,created_at").eq("auth_user_id", userData.user.id).maybeSingle();
     if (playerError || !player || player.status !== "active") return json({ error: "No se encontró una cuenta de jugador activa." }, 403);
+
+    const readOnlyActions = new Set(["load", "save_progress", "auction_feed", "profile_summary", "social_dashboard", "leaderboard", "empire_status"]);
+    const rateBuckets = [
+      { key: `game:all:${player.id}`, max: 180, seconds: 300 },
+      ...(!readOnlyActions.has(action) ? [{ key: `game:write:${player.id}`, max: 60, seconds: 300 }] : []),
+    ];
+    for (const bucket of rateBuckets) {
+      const { data: limitRows, error: limitError } = await admin.rpc("impetu_check_rate_limit", {
+        p_bucket_key: bucket.key,
+        p_max_requests: bucket.max,
+        p_window_seconds: bucket.seconds,
+      });
+      if (limitError) return json({ error: "No se pudo validar el límite de solicitudes. Inténtalo nuevamente." }, 503);
+      const limit = Array.isArray(limitRows) ? limitRows[0] : limitRows;
+      if (!limit?.allowed) {
+        return new Response(JSON.stringify({ error: "Has realizado demasiadas solicitudes. Espera un momento e inténtalo de nuevo." }), {
+          status: 429,
+          headers: { ...corsHeaders, "Content-Type": "application/json", "Retry-After": String(limit?.retry_after_seconds || 60), "Cache-Control": "no-store" },
+        });
+      }
+    }
 
     if (action === "profile_summary") {
       const [walletResult, stateResult, workResult, missionResult, expertResult] = await Promise.all([
@@ -115,7 +136,7 @@ Deno.serve(async (req) => {
     }
 
     const { data, error } = socialActions.has(action)
-      ? await admin.rpc("impetu_social_action", { p_player_id: player.id, p_action: action, p_payload: payload })
+      ? await admin.rpc("impetu_social_action", { p_player_id: player.id, p_action: action, p_payload: payload, p_request_id: requestId })
       : action.startsWith("empire_")
         ? await admin.rpc("impetu_empire_operation", { p_player_id: player.id, p_action: action, p_payload: payload, p_request_id: requestId })
         : action.startsWith("auction_")
