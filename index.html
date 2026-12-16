@@ -15,7 +15,7 @@
   <script src="supabase-config.js?v=20261212-envroute1"></script>
   <script defer src="app.js?v=20261216-impetu0379"></script>
   <script defer src="telegram-auth.js?v=20261212-audit1"></script>
-<script defer src="withdrawals.js?v=20261216-impetu0379"></script>
+<script defer src="withdrawals.js?v=20261216-impetu0379-history1"></script>
 </head>
 <body>
  <div class="impetu-splash" aria-hidden="true"><div class="impetu-splash-lockup"><img src="assets/impetu-loading-emblem.svg" width="84" height="84" alt="" fetchpriority="high"><strong>ÍMPETU <b>US</b></strong><small>CONSTRUYE TU IMPERIO</small><span class="impetu-splash-line"></span></div></div>
@@ -374,7 +374,7 @@
             <button type="button" id="payoutVerifyUnlockButton">Verificar TXID en blockchain</button>
             <p id="payoutUnlockMessage" class="missions-footnote" aria-live="polite"></p>
           </div>
-          <div><strong>HISTORIAL DE RETIROS</strong><div id="payoutPlayerHistory" class="missions-footnote">Inicia sesión desde Telegram para consultar tus solicitudes.</div></div>
+          <div><div class="section-heading"><strong>HISTORIAL DE RETIROS</strong><button type="button" class="secondary" id="payoutHistoryRefresh">ACTUALIZAR HISTORIAL</button></div><div id="payoutPlayerHistory" class="missions-footnote" aria-live="polite">Inicia sesión desde Telegram para consultar tus solicitudes.</div></div>
         </section>
         <p class="missions-footnote">El importe bruto queda reservado de tu saldo US al crear la solicitud, antes de pagar el desbloqueo. La verificación en blockchain confirma únicamente el pago adicional del 10 % y no vuelve a descontar saldo US. La aprobación administrativa no transfiere fondos: los pagos se realizan manualmente y se registran con TXID.</p>
                 <button class="back-home" data-action="inicio">← VOLVER AL INICIO</button>
