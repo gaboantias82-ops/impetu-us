@@ -32,6 +32,13 @@ if (!html.includes("app.js?v=20261216-impetu03726")) {
   fail("El bundle principal debe usar la clave de caché del checkpoint vigente");
 }
 if (!process.exitCode) pass("El bundle principal usa la clave de caché vigente");
+if (html.includes("sin compras ni recargas") || html.includes("<b>Sin recargas</b>")) {
+  fail("El Centro de Energía no debe descartar el modelo híbrido de recargas");
+}
+if (!html.includes("RECARGAS ADICIONALES · EN PREPARACIÓN")) {
+  fail("El Centro de Energía debe distinguir regeneración gratuita y recargas pagadas pendientes");
+}
+if (!process.exitCode) pass("El Centro de Energía refleja el modelo híbrido sin activar cobros");
 const localScripts = [...html.matchAll(/<script\b[^>]*\bsrc=["']([^"']+)["'][^>]*>/gi)]
   .map((match) => match[1])
   .filter((src) => !/^(https?:)?\/\//i.test(src) && !src.startsWith("data:"));
