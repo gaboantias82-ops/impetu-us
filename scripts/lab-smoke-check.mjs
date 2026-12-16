@@ -26,8 +26,6 @@ pass("Archivos principales presentes");
 const html = read("index.html");
 const appSource = read("app.js");
 const css = read("style.css");
-const appSource = read("app.js");
-const css = read("style.css");
 if (!html.includes("style.css?v=20261216-impetu03727")) {
   fail("La hoja de estilos debe usar la clave de caché del checkpoint vigente");
 }
