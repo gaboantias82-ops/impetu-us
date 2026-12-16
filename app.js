@@ -3,7 +3,7 @@
   const tg = window.Telegram && window.Telegram.WebApp;
   const requestId = () => window.crypto?.randomUUID?.() || ("impetu-" + Date.now() + "-" + Math.random().toString(36).slice(2));
   if (tg) {
-    tg.ready(); tg.expand();
+    tg.ready();
     try {
       const user = tg.initDataUnsafe && tg.initDataUnsafe.user;
       if (user) {
@@ -121,8 +121,8 @@
     if(action==="perfil"){renderProfile();refreshProfile(true);}
     if(action==="perfil") completeOnboardingStep("profile");
     if(action==="mercado") completeOnboardingStep("market");
-    if(view) view.scrollIntoView({behavior:"smooth",block:"start"});
-    else if(action==="inicio") window.scrollTo({top:0,behavior:"smooth"});
+    if(view && !tg) view.scrollIntoView({behavior:"auto",block:"start"});
+    else if(action==="inicio" && !tg) window.scrollTo({top:0,behavior:"auto"});
     const messages={
       inicio:"Estás en Inicio.",
       trabajar:"Centro de Trabajo.",
@@ -422,7 +422,7 @@
     '<section class="mk-panel mk-feature-panel"><div class="mk-section-head"><div><small>ACTIVIDAD COMERCIAL</small><h3>Ranking de comerciantes</h3></div><span>PERFIL LOCAL</span></div><div class="mk-rank-row"><span>♛</span><div><b>Tu perfil · Comerciante Ímpetu</b><small>'+marketCount()+' artículos en colección · '+sold+' ventas simuladas</small></div><strong>'+((marketCount()*10)+(sold*25))+' pts</strong></div><p class="mk-odds">Este marcador solo refleja tu actividad en este navegador. La clasificación entre jugadores se activará al conectar cuentas y servidor.</p></section>';
   }
     if(marketTab==="tienda")root.insertAdjacentHTML("beforeend",marketExtrasHtml());
-    root.querySelectorAll("[data-mk-tab]").forEach(b=>b.addEventListener("click",()=>{marketTab=b.dataset.mkTab;marketRender();if(marketTab==="evolucion"){const workshop=root.querySelector(".mk-evolution-grid");if(workshop)workshop.scrollIntoView({behavior:"smooth",block:"start"});}}));
+    root.querySelectorAll("[data-mk-tab]").forEach(b=>b.addEventListener("click",()=>{marketTab=b.dataset.mkTab;marketRender();if(marketTab==="evolucion"){const workshop=root.querySelector(".mk-evolution-grid");if(workshop && !tg)workshop.scrollIntoView({behavior:"auto",block:"start"});}}));
     root.querySelectorAll("[data-mk-filter]").forEach(b=>b.addEventListener("click",()=>{marketFilter=b.dataset.mkFilter;marketRender();}));
     root.querySelectorAll("[data-mk-buy]").forEach(b=>b.addEventListener("click",async()=>{const item=marketItem(b.dataset.mkBuy);if(!item)return;const result=await runEconomyAction("market_buy",{id:item.id});if(result){marketRender();notify(item.name+" comprado y guardado en tu cuenta.");}}));
     root.querySelectorAll("[data-mk-list]").forEach(b=>b.addEventListener("click",()=>navigate("comunidad")));
@@ -614,7 +614,7 @@
     const energyPanel=workView?.querySelector(".work-status");
     if(energyPanel&&energyPanel.previousElementSibling!==preview)energyPanel.before(preview);
     renderDemo();
-    preview.scrollIntoView({behavior:"smooth",block:"start"});
+    if(!tg)preview.scrollIntoView({behavior:"auto",block:"start"});
   }
   document.querySelectorAll("[data-work]").forEach(button=>button.addEventListener("click",()=>selectJob(button.dataset.work)));
   byId("workTaskPicker")?.addEventListener("click",event=>{
@@ -794,7 +794,7 @@
     syncDaily();gameErrors=0;gameCombo=0;gameBestCombo=0;if(byId("arcadeCombo"))byId("arcadeCombo").textContent="COMBO x0";gameStartedAt=Date.now();running=true;const level=Math.floor((demo.xp||0)/100)+1;remaining=Math.max(12,gameTimers[gameMode]-Math.min(8,level-1));initGame();
     byId("arcadeMessage").textContent="¡A JUGAR! COMPLETA EL OBJETIVO";
     renderDemo();
-    byId("workPreview")?.scrollIntoView({behavior:"smooth",block:"start"});
+    if(!tg)byId("workPreview")?.scrollIntoView({behavior:"auto",block:"start"});
     workInterval=setInterval(()=>{
       remaining--;byId("arcadeTimer").textContent=String(remaining);
       if(remaining<=0)finishArcade(false);
@@ -891,7 +891,7 @@
     handleEmpireAction(button.dataset.empireAction,button.dataset.empireId);
   });
 
-  byId("empireCity")?.addEventListener("click",event=>{const btn=event.target.closest("[data-city-business]");if(!btn)return;const id=btn.dataset.cityBusiness;const card=byId("businessGrid")?.querySelector('[data-empire-card="'+id+'"]');if(card){card.scrollIntoView({behavior:"smooth",block:"center"});card.classList.add("city-highlight");setTimeout(()=>card.classList.remove("city-highlight"),1400);}});
+  byId("empireCity")?.addEventListener("click",event=>{const btn=event.target.closest("[data-city-business]");if(!btn)return;const id=btn.dataset.cityBusiness;const card=byId("businessGrid")?.querySelector('[data-empire-card="'+id+'"]');if(card){if(!tg)card.scrollIntoView({behavior:"auto",block:"center"});card.classList.add("city-highlight");setTimeout(()=>card.classList.remove("city-highlight"),1400);}});
   document.querySelectorAll("[data-special-buy]").forEach(button=>button.addEventListener("click",async()=>{const id=button.dataset.specialBuy,b=specialCatalog[id];if(!b||demo.specialOwned[id])return;const result=await runEconomyAction("special_buy",{id});if(result)notify("¡"+b.name+" ya forma parte de tu ciudad!");}));
   byId("allianceCreate")?.addEventListener("click",()=>navigate("comunidad"));
 
