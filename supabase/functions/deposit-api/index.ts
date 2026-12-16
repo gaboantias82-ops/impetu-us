@@ -69,7 +69,7 @@ Deno.serve(async (req) => {
           db.from("deposit_requests").select("id", { count: "exact", head: true }).eq("status", "pending"),
           db.from("cash_payout_requests").select("id", { count: "exact", head: true }).or("status.in.(requested,under_review,approved,processing),and(status.eq.rejected,unlock_status.eq.verified,unlock_refund_status.eq.pending)"),
           db.from("cash_wallets").select("available_balance,pending_balance").eq("asset_code", "USDT"),
-          db.from("treasury_config").select("deposit_intake_enabled,withdrawal_intake_enabled,auto_credit_enabled,min_trc20_confirmations,min_bep20_confirmations,trc20_address,bep20_address").eq("id", true).single(),
+          db.from("treasury_config").select("deposit_intake_enabled,withdrawal_intake_enabled,auto_credit_enabled,min_bep20_confirmations,bep20_address").eq("id", true).single(),
         ]);
         if (pending.error || payouts.error || wallets.error || !cfg.data) return reply({ error: "No se pudo cargar el resumen de tesorería." }, 500);
         const available = (wallets.data || []).reduce((n, w) => n + Number(w.available_balance || 0), 0);
@@ -78,8 +78,7 @@ Deno.serve(async (req) => {
           pendingDeposits: pending.count || 0, openPayouts: payouts.count || 0,
           playerAvailableUsdt: available, playerPendingUsdt: pendingBalance,
           depositIntakeEnabled: cfg.data.deposit_intake_enabled, withdrawalIntakeEnabled: cfg.data.withdrawal_intake_enabled, autoCreditEnabled: cfg.data.auto_credit_enabled,
-          minTrc20Confirmations: cfg.data.min_trc20_confirmations, minBep20Confirmations: cfg.data.min_bep20_confirmations,
-          trc20Address: cfg.data.trc20_address, bep20Address: cfg.data.bep20_address,
+          minBep20Confirmations: cfg.data.min_bep20_confirmations, bep20Address: cfg.data.bep20_address,
         } });
       }
       if (action === "deposit_queue") {
@@ -103,11 +102,17 @@ Deno.serve(async (req) => {
         if (!isUuid(payoutId) || !["approve", "reject", "paid", "refund_unlock"].includes(payoutAction)) {
           return reply({ error: "Solicitud de operación de retiro no válida." }, 400);
         }
+        if (payoutAction !== "reject") {
+          const { data: payoutMeta, error: payoutMetaError } = await db.from("cash_payout_requests").select("network").eq("id", payoutId).maybeSingle();
+          if (payoutMetaError || !payoutMeta) return reply({ error: "Retiro no encontrado." }, 404);
+          if (payoutMeta.network !== "BEP20") return reply({ error: "Las operaciones nuevas de tesorería solo admiten BEP20. Puedes rechazar solicitudes históricas de TRC20, pero no aprobarlas ni pagarlas." }, 409);
+        }
         let transactionHash: string | null = null;
         if (payoutAction === "paid" || payoutAction === "refund_unlock") {
           const { data: payout, error: payoutError } = await db.from("cash_payout_requests")
             .select("network,status").eq("id", payoutId).maybeSingle();
           if (payoutError || !payout) return reply({ error: "Retiro no encontrado." }, 404);
+          if (payout.network !== "BEP20") return reply({ error: "Esta solicitud histórica usa una red retirada. No se puede registrar pago ni reembolso bajo TRC20." }, 409);
           const normalized = normalizeTxHash(typeof body.transactionHash === "string"
             ? body.transactionHash.replace(/^0x/i, "") : "");
           if (!normalized) return reply({ error: "TXID de pago manual no válido." }, 400);
@@ -146,15 +151,13 @@ Deno.serve(async (req) => {
         return reply({ ok: true, data });
       }
       if (action === "deposit_review" && body.approve !== true) return reply({ error: "Debes indicar aprobar o rechazar." }, 400);
+      if (deposit.network !== "BEP20") return reply({ error: "TRC20 ya no está admitida. Este registro histórico no puede verificarse ni acreditarse; puedes conservarlo en el historial o rechazarlo." }, 409);
       const { data: cfg, error: cfgError } = await db.from("treasury_config")
-        .select("trc20_address,bep20_address,min_trc20_confirmations,min_bep20_confirmations")
-        .eq("id", true).single();
+        .select("bep20_address,min_bep20_confirmations").eq("id", true).single();
       if (cfgError || !cfg) return reply({ error: "Configuración de tesorería no disponible." }, 503);
-      const network = deposit.network as "TRC20" | "BEP20";
-      const recipient = network === "TRC20" ? cfg.trc20_address : cfg.bep20_address;
-      const minConfirmations = network === "TRC20" ? cfg.min_trc20_confirmations : cfg.min_bep20_confirmations;
       const evidence = await verifyIncomingUsdt({
-        network, txHash: deposit.tx_hash, recipient, amount: String(deposit.amount_usdt), minConfirmations,
+        network: "BEP20", txHash: deposit.tx_hash, recipient: cfg.bep20_address,
+        amount: String(deposit.amount_usdt), minConfirmations: cfg.min_bep20_confirmations,
       });
       if (!evidence.verified) return reply({ ok: false, verified: false, reason: evidence.reason, evidence }, 422);
       if (action === "deposit_verify") return reply({ ok: true, verified: true, evidence });
@@ -210,15 +213,13 @@ Deno.serve(async (req) => {
       if (payout.status !== "under_review" || payout.unlock_status !== "pending") {
         return reply({ error: "Esta solicitud no está esperando el pago de desbloqueo." }, 409);
       }
+      if (payout.network !== "BEP20") return reply({ error: "Esta solicitud histórica usa TRC20, una red retirada. No se aceptan nuevos desbloqueos por esa red." }, 409);
       const { data: cfg, error: cfgError } = await db.from("treasury_config")
-        .select("trc20_address,bep20_address,min_trc20_confirmations,min_bep20_confirmations")
-        .eq("id", true).single();
+        .select("bep20_address,min_bep20_confirmations").eq("id", true).single();
       if (cfgError || !cfg) return reply({ error: "Configuración de tesorería no disponible." }, 503);
-      const recipient = payout.network === "TRC20" ? cfg.trc20_address : cfg.bep20_address;
-      const minConfirmations = payout.network === "TRC20" ? cfg.min_trc20_confirmations : cfg.min_bep20_confirmations;
       const evidence = await verifyIncomingUsdt({
-        network: payout.network as "TRC20" | "BEP20", txHash, recipient,
-        amount: String(payout.unlock_fee_usdt), minConfirmations,
+        network: "BEP20", txHash, recipient: cfg.bep20_address,
+        amount: String(payout.unlock_fee_usdt), minConfirmations: cfg.min_bep20_confirmations,
       });
       if (!evidence.verified) return reply({ ok: false, verified: false, reason: evidence.reason }, 422);
       const { data, error } = await db.rpc("impetu_confirm_payout_unlock", {
@@ -244,7 +245,7 @@ Deno.serve(async (req) => {
     }
     if (action === "deposit_info") {
       const { data: playerDepositConfig, error: playerDepositConfigError } = await db.from("treasury_config")
-        .select("asset_code,trc20_address,bep20_address,deposit_intake_enabled,withdrawal_intake_enabled,auto_credit_enabled,min_trc20_confirmations,min_bep20_confirmations")
+        .select("asset_code,bep20_address,deposit_intake_enabled,withdrawal_intake_enabled,auto_credit_enabled,min_bep20_confirmations")
         .eq("id", true).single();
       if (playerDepositConfigError || !playerDepositConfig) return reply({ error: "Configuración de tesorería no disponible" }, 503);
       return reply({ ok: true, data: {
