@@ -4,6 +4,7 @@ on:
   push:
     branches:
       - "lab/**"
+      - "hotfix/**"
   pull_request:
     branches:
       - main
