@@ -213,16 +213,17 @@ Deno.serve(async (req) => {
         return reply({ error: "Esta solicitud no está esperando el pago de desbloqueo." }, 409);
       }
       if (payout.network !== "BEP20") return reply({ error: "Esta solicitud histórica usa TRC20, una red retirada. No se aceptan nuevos desbloqueos por esa red." }, 409);
+      const normalizedTxHash = "0x" + txHash;
       const { data: cfg, error: cfgError } = await db.from("treasury_config")
         .select("bep20_address,min_bep20_confirmations").eq("id", true).single();
       if (cfgError || !cfg) return reply({ error: "Configuración de tesorería no disponible." }, 503);
       const evidence = await verifyIncomingUsdt({
-        network: "BEP20", txHash, recipient: cfg.bep20_address,
+        network: "BEP20", txHash: normalizedTxHash, recipient: cfg.bep20_address,
         amount: String(payout.unlock_fee_usdt), minConfirmations: cfg.min_bep20_confirmations,
       });
       if (!evidence.verified) return reply({ ok: false, verified: false, reason: evidence.reason }, 422);
       const { data, error } = await db.rpc("impetu_confirm_payout_unlock", {
-        p_player_id: player.id, p_payout_id: payoutId, p_tx_hash: txHash,
+        p_player_id: player.id, p_payout_id: payoutId, p_tx_hash: normalizedTxHash,
         p_confirmations: evidence.confirmations, p_verification_source: evidence.verificationSource,
         p_evidence: evidence,
       });
