@@ -108,6 +108,7 @@
   function navigate(action) {
     setWithdrawalsSwipeLock(action === "retiros");
     if (!Object.prototype.hasOwnProperty.call(views, action)) { notify("Esta sección aún no está disponible."); return; }
+    if (action !== "trabajar" && running) void finishArcade(false);
     homeItems.forEach(el => el.hidden = action !== "inicio");
     Object.entries(views).forEach(([key,view]) => { if(view) view.hidden = key !== action; });
     document.querySelectorAll(".nav-item").forEach(item => {
