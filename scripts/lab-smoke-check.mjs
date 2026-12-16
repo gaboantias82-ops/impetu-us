@@ -51,6 +51,11 @@ if (!appSource.includes('document.querySelector(".profile-entry-avatar")') ||
 }
 if (!process.exitCode) pass("El avatar del encabezado usa el selector vigente y tolera ausencia del nodo");
 
+if (!appSource.includes("window.IMPETU_API(action,payload,requestId())")) {
+  fail("Las operaciones sociales deben enviar un identificador idempotente al servidor");
+}
+if (!process.exitCode) pass("Las operaciones sociales envían identificadores idempotentes");
+
 
 const config = read("supabase-config.js");
 if (!config.includes('environment: "production"') || !config.includes('environment: "staging"')) {
