@@ -42,7 +42,6 @@ Deno.serve(async (req) => {
         return reply({ error: "Solo tesorería autorizada puede acceder." }, 403);
       }
       if (action === "treasury_set_intake") {
-        // Only the active primary admin may change intake kill switches.
         if (adminRow.role !== "super_admin" && adminRow.role !== "admin") {
           return reply({ error: "Solo el administrador principal puede cambiar estos controles." }, 403);
         }
@@ -51,7 +50,6 @@ Deno.serve(async (req) => {
         if (!["deposits", "withdrawals"].includes(kind) || typeof enabled !== "boolean") {
           return reply({ error: "Control o estado no válido." }, 400);
         }
-        const column = kind === "deposits" ? "deposit_intake_enabled" : "withdrawal_intake_enabled";
         const patch = kind === "deposits"
           ? { deposit_intake_enabled: enabled, updated_at: new Date().toISOString() }
           : { withdrawal_intake_enabled: enabled, updated_at: new Date().toISOString() };
@@ -71,7 +69,7 @@ Deno.serve(async (req) => {
           db.from("deposit_requests").select("id", { count: "exact", head: true }).eq("status", "pending"),
           db.from("cash_payout_requests").select("id", { count: "exact", head: true }).or("status.in.(requested,under_review,approved,processing),and(status.eq.rejected,unlock_status.eq.verified,unlock_refund_status.eq.pending)"),
           db.from("cash_wallets").select("available_balance,pending_balance").eq("asset_code", "USDT"),
-          db.from("treasury_config").select("deposit_intake_enabled,auto_credit_enabled,min_trc20_confirmations,min_bep20_confirmations,trc20_address,bep20_address").eq("id", true).single(),
+          db.from("treasury_config").select("deposit_intake_enabled,withdrawal_intake_enabled,auto_credit_enabled,min_trc20_confirmations,min_bep20_confirmations,trc20_address,bep20_address").eq("id", true).single(),
         ]);
         if (pending.error || payouts.error || wallets.error || !cfg.data) return reply({ error: "No se pudo cargar el resumen de tesorería." }, 500);
         const available = (wallets.data || []).reduce((n, w) => n + Number(w.available_balance || 0), 0);
@@ -79,7 +77,7 @@ Deno.serve(async (req) => {
         return reply({ ok: true, data: {
           pendingDeposits: pending.count || 0, openPayouts: payouts.count || 0,
           playerAvailableUsdt: available, playerPendingUsdt: pendingBalance,
-          depositIntakeEnabled: cfg.data.deposit_intake_enabled, autoCreditEnabled: cfg.data.auto_credit_enabled,
+          depositIntakeEnabled: cfg.data.deposit_intake_enabled, withdrawalIntakeEnabled: cfg.data.withdrawal_intake_enabled, autoCreditEnabled: cfg.data.auto_credit_enabled,
           minTrc20Confirmations: cfg.data.min_trc20_confirmations, minBep20Confirmations: cfg.data.min_bep20_confirmations,
           trc20Address: cfg.data.trc20_address, bep20Address: cfg.data.bep20_address,
         } });
@@ -177,9 +175,9 @@ Deno.serve(async (req) => {
 
     if (action === "payout_submit") {
       const { data: payoutConfig, error: payoutConfigError } = await db.from("treasury_config")
-        .select("deposit_intake_enabled").eq("id", true).single();
-      if (payoutConfigError || !payoutConfig?.deposit_intake_enabled) {
-        return reply({ error: "La recepción de tesorería aún no está habilitada. No envíes fondos hasta que el panel confirme las redes." }, 423);
+        .select("withdrawal_intake_enabled").eq("id", true).single();
+      if (payoutConfigError || !payoutConfig?.withdrawal_intake_enabled) {
+        return reply({ error: "Las solicitudes de retiro están desactivadas por separado de los depósitos." }, 423);
       }
       const grossRaw = typeof body.grossAmountUs === "string" || typeof body.grossAmountUs === "number"
         ? String(body.grossAmountUs).trim() : "";
@@ -201,11 +199,7 @@ Deno.serve(async (req) => {
       return reply({ ok: true, data }, 201);
     }
     if (action === "payout_unlock_submit") {
-      const { data: payoutConfig, error: payoutConfigError } = await db.from("treasury_config")
-        .select("deposit_intake_enabled").eq("id", true).single();
-      if (payoutConfigError || !payoutConfig?.deposit_intake_enabled) {
-        return reply({ error: "La recepción de tesorería está desactivada. No envíes el pago de desbloqueo." }, 423);
-      }
+      // Existing payout requests may finish unlock verification even when new withdrawals are disabled.
       const payoutId = typeof body.payoutId === "string" ? body.payoutId : "";
       const txHash = normalizeTxHash(typeof body.txHash === "string" ? body.txHash.replace(/^0x/i, "") : "");
       if (!isUuid(payoutId) || !txHash) return reply({ error: "Solicitud o TXID de desbloqueo no válido." }, 400);
@@ -250,7 +244,7 @@ Deno.serve(async (req) => {
     }
     if (action === "deposit_info") {
       const { data: playerDepositConfig, error: playerDepositConfigError } = await db.from("treasury_config")
-        .select("asset_code,trc20_address,bep20_address,deposit_intake_enabled,auto_credit_enabled,min_trc20_confirmations,min_bep20_confirmations")
+        .select("asset_code,trc20_address,bep20_address,deposit_intake_enabled,withdrawal_intake_enabled,auto_credit_enabled,min_trc20_confirmations,min_bep20_confirmations")
         .eq("id", true).single();
       if (playerDepositConfigError || !playerDepositConfig) return reply({ error: "Configuración de tesorería no disponible" }, 503);
       return reply({ ok: true, data: {
@@ -258,7 +252,7 @@ Deno.serve(async (req) => {
         networks: {
           BEP20: { address: playerDepositConfig.bep20_address, minimumConfirmations: playerDepositConfig.min_bep20_confirmations },
         },
-        intakeEnabled: playerDepositConfig.deposit_intake_enabled, automaticCreditEnabled: playerDepositConfig.auto_credit_enabled,
+        intakeEnabled: playerDepositConfig.deposit_intake_enabled, withdrawalIntakeEnabled: playerDepositConfig.withdrawal_intake_enabled, automaticCreditEnabled: playerDepositConfig.auto_credit_enabled,
       }});
     }
     if (action === "deposit_history") {
