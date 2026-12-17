@@ -53,6 +53,15 @@ if (!css.includes("@keyframes energyCoreFloat") || !css.includes("@media(prefers
   fail("La animación del núcleo debe respetar la preferencia de movimiento reducido");
 }
 if (!process.exitCode) pass("Paquete de 100 puntos por 1 USDT con vista previa sin cobro y animaciones accesibles");
+if (!html.includes('id="copyPurchaseAddressButton"') || !html.includes("COPIAR DIRECCIÓN") ||
+    !appSource.includes('byId("copyPurchaseAddressButton")?.addEventListener("click"') ||
+    !read("withdrawals.js").includes('copyAddressButton.disabled=!/^0x[0-9a-fA-F]{40}$/.test')) {
+  fail("La dirección BEP20 debe tener botón de copia y habilitarse solo cuando la dirección sea válida");
+}
+if (!css.includes(".purchase-address-wrap") || !css.includes(".copy-address-button")) {
+  fail("La dirección BEP20 debe tener un diseño legible y un botón de copia visible");
+}
+if (!process.exitCode) pass("Dirección BEP20 visible, copiable y habilitada solo tras cargar una dirección válida");
 if (html.includes("<strong>US · saldo interno</strong>") || html.includes("Se utiliza para inversiones, mejoras y progreso dentro de ÍMPETU US.")) {
   fail("La moneda US no debe describirse como saldo exclusivamente interno");
 }
