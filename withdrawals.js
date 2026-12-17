@@ -76,7 +76,7 @@
       treasuryInfo=info.data;
       const purchaseButton=$("purchaseSubmitButton");
       if(purchaseButton)purchaseButton.disabled=!Boolean(treasuryInfo?.intakeEnabled);
-      setText("purchaseDepositAddress",treasuryInfo?.networks?.BEP20?.address||"Dirección BEP20 no disponible. No envíes fondos.");
+      setText("purchaseDepositAddress",treasuryInfo?.networks?.BEP20?.address||"Dirección BEP20 no disponible. No envíes fondos.");\n      const copyAddressButton=$("copyPurchaseAddressButton");\n      if(copyAddressButton)copyAddressButton.disabled=!/^0x[0-9a-fA-F]{40}$/.test(String(treasuryInfo?.networks?.BEP20?.address||""));
       renderPurchaseHistory(deposits.data||[]);
       updatePurchaseQuote();
       availableUS=Number(balance.data?.balanceUS || 0);
