@@ -1247,3 +1247,13 @@ body{background:radial-gradient(ellipse at 12% 8%,rgba(126,86,255,.22),transpare
 @keyframes sparkPulse{0%,100%{opacity:.55;transform:scale(.85)}50%{opacity:1;transform:scale(1.18)}}
 @media(max-width:430px){.energy-purchase-feature{grid-template-columns:100px minmax(0,1fr);gap:10px;padding:12px}.energy-purchase-art{min-height:112px}.energy-purchase-art img{width:102px;height:102px}.energy-art-ring{width:92px;height:92px}.energy-art-ring.ring-b{width:78px;height:78px}.energy-purchase-copy h3{font-size:14px}.energy-pack-price strong{font-size:21px}.energy-pack-price>b{font-size:14px;padding:7px 8px}}
 @media(prefers-reduced-motion:reduce){.energy-orb,.energy-purchase-art img,.energy-art-ring,.energy-art-spark,.energy-purchase-feature:after{animation:none}.energy-preview-button{transition:none}}
+
+
+/* 037.28 · dirección BEP20 legible y copiable */
+.purchase-address-wrap{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:stretch;gap:8px;margin:8px 0 5px}
+.purchase-address-wrap .mono{min-width:0;display:flex;align-items:center;overflow-wrap:anywhere;word-break:break-all;padding:13px 12px;border:1px solid #8b79c9;border-radius:10px;background:linear-gradient(110deg,#171a35,#102b3a);color:#f5e7b9;font:700 12px/1.5 ui-monospace,SFMono-Regular,Consolas,monospace;box-shadow:inset 0 0 18px #8c70db18}
+.copy-address-button{align-self:stretch;min-width:118px;padding:10px 12px;border:1px solid #69d9e9;border-radius:10px;background:linear-gradient(145deg,#23627a,#34305f);color:#f4fbff;font-size:10px;font-weight:900;letter-spacing:.45px;cursor:pointer;box-shadow:0 5px 16px #0003;transition:filter .18s,transform .18s}
+.copy-address-button:hover:not(:disabled){filter:brightness(1.15);transform:translateY(-1px)}
+.copy-address-button:disabled{opacity:.45;cursor:not-allowed;filter:grayscale(.5)}
+.address-help{margin:5px 0 13px;color:#aeb8d3;font-size:10px;line-height:1.55}
+@media(max-width:420px){.purchase-address-wrap{grid-template-columns:1fr}.copy-address-button{min-height:42px}.purchase-address-wrap .mono{font-size:11px}}
