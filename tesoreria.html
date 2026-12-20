@@ -1,0 +1,103 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#100d1d">
+  <meta name="robots" content="noindex,nofollow,noarchive">
+  <title>ÍMPETU US · Tesorería</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/treasury-panel.css?v=20261220-impetu0383">
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="/supabase-config.js?v=20261220-impetu0383"></script>
+  <script defer src="/treasury-panel.js?v=20261220-impetu0383"></script>
+</head>
+<body>
+  <main class="shell">
+    <header class="topbar">
+      <a class="brand" href="/" aria-label="Volver a ÍMPETU US"><span class="mark">Í</span><span><b>ÍMPETU <i>US</i></b><small>CONTROL DE TESORERÍA</small></span></a>
+      <div class="top-actions"><span class="network"><i></i> BEP20 · BNB SMART CHAIN</span><button id="signOut" class="ghost" hidden>Cerrar sesión</button></div>
+    </header>
+
+    <section id="authGate" class="auth-wrap">
+      <div class="auth-card">
+        <span class="eyebrow">ÁREA PRIVADA · ACCESO RESTRINGIDO</span>
+        <h1>Tesorería <em>ÍMPETU</em></h1>
+        <p>Inicia sesión con la cuenta administrativa autorizada. El servidor valida el permiso antes de mostrar o modificar cualquier operación.</p>
+        <form id="loginForm">
+          <label for="email">Correo administrativo</label>
+          <input id="email" name="email" type="email" autocomplete="username" required placeholder="admin@dominio.com">
+          <label for="password">Contraseña</label>
+          <input id="password" name="password" type="password" autocomplete="current-password" required placeholder="Tu contraseña">
+          <button class="primary" type="submit" id="loginButton">Entrar a Tesorería</button>
+          <p id="loginMessage" class="message" role="status"></p>
+        </form>
+        <small class="security-note">Acceso protegido por Supabase Auth y autorización de tesorería del lado del servidor.</small>
+      </div>
+    </section>
+
+    <section id="panel" hidden>
+      <div class="welcome">
+        <div><span class="eyebrow">CENTRO FINANCIERO · PRODUCCIÓN</span><h1>Panel de <em>Tesorería</em></h1><p>Operaciones BEP20, conciliación y revisión manual de fondos.</p></div>
+        <div class="live"><i></i><span>SESIÓN ADMINISTRATIVA</span><b id="adminEmail">—</b></div>
+      </div>
+      <div id="globalMessage" class="global-message" role="status" hidden></div>
+
+      <section class="metrics">
+        <article class="metric"><small>DEPÓSITOS PENDIENTES</small><strong id="pendingDeposits">—</strong><span>Esperando verificación</span></article>
+        <article class="metric"><small>RETIROS ABIERTOS</small><strong id="openPayouts">—</strong><span>Revisión o pago manual</span></article>
+        <article class="metric"><small>SALDO DISPONIBLE</small><strong id="availableUSDT">—</strong><span>USDT en billeteras de jugadores</span></article>
+        <article class="metric"><small>SALDO PENDIENTE</small><strong id="pendingUSDT">—</strong><span>USDT pendiente de liberar</span></article>
+      </section>
+
+      <section class="config panel">
+        <div class="section-title"><div><span class="eyebrow">CONFIGURACIÓN ACTIVA</span><h2>Recepción y controles</h2></div><button id="refresh" class="secondary">Actualizar datos</button></div>
+        <div class="config-grid">
+          <div class="address-box"><small>DIRECCIÓN OFICIAL DE RECEPCIÓN · BEP20</small><code id="bepAddress">Cargando…</code><button id="copyAddress" class="text-button">Copiar dirección</button></div>
+          <div class="config-item"><small>CONFIRMACIONES MÍNIMAS</small><strong id="confirmations">—</strong></div>
+          <div class="config-item"><small>ACREDITACIÓN AUTOMÁTICA</small><strong id="autoCredit">—</strong><span>Se mantiene revisión manual</span></div>
+        </div>
+        <div class="toggles">
+          <div><span><b>Recepción de depósitos</b><small>Permite registrar nuevas solicitudes.</small></span><button id="depositToggle" class="switch" aria-pressed="false"><i></i></button></div>
+          <div><span><b>Solicitudes de retiro</b><small>Permite crear nuevas solicitudes; el pago no es automático.</small></span><button id="withdrawalToggle" class="switch" aria-pressed="false"><i></i></button></div>
+        </div>
+        <div class="diagnostic-row"><div><b>Estado de conexión BNB Smart Chain</b><small id="diagnosticText">Diagnóstico de solo lectura, bajo demanda.</small></div><button id="runDiagnostic" class="secondary">Verificar conexión</button></div>
+      </section>
+
+      <nav class="tabs" aria-label="Secciones de tesorería">
+        <button class="tab active" data-tab="overview">Resumen</button>
+        <button class="tab" data-tab="deposits">Depósitos</button>
+        <button class="tab" data-tab="payouts">Retiros</button>
+        <button class="tab" data-tab="audit">Auditoría</button>
+      </nav>
+
+      <section id="tab-overview" class="tab-content">
+        <div class="section-title"><div><span class="eyebrow">OPERACIONES</span><h2>Actividad pendiente</h2></div></div>
+        <div class="overview-grid">
+          <button class="shortcut panel" data-open-tab="deposits"><span>01</span><b>Revisar depósitos</b><small>Comprobar TXID y acreditar tras validación.</small><strong id="shortcutDeposits">— pendientes ↗</strong></button>
+          <button class="shortcut panel" data-open-tab="payouts"><span>02</span><b>Gestionar retiros</b><small>Aprobar, rechazar o registrar el pago manual.</small><strong id="shortcutPayouts">— abiertos ↗</strong></button>
+        </div>
+        <div class="notice"><b>Importante</b><span>El panel no envía dinero por sí solo. La transferencia se realiza manualmente desde la billetera del administrador y después se registra su TXID. Los depósitos solo se acreditan después de la verificación y aprobación explícita.</span></div>
+      </section>
+
+      <section id="tab-deposits" class="tab-content" hidden>
+        <div class="section-title"><div><span class="eyebrow">ENTRADAS DE CAPITAL</span><h2>Depósitos por revisar</h2></div><button class="secondary" data-reload="deposits">Recargar</button></div>
+        <div id="depositList" class="operation-list"><div class="empty">Cargando solicitudes…</div></div>
+      </section>
+
+      <section id="tab-payouts" class="tab-content" hidden>
+        <div class="section-title"><div><span class="eyebrow">SALIDAS DE CAPITAL</span><h2>Retiros por gestionar</h2></div><button class="secondary" data-reload="payouts">Recargar</button></div>
+        <div id="payoutList" class="operation-list"><div class="empty">Cargando solicitudes…</div></div>
+      </section>
+
+      <section id="tab-audit" class="tab-content" hidden>
+        <div class="section-title"><div><span class="eyebrow">TRAZABILIDAD</span><h2>Registro de auditoría</h2></div><button class="secondary" data-reload="audit">Recargar</button></div>
+        <div id="auditList" class="operation-list"><div class="empty">Cargando actividad…</div></div>
+      </section>
+      <footer>ÍMPETU US · Tesorería privada · Operaciones registradas y sujetas a autorización administrativa.</footer>
+    </section>
+  </main>
+</body>
+</html>
