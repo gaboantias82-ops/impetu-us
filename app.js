@@ -232,7 +232,7 @@
     } finally { renderEnergyPurchaseState(); }
   });
   // Acceso al perfil conectado temprano para que no dependa de inicializaciones posteriores.
-  byId("profileButton")?.addEventListener("click",()=>navigate("perfil"));
+  byId("profileButton")?.addEventListener("click",()=>{navigate("perfil");if(!serverReady&&window.IMPETU_API)void syncAuthenticatedAccount();});
   // Simulador local de trabajo: los valores no tienen valor monetario ni se envían al servidor.
   const workCatalog = {
     "Trabajo básico": {energy:10,reward:25,icon:"⌁",tasks:["Organizar archivos digitales","Revisar registros y datos","Clasificar inventario virtual"]},
@@ -448,7 +448,39 @@
     finally{empirePollBusy=false;}
   },60000);
   async function runEconomyAction(action,payload={}){if(!serverReady||!window.IMPETU_API){notify("Verifica tu cuenta de Telegram para usar la billetera.");return null;}if(serverActionBusy){notify("Espera a que termine la operación anterior.");return null;}serverActionBusy=true;try{const data=await window.IMPETU_API(action,payload,requestId());applyServerState(data);saveDemo();renderProfile();if(views.perfil&&!views.perfil.hidden)refreshProfile(true);return data;}catch(error){notify(error.message||"No se pudo completar la operación.");return null;}finally{serverActionBusy=false;}}
-  window.addEventListener("impetu:account-ready",async()=>{try{await window.IMPETU_API("load");serverReady=true;const data=await window.IMPETU_API("empire_status",{},requestId());applyServerState(data);renderDemo();renderProfile();await refreshEnergyPurchaseState();if(!views.comunidad.hidden)loadCommunity();if(!views.perfil.hidden)refreshProfile(true,data);notify("Billetera y energía del imperio sincronizadas.");}catch(error){console.error("Ímpetu wallet sync:",error);notify("No se pudo sincronizar la billetera. Reintenta abrir el juego.");}});
+  let accountSyncPromise=null;
+  async function syncAuthenticatedAccount(){
+    if(!window.IMPETU_API)return false;
+    if(accountSyncPromise)return accountSyncPromise;
+    accountSyncPromise=(async()=>{
+      let data=null,lastError=null;
+      for(let attempt=0;attempt<3;attempt++){
+        try{data=await window.IMPETU_API("load");lastError=null;break;}
+        catch(error){lastError=error;if(attempt<2)await new Promise(resolve=>setTimeout(resolve,500*(attempt+1)));}
+      }
+      if(lastError||!data){
+        serverReady=false;
+        console.error("Ímpetu wallet sync:",lastError);
+        notify("No se pudo sincronizar la cuenta. Toca Perfil para reintentar.");
+        return false;
+      }
+      serverReady=true;
+      applyServerState(data);
+      try{
+        const empire=await window.IMPETU_API("empire_status",{},requestId());
+        applyServerState(empire);
+      }catch(error){console.warn("No se pudo actualizar el estado del imperio:",error);}
+      renderDemo();
+      renderProfile();
+      await refreshEnergyPurchaseState();
+      if(views.comunidad&&!views.comunidad.hidden)loadCommunity();
+      if(views.perfil&&!views.perfil.hidden)void refreshProfile(true,data);
+      notify("Cuenta de Telegram y progreso sincronizados.");
+      return true;
+    })().finally(()=>{accountSyncPromise=null;});
+    return accountSyncPromise;
+  }
+  window.addEventListener("impetu:account-ready",()=>{void syncAuthenticatedAccount();});
   // MERCADO ÍMPETU · catálogo, colección, evolución y comercio conectado.
   const rarityOrder=["COMÚN","POCO COMÚN","RARO","ÉPICO","LEGENDARIO","MÍTICO","ÚNICO"];
   const rarityClass={"COMÚN":"common","POCO COMÚN":"uncommon","RARO":"rare","ÉPICO":"epic","LEGENDARIO":"legendary","MÍTICO":"mythic","ÚNICO":"unique"};
