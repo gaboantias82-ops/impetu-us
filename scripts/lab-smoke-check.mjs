@@ -26,7 +26,7 @@ pass("Archivos principales presentes");
 const html = read("index.html");
 const appSource = read("app.js");
 const css = read("style.css");
-if (!html.includes("style.css?v=20261216-impetu03727")) {
+if (!html.includes("style.css?v=20261216-impetu03728")) {
   fail("La hoja de estilos debe usar la clave de caché del checkpoint vigente");
 }
 if (!process.exitCode) pass("La hoja de estilos usa la clave de caché vigente");
@@ -42,7 +42,7 @@ if (!html.includes("REGENERACIÓN GRATUITA + RECARGA PREMIUM")) {
 }
 if (!process.exitCode) pass("El Centro de Energía refleja el modelo híbrido sin activar cobros");
 if (!html.includes('id="energyPackPreviewButton"') || !html.includes("+100") || !html.includes("1 USDT") ||
-    !html.includes("NO SE REALIZÓ NINGÚN COBRO")) {
+    !html.includes('id="energyPurchaseSubmitButton" disabled') || !html.includes("No envíes fondos mientras el botón esté desactivado.")) {
   fail("El paquete de energía debe mostrar 100 puntos por 1 USDT en modo de prueba sin cobro");
 }
 if (!appSource.includes('byId("energyPackPreviewButton")?.addEventListener("click"') ||
