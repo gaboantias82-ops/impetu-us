@@ -1,6 +1,7 @@
 import { createClient } from "npm:@supabase/supabase-js@2";
 
 const PREVIEW_ORIGINS = new Set([
+  "https://impetu-us-game.vercel.app",
   "https://impetu-us-game-git-feat-treasury-payout-lifecycle-jesustime.vercel.app",
   "https://impetu-us-game-git-lab-impetu-013-laboratorio-jesustime.vercel.app",
   "https://impetu-us-game-git-hotfix-impetu-0379-telegram-d5b542-jesustime.vercel.app",
