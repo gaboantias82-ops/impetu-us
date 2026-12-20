@@ -4,6 +4,7 @@ on:
   push:
     branches:
       - hotfix/impetu-0379-telegram-webview-stability
+      - feature/impetu-0382-bot-stability
   pull_request:
     branches:
       - hotfix/impetu-0379-telegram-webview-stability
