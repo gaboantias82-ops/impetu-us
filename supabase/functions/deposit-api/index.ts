@@ -34,7 +34,7 @@ Deno.serve(async (req) => {
     if (!body || typeof body !== "object" || Array.isArray(body)) return reply({ error: "Solicitud no válida" }, 400);
     const action = typeof body.action === "string" ? body.action : "";
 
-    const adminActions = ["deposit_queue", "deposit_verify", "deposit_review", "payout_queue", "payout_review", "treasury_summary", "treasury_set_intake"];
+    const adminActions = ["deposit_queue", "deposit_verify", "deposit_review", "payout_queue", "payout_review", "treasury_summary", "treasury_set_intake", "treasury_audit"];
     if (adminActions.includes(action)) {
       const { data: adminRow, error: adminLookupError } = await db.from("admin_users").select("role,is_active")
         .eq("user_id", auth.user.id).maybeSingle();
@@ -80,6 +80,13 @@ Deno.serve(async (req) => {
           minBep20Confirmations: cfg.data.min_bep20_confirmations, bep20Address: cfg.data.bep20_address,
         } });
       }
+      if (action === "treasury_audit") {
+        const { data, error: auditError } = await db.from("admin_audit_logs")
+          .select("id,actor_user_id,action,target_type,target_id,details,created_at")
+          .order("created_at", { ascending: false }).limit(100);
+        if (auditError) return reply({ error: "No se pudo consultar la auditoría de tesorería." }, 500);
+        return reply({ ok: true, data: data || [] });
+      }
       if (action === "deposit_queue") {
         const { data, error: depositQueueError } = await db.from("deposit_requests")
           .select("id,player_id,network,amount_usdt,tx_hash,status,created_at,players(display_name,username,telegram_id)")
@@ -104,14 +111,14 @@ Deno.serve(async (req) => {
         if (payoutAction !== "reject") {
           const { data: payoutMeta, error: payoutMetaError } = await db.from("cash_payout_requests").select("network").eq("id", payoutId).maybeSingle();
           if (payoutMetaError || !payoutMeta) return reply({ error: "Retiro no encontrado." }, 404);
-          if (payoutMeta.network !== "BEP20") return reply({ error: "Las operaciones nuevas de tesorería solo admiten BEP20. Puedes rechazar solicitudes históricas de TRC20, pero no aprobarlas ni pagarlas." }, 409);
+          if (payoutMeta.network !== "BEP20") return reply({ error: "La única red admitida por Tesorería es BEP20." }, 409);
         }
         let transactionHash: string | null = null;
         if (payoutAction === "paid" || payoutAction === "refund_unlock") {
           const { data: payout, error: payoutError } = await db.from("cash_payout_requests")
             .select("network,status,amount,destination_address,unlock_fee_usdt").eq("id", payoutId).maybeSingle();
           if (payoutError || !payout) return reply({ error: "Retiro no encontrado." }, 404);
-          if (payout.network !== "BEP20") return reply({ error: "Esta solicitud histórica usa una red retirada. No se puede registrar pago ni reembolso bajo TRC20." }, 409);
+          if (payout.network !== "BEP20") return reply({ error: "La única red admitida por Tesorería es BEP20." }, 409);
           const normalized = normalizeTxHash(typeof body.transactionHash === "string"
             ? body.transactionHash.replace(/^0x/i, "") : "");
           if (!normalized) return reply({ error: "TXID BEP20 no válido." }, 400);
@@ -164,7 +171,7 @@ Deno.serve(async (req) => {
         return reply({ ok: true, data });
       }
       if (action === "deposit_review" && body.approve !== true) return reply({ error: "Debes indicar aprobar o rechazar." }, 400);
-      if (deposit.network !== "BEP20") return reply({ error: "TRC20 ya no está admitida. Este registro histórico no puede verificarse ni acreditarse; puedes conservarlo en el historial o rechazarlo." }, 409);
+      if (deposit.network !== "BEP20") return reply({ error: "La única red admitida por Tesorería es BEP20." }, 409);
       const { data: cfg, error: cfgError } = await db.from("treasury_config")
         .select("bep20_address,min_bep20_confirmations").eq("id", true).single();
       if (cfgError || !cfg) return reply({ error: "Configuración de tesorería no disponible." }, 503);
@@ -226,7 +233,7 @@ Deno.serve(async (req) => {
       if (payout.status !== "under_review" || payout.unlock_status !== "pending") {
         return reply({ error: "Esta solicitud no está esperando el pago de desbloqueo." }, 409);
       }
-      if (payout.network !== "BEP20") return reply({ error: "Esta solicitud histórica usa TRC20, una red retirada. No se aceptan nuevos desbloqueos por esa red." }, 409);
+      if (payout.network !== "BEP20") return reply({ error: "La única red admitida por Tesorería es BEP20." }, 409);
       const normalizedTxHash = "0x" + txHash;
       const { data: cfg, error: cfgError } = await db.from("treasury_config")
         .select("bep20_address,min_bep20_confirmations").eq("id", true).single();
