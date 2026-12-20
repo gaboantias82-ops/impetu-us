@@ -203,7 +203,7 @@
   });
   byId("energyPurchaseSubmitButton")?.addEventListener("click", async () => {
     const txHash = byId("energyPurchaseTxHash")?.value.trim() || "";
-    if (!/^0x?[0-9a-fA-F]{64}$/.test(txHash)) { byId("energyPurchaseMessage").textContent = "Introduce un TXID BEP20 válido."; return; }
+    if (!/^(?:0x)?[0-9a-fA-F]{64}$/.test(txHash)) { byId("energyPurchaseMessage").textContent = "Introduce un TXID BEP20 válido."; return; }
     if (!energyPurchaseState?.enabled) { byId("energyPurchaseMessage").textContent = "La recepción está desactivada. No envíes fondos."; return; }
     if (!confirm("Confirma que enviaste exactamente 1 USDT por BEP20. Los 100 puntos solo se acreditarán tras verificación y aprobación manual.")) return;
     const button = byId("energyPurchaseSubmitButton"); button.disabled = true;
@@ -564,6 +564,7 @@
     if(byId("arcadeReward")) byId("arcadeReward").textContent=selectedJob?"+"+workCatalog[selectedJob].reward+" US":"—";
     // El Imperio se dibuja solo cuando su panel está visible; evita trabajo DOM al iniciar.
     if(views.negocios && !views.negocios.hidden) renderEmpire();
+    if (typeof renderEnergyPurchaseState === "function") renderEnergyPurchaseState();
   }
 
   // Comunidad multijugador: todas las operaciones sociales usan la API autenticada del servidor.
