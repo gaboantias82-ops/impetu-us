@@ -30,7 +30,7 @@ if (!html.includes("style.css?v=20261216-impetu03728")) {
   fail("La hoja de estilos debe usar la clave de caché del checkpoint vigente");
 }
 if (!process.exitCode) pass("La hoja de estilos usa la clave de caché vigente");
-if (!html.includes("app.js?v=20261216-impetu03727")) {
+if (!html.includes("app.js?v=20261220-impetu0382")) {
   fail("El bundle principal debe usar la clave de caché del checkpoint vigente");
 }
 if (!process.exitCode) pass("El bundle principal usa la clave de caché vigente");
@@ -153,6 +153,10 @@ if (!treasuryDiagnostics.includes("https://impetu-us-game-git-lab-impetu-013-lab
   fail("La función de diagnóstico de tesorería no permite el origen del laboratorio");
 }
 if (!process.exitCode) pass("CORS de diagnóstico de tesorería incluye el laboratorio aislado");
+if (!treasuryDiagnostics.includes("https://impetu-us-game-po7527qkh-jesustime.vercel.app")) {
+  fail("La función de diagnóstico de tesorería no permite la preview 0382");
+}
+if (!process.exitCode) pass("CORS de diagnóstico de tesorería incluye la preview 0382");
 
 if (process.exitCode) {
   console.error("Laboratorio: smoke checks fallidos. No aprobar ni desplegar.");
