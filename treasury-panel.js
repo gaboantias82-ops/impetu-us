@@ -265,7 +265,10 @@
         if (error) throw error;
         await enterPanel();
       } catch (error) {
-        $("loginMessage").textContent = error.message || "No se pudo iniciar sesión.";
+        $("panel").hidden = true;
+        $("authGate").hidden = false;
+        $("signOut").hidden = true;
+        $("loginMessage").textContent = error.message || "No se pudo iniciar sesión o la cuenta no está autorizada para Tesorería.";
       } finally { btn.disabled = false; }
     });
     $("signOut").addEventListener("click", async () => {
