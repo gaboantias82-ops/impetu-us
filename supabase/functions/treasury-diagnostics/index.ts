@@ -96,7 +96,7 @@ Deno.serve(async (req: Request) => {
       bsc: { ok: false, rpcConfigured: Boolean(bscUrl), addressConfigured: Boolean(config.bep20_address),
         minimumConfirmations: config.min_bep20_confirmations }
     };
-    if (!bscUrl) result.bsc.error = "Falta BSC_RPC_URL en los secretos del proyecto de pruebas";
+    if (!bscUrl) result.bsc.error = "Falta BSC_RPC_URL en los secretos del proyecto";
     else if (!config.bep20_address) result.bsc.error = "Falta la dirección receptora BEP20 en treasury_config";
     else {
       try {
