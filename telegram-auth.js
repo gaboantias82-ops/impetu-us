@@ -91,6 +91,19 @@
       if (!response.ok || !body.ok) throw new Error(body.error || body.reason || "No se pudo completar la operación de tesorería.");
       return body;
     };
+    window.IMPETU_ENERGY_API = async (action, payload = {}) => {
+      const { data: sessionData, error: sessionError } = await supabase.auth.getSession();
+      const accessToken = sessionData?.session?.access_token;
+      if (sessionError || !accessToken) throw new Error("La sesión no está activa. Reabre Ímpetu US desde Telegram.");
+      const response = await fetch(config.url.replace(/\/$/, "") + "/functions/v1/energy-api", {
+        method: "POST",
+        headers: { "Content-Type": "application/json", "apikey": config.anonKey, "Authorization": `Bearer ${accessToken}` },
+        body: JSON.stringify({ action, ...payload }),
+      });
+      const body = await response.json();
+      if (!response.ok || !body.ok) throw new Error(body.error || body.reason || "No se pudo completar la operación de energía.");
+      return body;
+    };
     authReady = true;
     setStatus("CUENTA VERIFICADA");
     window.dispatchEvent(new Event("impetu:account-ready"));

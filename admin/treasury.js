@@ -4,6 +4,12 @@ const supabase = createClient(cfg.url, cfg.anonKey);
 const $ = (id) => document.getElementById(id);
 let busy = false;
 const money = (n,asset="USDT") => Number(n || 0).toLocaleString("en-US",{minimumFractionDigits:2,maximumFractionDigits:8}) + " " + asset;
+async function callEnergy(action, extra={}) {
+  const {data,error}=await supabase.functions.invoke("energy-api",{body:{action,...extra}});
+  if(error) throw new Error(error.message || "Error de conexión con compras de energía");
+  if(data?.error || data?.ok===false) throw new Error(data.error || "Operación de energía no completada");
+  return data;
+}
 async function call(action, extra={}) {
   const {data,error}=await supabase.functions.invoke("deposit-api",{body:{action,...extra}});
   if(error) throw new Error(error.message || "Error de conexión con tesorería");
@@ -16,7 +22,7 @@ function showLogin(){ $("dashboard").classList.add("hidden"); $("login").classLi
 async function load(){
  if(busy)return; busy=true; setMessage("actionMsg","Actualizando…");
  try{
-  const [summary,queue,payouts]=await Promise.all([call("treasury_summary"),call("deposit_queue"),call("payout_queue")]);
+  const [summary,queue,payouts,energy]=await Promise.all([call("treasury_summary"),call("deposit_queue"),call("payout_queue"),callEnergy("energy_purchase_admin_queue")]);
   $("pendingCount").textContent=summary.data.pendingDeposits;
   $("openPayouts").textContent=summary.data.openPayouts;
   $("available").textContent=money(summary.data.playerAvailableUsdt);
@@ -44,6 +50,21 @@ async function load(){
    approve.onclick=()=>runAction(async()=>{const r=await call("deposit_review",{depositId:d.id,approve:true});return "Depósito verificado y acreditado: "+money(r.data.credited_amount_usdt);},true);
    reject.onclick=()=>runAction(async()=>{await call("deposit_review",{depositId:d.id,approve:false,note:"Rechazado desde panel de tesorería"});return "Depósito rechazado.";},true);
    controls.append(verify,approve,reject);item.append(details,controls);host.append(item);
+  }
+  $("energyIntakeState").textContent = energy.intakeEnabled ? "RECEPCIÓN HABILITADA" : "RECEPCIÓN DESACTIVADA";
+  const energyHost=$("energyPurchaseQueue"); energyHost.replaceChildren();
+  if(!energy.data.length){energyHost.innerHTML="<p>No hay compras de energía pendientes.</p>";}
+  for(const p of energy.data){
+   const item=document.createElement("article");item.className="rowitem";
+   const details=document.createElement("div");
+   const player=p.players?.display_name || p.players?.username || p.players?.telegram_id || p.player_id;
+   details.innerHTML=`<strong>${escapeHtml(String(player))} · 1 USDT → 100 puntos</strong><div class="status">BEP20 · PENDIENTE</div><div class="mono">${escapeHtml(p.tx_hash)}</div><small>${new Date(p.created_at).toLocaleString()}</small>`;
+   const controls=document.createElement("div");controls.className="actions";
+   const approve=document.createElement("button");approve.textContent="Verificar y acreditar 100 puntos";
+   approve.onclick=()=>{if(!confirm("Se volverá a verificar el TXID en BNB Smart Chain. Solo se acreditarán 100 puntos si el importe exacto de 1 USDT, el contrato, el destino y las confirmaciones coinciden. ¿Continuar?"))return;runAction(async()=>{const r=await callEnergy("energy_purchase_admin_review",{requestId:p.id,approve:true,note:"Verificado y aprobado desde tesorería"});return "Compra verificada. Reserva acreditada: "+r.data.purchased_energy_reserve+" puntos.";},true)};
+   const reject=document.createElement("button");reject.className="danger";reject.textContent="Rechazar";
+   reject.onclick=()=>{if(!confirm("¿Rechazar esta solicitud de compra de energía?"))return;runAction(async()=>{await callEnergy("energy_purchase_admin_review",{requestId:p.id,approve:false,note:"Rechazado desde tesorería"});return "Compra de energía rechazada.";},true)};
+   controls.append(approve,reject);item.append(details,controls);energyHost.append(item);
   }
   const payoutHost=$("payoutQueue"); payoutHost.replaceChildren();
   if(!payouts.data.length){payoutHost.innerHTML="<p>No hay retiros abiertos.</p>";}

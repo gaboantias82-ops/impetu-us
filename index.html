@@ -13,8 +13,8 @@
   <script src="https://telegram.org/js/telegram-web-app.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="supabase-config.js?v=20261212-envroute1"></script>
-  <script defer src="app.js?v=20261216-impetu03728"></script>
-  <script defer src="telegram-auth.js?v=20261212-audit1"></script>
+  <script defer src="app.js?v=20261219-impetu0381"></script>
+  <script defer src="telegram-auth.js?v=20261219-impetu0381"></script>
 <script defer src="withdrawals.js?v=20261220-impetu0380"></script>
 </head>
 <body>
@@ -212,7 +212,7 @@
           <div><p class="eyebrow">GESTIÓN DE RECURSOS</p><h2>Centro de energía</h2></div>
           <span class="phase-tag">REGENERACIÓN AUTOMÁTICA</span>
         </div>
-        <p class="energy-intro">Tu energía se regenera gratis. El paquete base añade 100 puntos por 1 USDT; por ahora puedes revisar la experiencia de compra en modo de prueba, sin realizar pagos.</p>
+        <p class="energy-intro">Tu energía se regenera gratis. Puedes ampliar tu reserva con el paquete de 100 puntos por 1 USDT, sujeto a verificación BEP20 y aprobación manual.</p>
         <div class="energy-main">
           <div class="energy-orb"><span>⚡</span><strong id="energyCurrent">100</strong><small>ENERGÍA LIBRE</small></div>
           <div class="energy-details">
@@ -229,17 +229,25 @@
             <span class="energy-art-spark spark-a">✦</span><span class="energy-art-spark spark-b">✧</span>
           </div>
           <div class="energy-purchase-copy">
-            <span class="energy-pack-status">PAQUETE BASE · DISPONIBLE EN PRUEBA</span>
+            <span class="energy-pack-status">PAQUETE BASE · VERIFICACIÓN MANUAL</span>
             <h3>Núcleo de energía</h3>
             <p>Recarga tu reserva con energía adicional y continúa impulsando tus actividades.</p>
             <div class="energy-pack-price"><div><strong>+100</strong><small>PUNTOS DE ENERGÍA</small></div><b>1 USDT</b></div>
-            <button class="energy-preview-button" id="energyPackPreviewButton" type="button" aria-expanded="false" aria-controls="energyPackPreview">VER VISTA DE COMPRA ↗</button>
+            <button class="energy-preview-button" id="energyPackPreviewButton" type="button" aria-expanded="false" aria-controls="energyPackPreview">VER OPCIONES DE COMPRA ↗</button>
           </div>
         </article>
+        <div class="energy-reserve-status">RESERVA COMPRADA: <strong id="energyPurchasedReserve">0</strong> PUNTOS</div>
+        <button class="energy-preview-button" id="energyClaimButton" type="button" disabled>APLICAR RESERVA A MI ENERGÍA</button>
+        <p id="energyReserveMessage" class="missions-footnote" aria-live="polite">Los puntos comprados se conservan aquí y se aplican cuando tengas espacio por debajo de 100/100.</p>
         <div class="energy-purchase-preview" id="energyPackPreview" hidden>
-          <div><span class="preview-check">✓</span><strong>Vista previa del paquete</strong></div>
-          <p>Recibirías <b>100 puntos de energía</b> por <b>1 USDT</b>. La compra real y su verificación de pago aún no están activadas.</p>
-          <span class="preview-no-charge">MODO DE PRUEBA · NO SE REALIZÓ NINGÚN COBRO</span>
+          <div><span class="preview-check">✓</span><strong>Compra de energía · 100 puntos</strong></div>
+          <p>Importe fijo: <b>1 USDT</b> por <b>100 puntos</b>. Red admitida: <b>BEP20 · BNB Smart Chain</b>. La acreditación requiere verificación en blockchain y aprobación manual.</p>
+          <div class="purchase-address-wrap"><div id="energyDepositAddress" class="mono" aria-live="polite">Consultando dirección de tesorería…</div><button type="button" id="copyEnergyAddressButton" class="copy-address-button" disabled>COPIAR DIRECCIÓN</button></div>
+          <label for="energyPurchaseTxHash">TXID de la transferencia USDT</label>
+          <input id="energyPurchaseTxHash" type="text" autocomplete="off" placeholder="Pega aquí el TXID BEP20">
+          <button type="button" id="energyPurchaseSubmitButton" disabled>REGISTRAR COMPRA DE ENERGÍA</button>
+          <p id="energyPurchaseMessage" class="missions-footnote" aria-live="polite">La recepción de compras se habilitará después de completar las pruebas. No envíes fondos mientras el botón esté desactivado.</p>
+          <div><strong>HISTORIAL DE COMPRAS DE ENERGÍA</strong><div id="energyPurchaseHistory" class="missions-footnote">Inicia sesión desde Telegram para consultar tus compras.</div></div>
         </div>
         <div class="energy-rules">
           <h3>Reglas de energía</h3>

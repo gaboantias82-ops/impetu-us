@@ -117,6 +117,7 @@
     });
     const view=views[action];
     if(action==="retiros") window.dispatchEvent(new Event("impetu:withdrawals-open"));
+    if(action==="energia") void refreshEnergyPurchaseState();
     if(action==="negocios")renderDemo();
     if(action==="mercado")renderMarket();
     if(action==="comunidad")loadCommunity();
@@ -143,6 +144,93 @@
   document.querySelectorAll("[data-action]").forEach(button => button.addEventListener("click",()=>navigate(button.dataset.action)));
   byId("copyPurchaseAddressButton")?.addEventListener("click",async()=>{const address=byId("purchaseDepositAddress")?.textContent?.trim()||"";if(!/^0x[0-9a-fA-F]{40}$/.test(address)){notify("La dirección BEP20 todavía no está disponible.");return;}try{if(navigator.clipboard?.writeText){await navigator.clipboard.writeText(address);}else{const field=document.createElement("textarea");field.value=address;field.setAttribute("readonly","");field.style.position="fixed";field.style.opacity="0";document.body.appendChild(field);field.select();const copied=document.execCommand("copy");field.remove();if(!copied)throw new Error("copy_failed");}notify("Dirección BEP20 copiada. Verifica la red antes de transferir.");}catch(_){notify("No se pudo copiar automáticamente. Mantén pulsada la dirección para copiarla.");}});
   byId("energyPackPreviewButton")?.addEventListener("click",()=>{const preview=byId("energyPackPreview"),button=byId("energyPackPreviewButton");if(!preview||!button)return;preview.hidden=!preview.hidden;button.setAttribute("aria-expanded",String(!preview.hidden));notify(preview.hidden?"Vista previa cerrada.":"Paquete de 100 puntos por 1 USDT. Modo de prueba: no se ha cobrado nada.");});
+  let energyPurchaseState = null;
+  const energyStatusLabel = (status) => ({pending:"Pendiente de verificación",credited:"Acreditada",rejected:"Rechazada"}[status] || status || "Pendiente");
+  function renderEnergyPurchaseState() {
+    const state = energyPurchaseState || {};
+    const reserve = Number(state.purchasedEnergy || 0);
+    if (byId("energyPurchasedReserve")) byId("energyPurchasedReserve").textContent = reserve.toLocaleString("es-ES");
+    const claim = byId("energyClaimButton");
+    if (claim) {
+      const room = Math.max(0,100-Number(demo.energy||0));
+      claim.disabled = reserve < 1 || room < 1;
+      claim.textContent = reserve > 0 ? (room > 0 ? "APLICAR " + Math.min(room,reserve) + " PUNTOS A MI ENERGÍA" : "ENERGÍA COMPLETA · RESERVA CONSERVADA") : "NO HAY ENERGÍA COMPRADA EN RESERVA";
+    }
+    const address = String(state.address || "");
+    if (byId("energyDepositAddress")) byId("energyDepositAddress").textContent = /^0x[0-9a-fA-F]{40}$/.test(address) ? address : "Dirección BEP20 no disponible. No envíes fondos.";
+    if (byId("copyEnergyAddressButton")) byId("copyEnergyAddressButton").disabled = !/^0x[0-9a-fA-F]{40}$/.test(address);
+    const submit = byId("energyPurchaseSubmitButton");
+    if (submit) {
+      submit.disabled = !Boolean(state.enabled);
+      submit.textContent = state.enabled ? "REGISTRAR COMPRA DE ENERGÍA" : "COMPRAS DE ENERGÍA DESACTIVADAS EN VISTA PREVIA";
+    }
+    if (byId("energyPurchaseMessage") && !state.enabled) byId("energyPurchaseMessage").textContent = "La función está preparada en la vista previa, pero la recepción de pagos permanece desactivada. No envíes USDT.";
+    const host = byId("energyPurchaseHistory");
+    if (host && Array.isArray(state.history)) {
+      host.replaceChildren();
+      if (!state.history.length) host.textContent = "Todavía no tienes compras de energía registradas.";
+      state.history.forEach((p) => {
+        const row = document.createElement("article");
+        row.style.cssText = "padding:10px 0;border-top:1px solid rgba(160,180,210,.2)";
+        const title = document.createElement("strong");
+        title.textContent = "1 USDT · 100 puntos · " + energyStatusLabel(p.status);
+        const detail = document.createElement("div");
+        detail.textContent = "BEP20 · " + new Date(p.created_at).toLocaleString("es-ES");
+        row.append(title,detail); host.append(row);
+      });
+    }
+  }
+  async function refreshEnergyPurchaseState() {
+    if (!serverReady || !window.IMPETU_ENERGY_API) return;
+    try {
+      const [info, history] = await Promise.all([
+        window.IMPETU_ENERGY_API("energy_purchase_info"),
+        window.IMPETU_ENERGY_API("energy_purchase_history")
+      ]);
+      energyPurchaseState = {...info.data, history:history.data || []};
+      if (Number.isFinite(Number(info.data?.energy))) demo.energy = Number(info.data.energy);
+      renderDemo();
+      renderEnergyPurchaseState();
+    } catch (error) {
+      if (byId("energyPurchaseMessage")) byId("energyPurchaseMessage").textContent = error.message || "No se pudo consultar la compra de energía.";
+    }
+  }
+  byId("copyEnergyAddressButton")?.addEventListener("click", async () => {
+    const address = String(energyPurchaseState?.address || "");
+    if (!/^0x[0-9a-fA-F]{40}$/.test(address)) return;
+    try { await navigator.clipboard.writeText(address); notify("Dirección BEP20 copiada. Comprueba la red antes de transferir."); }
+    catch (_) { notify("No se pudo copiar automáticamente; mantén pulsada la dirección."); }
+  });
+  byId("energyPurchaseSubmitButton")?.addEventListener("click", async () => {
+    const txHash = byId("energyPurchaseTxHash")?.value.trim() || "";
+    if (!/^0x?[0-9a-fA-F]{64}$/.test(txHash)) { byId("energyPurchaseMessage").textContent = "Introduce un TXID BEP20 válido."; return; }
+    if (!energyPurchaseState?.enabled) { byId("energyPurchaseMessage").textContent = "La recepción está desactivada. No envíes fondos."; return; }
+    if (!confirm("Confirma que enviaste exactamente 1 USDT por BEP20. Los 100 puntos solo se acreditarán tras verificación y aprobación manual.")) return;
+    const button = byId("energyPurchaseSubmitButton"); button.disabled = true;
+    byId("energyPurchaseMessage").textContent = "Registrando solicitud para revisión…";
+    try {
+      await window.IMPETU_ENERGY_API("energy_purchase_submit", {txHash});
+      byId("energyPurchaseMessage").textContent = "Solicitud registrada. La compra está pendiente de verificación y aprobación manual.";
+      byId("energyPurchaseTxHash").value = "";
+      await refreshEnergyPurchaseState();
+    } catch (error) { byId("energyPurchaseMessage").textContent = error.message || "No se pudo registrar la compra."; }
+    finally { renderEnergyPurchaseState(); }
+  });
+  byId("energyClaimButton")?.addEventListener("click", async () => {
+    if (!energyPurchaseState?.purchasedEnergy || !window.IMPETU_ENERGY_API) return;
+    const button = byId("energyClaimButton"); button.disabled = true;
+    try {
+      const result = await window.IMPETU_ENERGY_API("energy_purchase_claim");
+      demo.energy = Number(result.data.energy || 0);
+      energyPurchaseState.purchasedEnergy = Number(result.data.purchased_energy || 0);
+      if (byId("energyReserveMessage")) byId("energyReserveMessage").textContent = result.data.applied > 0
+        ? "Se aplicaron " + result.data.applied + " puntos. La reserva restante se conserva."
+        : "Tu energía está completa. Los puntos siguen guardados en la reserva.";
+      renderDemo(); renderEnergyPurchaseState();
+    } catch (error) {
+      if (byId("energyReserveMessage")) byId("energyReserveMessage").textContent = error.message || "No se pudo aplicar la reserva.";
+    } finally { renderEnergyPurchaseState(); }
+  });
   // Acceso al perfil conectado temprano para que no dependa de inicializaciones posteriores.
   byId("profileButton")?.addEventListener("click",()=>navigate("perfil"));
   // Simulador local de trabajo: los valores no tienen valor monetario ni se envían al servidor.
@@ -360,7 +448,7 @@
     finally{empirePollBusy=false;}
   },60000);
   async function runEconomyAction(action,payload={}){if(!serverReady||!window.IMPETU_API){notify("Verifica tu cuenta de Telegram para usar la billetera.");return null;}if(serverActionBusy){notify("Espera a que termine la operación anterior.");return null;}serverActionBusy=true;try{const data=await window.IMPETU_API(action,payload,requestId());applyServerState(data);saveDemo();renderProfile();if(views.perfil&&!views.perfil.hidden)refreshProfile(true);return data;}catch(error){notify(error.message||"No se pudo completar la operación.");return null;}finally{serverActionBusy=false;}}
-  window.addEventListener("impetu:account-ready",async()=>{try{await window.IMPETU_API("load");serverReady=true;const data=await window.IMPETU_API("empire_status",{},requestId());applyServerState(data);renderDemo();renderProfile();if(!views.comunidad.hidden)loadCommunity();if(!views.perfil.hidden)refreshProfile(true,data);notify("Billetera y energía del imperio sincronizadas.");}catch(error){console.error("Ímpetu wallet sync:",error);notify("No se pudo sincronizar la billetera. Reintenta abrir el juego.");}});
+  window.addEventListener("impetu:account-ready",async()=>{try{await window.IMPETU_API("load");serverReady=true;const data=await window.IMPETU_API("empire_status",{},requestId());applyServerState(data);renderDemo();renderProfile();await refreshEnergyPurchaseState();if(!views.comunidad.hidden)loadCommunity();if(!views.perfil.hidden)refreshProfile(true,data);notify("Billetera y energía del imperio sincronizadas.");}catch(error){console.error("Ímpetu wallet sync:",error);notify("No se pudo sincronizar la billetera. Reintenta abrir el juego.");}});
   // MERCADO ÍMPETU · catálogo, colección, evolución y comercio conectado.
   const rarityOrder=["COMÚN","POCO COMÚN","RARO","ÉPICO","LEGENDARIO","MÍTICO","ÚNICO"];
   const rarityClass={"COMÚN":"common","POCO COMÚN":"uncommon","RARO":"rare","ÉPICO":"epic","LEGENDARIO":"legendary","MÍTICO":"mythic","ÚNICO":"unique"};
