@@ -38,10 +38,10 @@ begin
   v_min_confirmations := v_cfg.min_bep20_confirmations;
 
   if coalesce((p_evidence->>'verified')::boolean,false) is not true
-     or lower(p_evidence->>'txHash')<>lower(p_tx_hash)
-     or p_evidence->>'network'<>'BEP20'
-     or lower(p_evidence->>'recipient')<>lower(v_recipient)
-     or lower(p_evidence->>'tokenContract')<>lower(v_contract)
+     or lower(p_evidence->>'txHash') IS DISTINCT FROM lower(p_tx_hash)
+     or p_evidence->>'network' IS DISTINCT FROM 'BEP20'
+     or lower(p_evidence->>'recipient') IS DISTINCT FROM lower(v_recipient)
+     or lower(p_evidence->>'tokenContract') IS DISTINCT FROM lower(v_contract)
      or coalesce((p_evidence->>'amount')::numeric,-1)<>v_req.unlock_fee_usdt
      or coalesce((p_evidence->>'confirmations')::integer,0)<v_min_confirmations
      or p_confirmations is null or p_confirmations<v_min_confirmations
