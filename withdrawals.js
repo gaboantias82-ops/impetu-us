@@ -26,7 +26,7 @@
     rows.forEach(p=>{const item=document.createElement("article");item.style.cssText="padding:10px 0;border-top:1px solid rgba(160,180,210,.2)";item.innerHTML=`<strong>${money(p.amount_usdt)} USDT · ${(Number(p.amount_usdt)*1000).toLocaleString("es-ES")} US solicitados</strong><div>${escapeHtml(p.network)} · ${escapeHtml(p.status||"pendiente")}</div><small>${new Date(p.created_at).toLocaleString("es-ES")}</small>`;host.append(item);});
   };
   const renderBreakdown = (gross, hint="Calculado según el importe introducido") => {
-    const maintenance=gross*0.20, net=gross-maintenance, unlock=gross*0.10;
+    const maintenance=gross*0.20, unlock=gross*0.10, net=gross-maintenance-unlock;
     setText("payoutGrossValue",money(gross)+" USDT");
     setText("payoutMaintenanceValue",money(maintenance)+" USDT");
     setText("payoutNetValue",money(net)+" USDT");
@@ -42,8 +42,8 @@
     }
     const gross = raw / 1000;
     const maintenance = gross * 0.20;
-    const net = gross - maintenance;
     const unlock = gross * 0.10;
+    const net = gross - maintenance - unlock;
     renderBreakdown(gross);
     setText("payoutCalculation",`Bruto: ${money(gross)} USDT · Mantenimiento 20%: ${money(maintenance)} USDT · Recibirás: ${money(net)} USDT · Desbloqueo adicional 10%: ${money(unlock)} USDT, pagado por separado.${raw>availableUS?" El saldo actual no cubre este importe.":""}`);
     return {raw,gross,maintenance,net,unlock};
