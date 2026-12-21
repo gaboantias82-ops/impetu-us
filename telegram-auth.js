@@ -104,6 +104,44 @@
       if (!response.ok || !body.ok) throw new Error(body.error || body.reason || "No se pudo completar la operación de energía.");
       return body;
     };
+    window.IMPETU_MOONETIX_LINK = async () => {
+      const { data: sessionData, error: sessionError } = await supabase.auth.getSession();
+      const accessToken = sessionData?.session?.access_token;
+      if (sessionError || !accessToken) throw new Error("La sesión no está activa. Reabre Ímpetu US desde Telegram.");
+      const response = await fetch(config.url.replace(/\\/$/, "") + "/functions/v1/moonetix-link", {
+        method: "POST",
+        headers: { "Content-Type": "application/json", "apikey": config.anonKey, "Authorization": `Bearer ${accessToken}` },
+        body: "{}",
+      });
+      const body = await response.json();
+      if (!response.ok || !body.ok) {
+        const error = new Error(body.error || "Las ofertas todavía no están disponibles.");
+        error.status = response.status;
+        throw error;
+      }
+      return body.url;
+    };
+    document.getElementById("moonetixOfferwallButton")?.addEventListener("click", async (event) => {
+      const button = event.currentTarget;
+      const statusNode = document.getElementById("moonetixOfferwallStatus");
+      if (button.disabled) return;
+      button.disabled = true;
+      if (statusNode) statusNode.textContent = "Comprobando disponibilidad segura…";
+      try {
+        const offerwallUrl = await window.IMPETU_MOONETIX_LINK();
+        if (telegram.openLink) telegram.openLink(offerwallUrl);
+        else window.open(offerwallUrl, "_blank", "noopener,noreferrer");
+        if (statusNode) statusNode.textContent = "Abriendo el centro de ofertas…";
+      } catch (error) {
+        if (error.status === 423 || error.status === 503) {
+          if (statusNode) statusNode.textContent = "Moonetix está aprobado, pero las ofertas siguen en preparación. No se ha acreditado ni descontado nada.";
+        } else {
+          if (statusNode) statusNode.textContent = error.message || "No se pudo comprobar la conexión.";
+        }
+      } finally {
+        button.disabled = false;
+      }
+    });
     authReady = true;
     setStatus("CUENTA VERIFICADA");
     window.dispatchEvent(new Event("impetu:account-ready"));
