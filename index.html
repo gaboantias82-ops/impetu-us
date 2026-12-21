@@ -9,11 +9,12 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="style.css?v=20261221-impetu0392-moonetix-tab">
+  <link rel="stylesheet" href="style.css?v=20261221-impetu0411-adsun-tab">
   <script src="https://telegram.org/js/telegram-web-app.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="supabase-config.js?v=20261212-envroute1"></script>
-  <script defer src="app.js?v=20261221-impetu0392-moonetix-tab"></script>
+  <script src="https://api.adsun.io/sdk.js"></script>
+  <script defer src="app.js?v=20261221-impetu0411-adsun-tab"></script>
   <script defer src="telegram-auth.js?v=20261221-impetu0391-moonetix"></script>
 <script defer src="withdrawals.js?v=20261221-impetu0388-net70"></script>
 </head>
@@ -344,6 +345,25 @@
         <div class="withdrawal-preview"><div><span class="holo-icon">✧</span><div><small>RECOMPENSAS</small><h3>Tu progreso, tus logros</h3><p>Tus logros y avances se registran en el juego. Las recompensas canjeables se anunciarán cuando cuenten con fondos confirmados.</p></div></div><div class="withdrawal-status">RECOMPENSAS CANJEABLES EN PREPARACIÓN</div></div>
         <button class="back-home" data-action="inicio">← VOLVER AL INICIO</button>
       </section>
+      <section class="section-block adsun-view panel" id="adsunView" hidden>
+        <div class="section-heading"><div><p class="eyebrow">RECOMPENSAS POR PUBLICIDAD</p><h2>Energía por publicidad</h2></div><span class="phase-tag">ADSUN REWARD</span></div>
+        <div class="adsun-tab-hero">
+          <div class="adsun-tab-orbit" aria-hidden="true"><span>⚡</span><i></i></div>
+          <div><small>ANUNCIOS RECOMPENSADOS</small><h3>Convierte tu atención en energía</h3><p>Elige ver un anuncio completo y recibe 5 puntos de energía cuando Adsun confirme la visualización.</p></div>
+        </div>
+        <article class="adsun-tab-card">
+          <div class="adsun-tab-card-icon" aria-hidden="true">▶</div>
+          <div class="adsun-tab-card-copy">
+            <span class="adsun-tab-kicker">REWARD · BLOQUE 50567</span><h3>Ver anuncio</h3>
+            <p>+5 puntos de energía por visualización verificada. Máximo 100 recompensas al día. Tu energía nunca superará el límite de 100.</p>
+            <button class="adsun-watch-button" id="adsunRewardButton" type="button">VER ANUNCIO · +5 ⚡</button>
+            <p class="adsun-tab-message" id="adsunRewardMessage" role="status" aria-live="polite">Los anuncios dependen de la disponibilidad de campañas. No se entrega energía por anuncios incompletos, duplicados o no verificados.</p>
+          </div>
+        </article>
+        <div class="adsun-tab-rules"><p><b>01</b><span>La participación es voluntaria.</span></p><p><b>02</b><span>La recompensa es energía interna, nunca US ni USDT.</span></p><p><b>03</b><span>Supabase valida el callback de Adsun y evita duplicados.</span></p></div>
+        <button class="back-home" data-action="inicio">← VOLVER AL CENTRO DE OPERACIONES</button>
+      </section>
+
       <section class="section-block withdrawals-view panel" id="withdrawalsView" hidden>
         <div class="section-heading"><div><p class="eyebrow">ECONOMÍA · CONVERSIÓN Y TESORERÍA</p><h2>Retiros</h2></div><span class="phase-tag">RETIROS CON VERIFICACIÓN</span></div>
         <p class="tab-intro">La conversión de referencia ya está activa para calcular el equivalente del saldo y las solicitudes: 1.000 US = 1 USDT. La conversión se aplica al importe elegible al solicitar un retiro; no genera una transferencia automática ni garantiza disponibilidad de tesorería.</p>
@@ -516,6 +536,7 @@
       <button class="nav-item" data-action="negocios"><span>▥</span><small>IMPERIO</small></button>
       <button class="nav-item" data-action="mercado"><span>⇄</span><small>MERCADO</small></button>
       <button class="nav-item" data-action="moonetix"><span>✦</span><small>OFERTAS</small></button>
+      <button class="nav-item" data-action="publicidad"><span>▶</span><small>PUBLICIDAD</small></button>
       <button class="nav-item" data-action="retiros"><span>⇧</span><small>RETIROS</small></button>
     </nav>
   </div>
