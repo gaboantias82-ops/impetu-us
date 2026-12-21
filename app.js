@@ -180,6 +180,48 @@
       });
     }
   }
+  let adsunRewardController = null, adsunRewardBusy = false;
+  byId("adsunRewardButton")?.addEventListener("click", async () => {
+    const button = byId("adsunRewardButton");
+    if (adsunRewardBusy) return;
+    if (!serverReady || !window.IMPETU_API) {
+      notify("Abre ÍMPETU desde Telegram y espera la sincronización de tu cuenta.");
+      return;
+    }
+    if (!window.Adsun?.init) {
+      notify("El servicio de anuncios todavía no está disponible. Inténtalo más tarde.");
+      return;
+    }
+    adsunRewardBusy = true;
+    let adsunRewardVerified = false;
+    if (button) { button.disabled = true; button.textContent = "CARGANDO ANUNCIO…"; }
+    try {
+      if (!adsunRewardController) {
+        adsunRewardController = window.Adsun.init({blockId:"50567"});
+        adsunRewardController.addEventListener("onReward", async () => {
+          // This event follows Adsun's server verification; refresh only, never credit in the browser.
+          await new Promise(resolve => setTimeout(resolve, 1200));
+          await refreshEnergyPurchaseState();
+          adsunRewardVerified = true;
+          if (byId("adsunRewardMessage")) byId("adsunRewardMessage").textContent = "Adsun confirmó la visualización. Tu energía se ha actualizado desde el servidor.";
+          notify("Recompensa confirmada por Adsun. Energía actualizada.");
+        });
+        adsunRewardController.addEventListener("onBannerNotFound", () => {
+          if (byId("adsunRewardMessage")) byId("adsunRewardMessage").textContent = "No hay anuncios disponibles en este momento. Inténtalo más tarde.";
+        });
+      }
+      await adsunRewardController.show();
+      if (!adsunRewardVerified && byId("adsunRewardMessage")) byId("adsunRewardMessage").textContent = "El anuncio terminó. La recompensa solo aparecerá cuando Adsun confirme la visualización y el servidor actualice tu energía.";
+      if (!adsunRewardVerified) notify("Anuncio terminado. Esperando confirmación segura…");
+    } catch (error) {
+      console.info("Adsun rewarded ad not completed:", error);
+      if (byId("adsunRewardMessage")) byId("adsunRewardMessage").textContent = "No se completó el anuncio o no había inventario disponible. No se entregó recompensa.";
+      notify("No se completó el anuncio. No se entregó energía.");
+    } finally {
+      adsunRewardBusy = false;
+      if (button) { button.disabled = false; button.textContent = "VER ANUNCIO · +5 ⚡"; }
+    }
+  });
   async function refreshEnergyPurchaseState() {
     if (!serverReady || !window.IMPETU_ENERGY_API) return;
     try {

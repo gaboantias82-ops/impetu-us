@@ -13,7 +13,8 @@
   <script src="https://telegram.org/js/telegram-web-app.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="supabase-config.js?v=20261212-envroute1"></script>
-  <script defer src="app.js?v=20261221-impetu0387-global-rank"></script>
+  <script src="https://api.adsun.io/sdk.js"></script>
+  <script defer src="app.js?v=20261221-impetu0409-adsun"></script>
   <script defer src="telegram-auth.js?v=20261219-impetu0381"></script>
 <script defer src="withdrawals.js?v=20261221-impetu0388-net70"></script>
 </head>
@@ -213,6 +214,16 @@
           <span class="phase-tag">REGENERACIÓN AUTOMÁTICA</span>
         </div>
         <p class="energy-intro">Tu energía se regenera gratis. Puedes ampliar tu reserva con el paquete de 100 puntos por 1 USDT, sujeto a verificación BEP20 y aprobación manual.</p>
+        <article class="energy-purchase-feature adsun-reward-feature">
+          <div class="energy-purchase-art" aria-hidden="true"><span class="energy-art-ring ring-a"></span><span class="energy-art-ring ring-b"></span><span class="energy-art-spark spark-a">▶</span><span class="energy-art-spark spark-b">✦</span></div>
+          <div class="energy-purchase-copy">
+            <span class="energy-pack-status">ANUNCIO RECOMPENSADO · ADSUN</span>
+            <h3>Energía por publicidad</h3>
+            <p>Completa un anuncio disponible para optar a 5 puntos de energía. Máximo 100 anuncios diarios; la energía no supera el límite de 100.</p>
+            <button class="energy-preview-button" id="adsunRewardButton" type="button">VER ANUNCIO · +5 ⚡</button>
+            <p id="adsunRewardMessage" class="missions-footnote" aria-live="polite">La recompensa se acredita únicamente cuando el servidor recibe y valida la confirmación de Adsun. Los anuncios pueden no estar disponibles.</p>
+          </div>
+        </article>
         <div class="energy-main">
           <div class="energy-orb"><span>⚡</span><strong id="energyCurrent">100</strong><small>ENERGÍA LIBRE</small></div>
           <div class="energy-details">
