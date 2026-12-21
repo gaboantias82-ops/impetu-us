@@ -36,10 +36,22 @@ if (!html.includes("style.css?v=20261216-impetu03728")) {
   fail("La hoja de estilos debe usar la clave de caché del checkpoint vigente");
 }
 if (!process.exitCode) pass("La hoja de estilos usa la clave de caché vigente");
-if (!html.includes("app.js?v=20261221-impetu0386-energy")) {
+if (!html.includes("app.js?v=20261221-impetu0387-global-rank")) {
   fail("El bundle principal debe usar la clave de caché del checkpoint vigente");
 }
 if (!process.exitCode) pass("El bundle principal usa la clave de caché vigente");
+if (!appSource.includes('id="marketLeaderboardRows"') ||
+    !appSource.includes('async function loadMarketLeaderboard()') ||
+    !appSource.includes('socialAction("leaderboard")') ||
+    appSource.includes("La clasificación entre jugadores se activará al conectar cuentas y servidor.")) {
+  fail("Mercado debe consultar y mostrar la clasificación global desde el servidor");
+}
+if (!process.exitCode) pass("Mercado muestra la clasificación global conectada al servidor");
+if (!appSource.includes('retiros:"Centro de retiros. Las solicitudes están habilitadas y los pagos se gestionan manualmente desde Tesorería tras su revisión."')) {
+  fail("La navegación de Retiros no debe mostrar el aviso obsoleto de pagos desactivados");
+}
+if (!process.exitCode) pass("Retiros informa correctamente que las solicitudes están habilitadas y el pago es manual");
+
 if (html.includes("sin compras ni recargas") || html.includes("<b>Sin recargas</b>")) {
   fail("El Centro de Energía no debe descartar el modelo híbrido de recargas");
 }
