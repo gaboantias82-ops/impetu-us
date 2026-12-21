@@ -4,7 +4,7 @@ const BSC_USDT_CONTRACT = "0x55d398326f99059fF775485246999027B3197955";
 const TRANSFER_TOPIC = "0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef";
 type VerificationSuccess = { verified: true; network: "BEP20"; txHash: string; tokenContract: string; recipient: string; amount: string; confirmations: number; blockNumber: string; verificationSource: string };
 type VerificationResult = VerificationSuccess | { verified: false; reason: string };
-type Input = { network: "BEP20"; txHash: string; recipient: string; amount: string; minConfirmations: number };
+type Input = { network: "BEP20"; txHash: string; recipient: string; amount: string; minConfirmations: number; sender?: string };
 const fail = (reason: string): VerificationResult => ({ verified: false, reason });
 function decodeAbiString(value: string): string {
  const hex=value.toLowerCase().replace(/^0x/,"");
@@ -47,7 +47,9 @@ async function verifyBsc(input:Input):Promise<VerificationResult>{
  const finalizedHeight=BigInt(finalizedBlock.number);if(finalizedHeight<block)return fail("La transacción BSC aún no está finalizada");
  const confirmations=Number(finalizedHeight-block+1n);if(!Number.isSafeInteger(confirmations)||confirmations<input.minConfirmations)return fail("Confirmaciones BEP20 insuficientes");
  const recipient=input.recipient.toLowerCase();
- const logs=(receipt.logs||[]).filter((log:any)=>String(log.address).toLowerCase()===contract&&log.removed!==true&&String(log.topics?.[0]).toLowerCase()===TRANSFER_TOPIC&&topicAddress(log.topics?.[2]).toLowerCase()===recipient);
+ const sender=input.sender?.toLowerCase();
+ if(sender&&!/^0x[a-f0-9]{40}$/.test(sender))return fail("Dirección emisora BEP20 no válida");
+ const logs=(receipt.logs||[]).filter((log:any)=>String(log.address).toLowerCase()===contract&&log.removed!==true&&String(log.topics?.[0]).toLowerCase()===TRANSFER_TOPIC&&(!sender||topicAddress(log.topics?.[1]).toLowerCase()===sender)&&topicAddress(log.topics?.[2]).toLowerCase()===recipient);
  for(const log of logs){const amount=parseUnits(BigInt(log.data).toString(),18);if(amountMatches(amount,input.amount))return{verified:true,network:"BEP20",txHash:input.txHash,tokenContract:contract,recipient,amount,confirmations,blockNumber:block.toString(),verificationSource:"bsc_json_rpc_receipt"};}
  return fail("No hay evento Transfer del contrato USDT esperado con destinatario e importe exactos");
 }
