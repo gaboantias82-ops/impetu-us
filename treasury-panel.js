@@ -39,6 +39,19 @@
     if (!response.ok || !body.ok) throw new Error(body.error || "No se pudo completar la operación.");
     return body;
   };
+  const energyApi = async (action, payload = {}) => {
+    const session = await getSession();
+    if (!session?.access_token) throw new Error("La sesión expiró. Inicia sesión de nuevo.");
+    const response = await fetch(config.url.replace(/\\/$/, "") + "/functions/v1/energy-api", {
+      method: "POST",
+      headers: { "Content-Type": "application/json", apikey: config.anonKey, Authorization: "Bearer " + session.access_token },
+      body: JSON.stringify({ action, ...payload })
+    });
+    let body = {};
+    try { body = await response.json(); } catch (_) {}
+    if (!response.ok || !body.ok) throw new Error(body.error || "No se pudo completar la operación de energía.");
+    return body;
+  };
   const diagnostic = async () => {
     const session = await getSession();
     if (!session?.access_token) throw new Error("Inicia sesión para ejecutar el diagnóstico.");
@@ -170,6 +183,53 @@
       host.append(card);
     });
   }
+  function renderEnergyPurchases(rows) {
+    const host = $("energyPurchaseList");
+    host.replaceChildren();
+    if (!rows?.length) { host.append(element("div", "empty", "No hay compras de energía pendientes de revisión.")); return; }
+    rows.forEach((row) => {
+      const card = element("article", "operation");
+      const head = element("div", "operation-head");
+      const title = element("div");
+      title.append(
+        element("h3", "", playerName(row)),
+        element("p", "", "Solicitud: " + date(row.created_at)),
+        element("span", "pill", "BEP20 · PENDIENTE")
+      );
+      head.append(title, element("strong", "amount", money(row.amount_usdt) + " USDT"));
+      card.append(head);
+      const details = element("div", "details");
+      details.append(
+        detail("RECARGA", Number(row.energy_points || 100).toLocaleString("es-ES") + " puntos"),
+        detail("TXID", row.tx_hash || "—", true),
+        detail("ID SOLICITUD", row.id),
+        detail("JUGADOR", row.player_id)
+      );
+      card.append(details);
+      const actions = element("div", "operation-actions");
+      const approve = button("Verificar y acreditar +100", "approve", (ev) => {
+        if (!confirm("¿Verificar esta transferencia BEP20 y acreditar 100 puntos de energía? Solo se aprobará si el TXID acredita exactamente 1 USDT a la billetera oficial y tiene al menos 15 confirmaciones.")) return;
+        runOperation(ev.currentTarget, "Verificando TXID BEP20 y acreditando la reserva…", async () => {
+          await energyApi("energy_purchase_admin_review", {
+            requestId: row.id, approve: true,
+            note: "Verificado y aprobado desde Tesorería."
+          });
+        });
+      });
+      const reject = button("Rechazar", "reject", (ev) => {
+        if (!confirm("¿Rechazar esta compra? No se acreditarán puntos.")) return;
+        runOperation(ev.currentTarget, "Registrando rechazo…", async () => {
+          await energyApi("energy_purchase_admin_review", {
+            requestId: row.id, approve: false,
+            note: "Rechazado desde Tesorería."
+          });
+        });
+      });
+      actions.append(approve, reject);
+      card.append(actions);
+      host.append(card);
+    });
+  }
   function renderAudit(rows) {
     const host = $("auditList");
     host.replaceChildren();
@@ -198,15 +258,19 @@
     text($("autoCredit"), data.autoCreditEnabled ? "ACTIVA" : "DESACTIVADA");
     $("depositToggle").setAttribute("aria-pressed", String(!!data.depositIntakeEnabled));
     $("withdrawalToggle").setAttribute("aria-pressed", String(!!data.withdrawalIntakeEnabled));
+    if ($("energyPurchaseToggle")) $("energyPurchaseToggle").setAttribute("aria-pressed", String(!!data.energyPurchaseIntakeEnabled));
   }
   async function loadAll() {
     showMessage("Actualizando datos de tesorería…");
-    const [summary, deposits, payouts, audit] = await Promise.all([
-      api("treasury_summary"), api("deposit_queue"), api("payout_queue"), api("treasury_audit")
+    const [summary, deposits, payouts, audit, energy] = await Promise.all([
+      api("treasury_summary"), api("deposit_queue"), api("payout_queue"), api("treasury_audit"),
+      energyApi("energy_purchase_admin_queue")
     ]);
-    renderSummary(summary.data || {});
+    const energyData = energy.data || [];
+    renderSummary({...summary.data, energyPurchaseIntakeEnabled:!!energy.intakeEnabled});
     renderDeposits(deposits.data || []);
     renderPayouts(payouts.data || []);
+    renderEnergyPurchases(energyData); 
     renderAudit(audit.data || []);
     showMessage("Datos actualizados · " + new Date().toLocaleTimeString("es-ES"));
   }
@@ -216,6 +280,14 @@
     if (!confirm("¿" + (currently ? "Desactivar" : "Activar") + " " + label + "?")) return;
     await runOperation(node, "Actualizando control…", async () => {
       await api("treasury_set_intake", { kind, enabled: !currently });
+    });
+  }
+  async function changeEnergyIntake(node) {
+    const currently = $("energyPurchaseToggle")?.getAttribute("aria-pressed") === "true";
+    if (!confirm("¿" + (currently ? "Desactivar" : "Activar") + " las compras de energía? " +
+      (currently ? "Los jugadores dejarán de poder registrar nuevas compras." : "Los jugadores podrán enviar 1 USDT por BEP20 para solicitar 100 puntos, sujetos a verificación y aprobación manual.") )) return;
+    await runOperation(node, "Actualizando recepción de compras de energía…", async () => {
+      await energyApi("energy_purchase_admin_set_intake", { enabled: !currently });
     });
   }
   async function enterPanel() {
@@ -241,6 +313,7 @@
         if (node.dataset.reload === "deposits") renderDeposits((await api("deposit_queue")).data || []);
         if (node.dataset.reload === "payouts") renderPayouts((await api("payout_queue")).data || []);
         if (node.dataset.reload === "audit") renderAudit((await api("treasury_audit")).data || []);
+        if (node.dataset.reload === "energy") renderEnergyPurchases((await energyApi("energy_purchase_admin_queue")).data || []);
       } catch (error) { showMessage(error.message, true); }
     }));
   }
@@ -253,6 +326,7 @@
       auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: true }
     });
     initTabs();
+    $("energyPurchaseToggle")?.addEventListener("click", (event) => { void changeEnergyIntake(event.currentTarget); });
     $("loginForm").addEventListener("submit", async (event) => {
       event.preventDefault();
       const btn = $("loginButton");
