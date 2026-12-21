@@ -34,6 +34,7 @@
     perfil: document.getElementById("profileView"),
     tareas: document.getElementById("tasksView"),
     moonetix: document.getElementById("moonetixView"),
+    publicidad: document.getElementById("adsunView"),
     comunidad: document.getElementById("communityView"),
     retiros: document.getElementById("withdrawalsView")
   };
@@ -180,6 +181,46 @@
       });
     }
   }
+  // Adsun Reward 50567 — dedicated tab; server callback is the only reward authority.
+  let adsunRewardController = null, adsunRewardBusy = false;
+  const adsunRewardButton = byId("adsunRewardButton");
+  const adsunRewardMessage = byId("adsunRewardMessage");
+  function setAdsunMessage(message) { if (adsunRewardMessage) adsunRewardMessage.textContent = message; }
+  adsunRewardButton?.addEventListener("click", async () => {
+    if (adsunRewardBusy) return;
+    if (!tg || !tg.initData || !serverReady || !window.IMPETU_API) {
+      setAdsunMessage("Abre ÍMPETU US desde Telegram y espera la sincronización de tu cuenta.");
+      notify("Inicia ÍMPETU desde Telegram para ver anuncios."); return;
+    }
+    if (!window.Adsun?.init) {
+      setAdsunMessage("El SDK de Adsun no terminó de cargar. Cierra y vuelve a abrir ÍMPETU.");
+      notify("Adsun todavía no está disponible."); return;
+    }
+    adsunRewardBusy = true; adsunRewardButton.disabled = true; adsunRewardButton.textContent = "CARGANDO ANUNCIO…";
+    setAdsunMessage("Buscando un anuncio disponible. La recompensa se valida en el servidor.");
+    try {
+      if (!adsunRewardController) {
+        adsunRewardController = window.Adsun.init({blockId:"50567"});
+        adsunRewardController.addEventListener("onReward", async () => {
+          setAdsunMessage("Adsun confirmó la visualización. Actualizando tu energía…");
+          await refreshEnergyPurchaseState();
+          setAdsunMessage("Confirmación recibida. Consulta tu energía disponible; se aplicaron los límites del servidor.");
+          notify("Visualización verificada por Adsun.");
+        });
+        adsunRewardController.addEventListener("onBannerNotFound", () => setAdsunMessage("No hay anuncios disponibles para tu cuenta en este momento. Inténtalo más tarde."));
+        adsunRewardController.addEventListener("onNotSuitable", () => setAdsunMessage("Adsun no pudo validar esta visualización. No se entregó energía."));
+        adsunRewardController.addEventListener("onNonStopShow", () => setAdsunMessage("Espera un momento antes de solicitar otro anuncio."));
+        adsunRewardController.addEventListener("onError", () => setAdsunMessage("Hubo un problema al cargar el anuncio. No se entregó energía."));
+      }
+      await adsunRewardController.show();
+      setAdsunMessage("Solicitud finalizada. Solo recibirás energía si Adsun confirma la visualización y el servidor valida el callback.");
+    } catch (result) {
+      setAdsunMessage((result?.description || "No se pudo completar el anuncio.") + " No se entregó energía.");
+      notify("Anuncio no completado.");
+    } finally {
+      adsunRewardBusy = false; adsunRewardButton.disabled = false; adsunRewardButton.textContent = "VER ANUNCIO · +5 ⚡";
+    }
+  });
   async function refreshEnergyPurchaseState() {
     if (!serverReady || !window.IMPETU_ENERGY_API) return;
     try {
