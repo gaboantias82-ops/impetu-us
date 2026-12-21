@@ -124,13 +124,14 @@ Deno.serve(async (req) => {
           if (!normalized) return reply({ error: "TXID BEP20 no válido." }, 400);
           transactionHash = "0x" + normalized;
           const { data: cfg, error: cfgError } = await db.from("treasury_config")
-            .select("min_bep20_confirmations").eq("id", true).single();
-          if (cfgError || !cfg) return reply({ error: "Configuración de verificación BEP20 no disponible." }, 503);
+            .select("min_bep20_confirmations,bep20_address").eq("id", true).single();
+          if (cfgError || !cfg?.bep20_address) return reply({ error: "Configuración de verificación BEP20 no disponible." }, 503);
           const expectedAmount = payoutAction === "paid" ? String(payout.amount) : String(payout.unlock_fee_usdt);
           const evidence = await verifyIncomingUsdt({
             network: "BEP20", txHash: transactionHash,
             recipient: payout.destination_address, amount: expectedAmount,
             minConfirmations: cfg.min_bep20_confirmations,
+            sender: cfg.bep20_address,
           });
           if (!evidence.verified) return reply({
             ok: false, verified: false,
