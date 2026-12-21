@@ -48,7 +48,7 @@ if (!html.includes("REGENERACIÓN GRATUITA + RECARGA PREMIUM")) {
 }
 if (!process.exitCode) pass("El Centro de Energía refleja el modelo híbrido sin activar cobros");
 if (!html.includes('id="energyPackPreviewButton"') || !html.includes("+100") || !html.includes("1 USDT") ||
-    !html.includes('id="energyPurchaseSubmitButton" disabled') || !html.includes("No envíes fondos mientras el botón esté desactivado.")) {
+    !html.includes('id="energyPurchaseSubmitButton" disabled') || !html.includes("Cargando dirección BEP20 y estado de recepción…")) {
   fail("El paquete de energía debe mostrar 100 puntos por 1 USDT en modo de prueba sin cobro");
 }
 if (!appSource.includes('byId("energyPackPreviewButton")?.addEventListener("click"') ||
@@ -195,6 +195,22 @@ if (!/!==\s*56n/.test(blockchain) ||
   fail("La verificación BEP20 debe validar BNB mainnet, recibo y bloque finalizado");
 }
 if (!process.exitCode) pass("Tesorería privada, auditoría, depósitos y retiros BEP20 con verificación de cadena");
+const energyApiSource = read("supabase/functions/energy-api/index.ts");
+const energyMigration = read("supabase/migrations/20261220050000_complete_energy_purchase_pipeline_bep20.sql");
+if (!treasuryHtml.includes('id="tab-energy"') ||
+    !treasuryHtml.includes('id="energyPurchaseToggle"') ||
+    !treasuryJs.includes('energy_purchase_admin_queue') ||
+    !treasuryJs.includes('energy_purchase_admin_set_intake') ||
+    !energyApiSource.includes('energy_purchase_admin_set_intake') ||
+    !energyApiSource.includes('energy_purchase_info') ||
+    !energyApiSource.includes('energy_purchase_submit') ||
+    !energyMigration.includes('create table if not exists public.energy_purchase_requests') ||
+    !energyMigration.includes('impetu_review_energy_purchase') ||
+    !energyMigration.includes('impetu_claim_purchased_energy')) {
+  fail("Las compras de energía deben contar con recepción, cola de Tesorería, verificación BEP20 y reserva acreditable");
+}
+if (!process.exitCode) pass("Compras de energía BEP20 conectadas con Tesorería y aprobación manual");
+
 
 if (process.exitCode) {
   console.error("Laboratorio: smoke checks fallidos. No aprobar ni desplegar.");
