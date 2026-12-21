@@ -188,7 +188,10 @@ if (!depositApi.includes('const adminActions') ||
 if (!/!==\s*56n/.test(blockchain) ||
     !blockchain.includes('eth_getTransactionReceipt') ||
     !blockchain.includes('eth_getBlockByNumber') ||
-    !blockchain.includes('"finalized"')) {
+    !blockchain.includes('"finalized"') ||
+    !blockchain.includes("input.sender") ||
+    !blockchain.includes("log.topics?.[1]") ||
+    !depositApi.includes("sender: cfg.bep20_address")) {
   fail("La verificación BEP20 debe validar BNB mainnet, recibo y bloque finalizado");
 }
 if (!process.exitCode) pass("Tesorería privada, auditoría, depósitos y retiros BEP20 con verificación de cadena");
