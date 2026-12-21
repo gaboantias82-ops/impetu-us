@@ -185,7 +185,7 @@ if (!depositApi.includes('const adminActions') ||
     !depositApi.includes('network !== "BEP20"')) {
   fail("La API financiera debe verificar rol administrativo y limitar nuevas operaciones a BEP20");
 }
-if (!blockchain.includes('!== 56n') ||
+if (!/!==\\s*56n/.test(blockchain) ||
     !blockchain.includes('eth_getTransactionReceipt') ||
     !blockchain.includes('eth_getBlockByNumber') ||
     !blockchain.includes('"finalized"')) {
