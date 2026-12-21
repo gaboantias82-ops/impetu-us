@@ -5,6 +5,7 @@ on:
     branches:
       - "lab/**"
       - "hotfix/**"
+      - "feature/**"
   pull_request:
     branches:
       - main
@@ -16,6 +17,11 @@ on:
       - "supabase-config.js"
       - "style.css"
       - "admin/**"
+      - "tesoreria.html"
+      - "treasury-panel.js"
+      - "treasury-panel.css"
+      - "supabase/functions/**"
+      - "supabase/migrations/**"
       - "scripts/**"
       - ".github/workflows/lab-quality-gates.yml"
 
@@ -42,6 +48,7 @@ jobs:
           node --check telegram-auth.js
           node --check withdrawals.js
           node --check supabase-config.js
+          node --check treasury-panel.js
           if [ -f admin/treasury.js ]; then node --check admin/treasury.js; fi
       - name: Run dependency-free smoke checks
         run: node scripts/lab-smoke-check.mjs
