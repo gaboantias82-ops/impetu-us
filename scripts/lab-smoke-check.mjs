@@ -36,7 +36,7 @@ if (!html.includes("style.css?v=20261216-impetu03728")) {
   fail("La hoja de estilos debe usar la clave de caché del checkpoint vigente");
 }
 if (!process.exitCode) pass("La hoja de estilos usa la clave de caché vigente");
-if (!html.includes("app.js?v=20261220-impetu0382")) {
+if (!html.includes("app.js?v=20261221-impetu0386-energy")) {
   fail("El bundle principal debe usar la clave de caché del checkpoint vigente");
 }
 if (!process.exitCode) pass("El bundle principal usa la clave de caché vigente");
