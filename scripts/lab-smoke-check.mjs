@@ -16,6 +16,12 @@ const required = [
   "telegram-auth.js",
   "withdrawals.js",
   "supabase-config.js",
+  "tesoreria.html",
+  "treasury-panel.js",
+  "treasury-panel.css",
+  "supabase/functions/deposit-api/index.ts",
+  "supabase/functions/deposit-api/blockchain.ts",
+  "supabase/functions/treasury-diagnostics/index.ts",
 ];
 for (const file of required) {
   if (!fs.existsSync(path.join(root, file))) fail(`Falta archivo requerido: ${file}`);
@@ -157,6 +163,35 @@ if (!treasuryDiagnostics.includes("https://impetu-us-game-po7527qkh-jesustime.ve
   fail("La función de diagnóstico de tesorería no permite la preview 0382");
 }
 if (!process.exitCode) pass("CORS de diagnóstico de tesorería incluye la preview 0382");
+
+
+const treasuryHtml = read("tesoreria.html");
+const treasuryJs = read("treasury-panel.js");
+const depositApi = read("supabase/functions/deposit-api/index.ts");
+const blockchain = read("supabase/functions/deposit-api/blockchain.ts");
+if (!treasuryHtml.includes("BEP20 · BNB SMART CHAIN") ||
+    !treasuryHtml.includes('id="loginForm"') ||
+    !treasuryHtml.includes('id="tab-audit"')) {
+  fail("El panel privado debe exponer login, operación BEP20 y auditoría");
+}
+if (!treasuryJs.includes('api("treasury_audit")') ||
+    !treasuryJs.includes('api("payout_queue")') ||
+    !treasuryJs.includes('api("deposit_queue")')) {
+  fail("Tesorería debe cargar auditoría, depósitos y retiros desde la API protegida");
+}
+if (!depositApi.includes('const adminActions') ||
+    !depositApi.includes('from("admin_users")') ||
+    !depositApi.includes('"treasury_audit"') ||
+    !depositApi.includes('network !== "BEP20"')) {
+  fail("La API financiera debe verificar rol administrativo y limitar nuevas operaciones a BEP20");
+}
+if (!blockchain.includes('!== 56n') ||
+    !blockchain.includes('eth_getTransactionReceipt') ||
+    !blockchain.includes('eth_getBlockByNumber') ||
+    !blockchain.includes('"finalized"')) {
+  fail("La verificación BEP20 debe validar BNB mainnet, recibo y bloque finalizado");
+}
+if (!process.exitCode) pass("Tesorería privada, auditoría, depósitos y retiros BEP20 con verificación de cadena");
 
 if (process.exitCode) {
   console.error("Laboratorio: smoke checks fallidos. No aprobar ni desplegar.");
