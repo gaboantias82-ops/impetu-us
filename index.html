@@ -273,10 +273,6 @@
           <div><small>ENERGÍA GRATUITA DISPONIBLE</small><strong><span id="workEnergyValue">100</span> <em>/ 100</em></strong></div>
           <span>REGENERACIÓN +1 / 5 MIN</span>
         </div>
-        <div class="daily-work-card moonetix-offer-card">
-          <div><small>OFERTAS PATROCINADAS · RECOMPENSA ENERGÉTICA</small><h3>Gana energía completando ofertas</h3><p id="moonetixOfferwallStatus">Integración técnica en preparación. Las ofertas se habilitarán después de validar la conexión y las recompensas.</p></div>
-          <button id="moonetixOfferwallButton" type="button">CONSULTAR OFERTAS ↗</button>
-        </div>
         <div class="work-options">
           <article class="work-card work-basic">
             <div class="work-card-top"><span class="work-symbol">⌁</span><span class="work-level">NIVEL 1 · INICIAL</span></div>
@@ -499,21 +495,17 @@
         <button class="back-home" data-action="inicio">← VOLVER AL INICIO</button>
       </section>
 
-      <section class="section-block sponsor-center-view panel" id="sponsorsView" hidden aria-hidden="true">
-        <div class="section-heading"><div><p class="eyebrow">CENTRO DE OPORTUNIDADES</p><h2>Patrocinadores</h2></div><span class="phase-tag">EN PREPARACIÓN</span></div>
-        <p class="tab-intro">Aquí aparecerán campañas reales de empresas colaboradoras. Solo se habilitarán ofertas cuando el proveedor haya aprobado la cuenta, el seguimiento y las condiciones de recompensa.</p>
-        <div class="sponsor-wallet-grid">
-          <article><small>GANANCIAS REALES</small><strong>— <em>USD</em></strong><span>Sin proveedor conectado</span></article>
-          <article><small>DISPONIBLE PARA RETIRO</small><strong>— <em>USD</em></strong><span>No hay pagos habilitados</span></article>
-          <article><small>CONVERSIONES</small><strong>0</strong><span>Esperando integración</span></article>
+      <section class="section-block moonetix-view panel" id="moonetixView" hidden>
+        <div class="section-heading"><div><p class="eyebrow">ENERGÍA EXTRA · OFERTAS VERIFICADAS</p><h2>Centro Moonetix</h2></div><span class="phase-tag">EN PREPARACIÓN</span></div>
+        <div class="moonetix-hero">
+          <div class="moonetix-orbit" aria-hidden="true"><span>✦</span><i></i><b></b></div>
+          <div><small>CONVIERTE ACTIVIDAD EN ENERGÍA</small><h3>Tu próxima energía<br><em>está en las ofertas.</em></h3><p>Explora campañas patrocinadas y completa las actividades elegibles. Las recompensas se entregarán en pequeñas porciones de energía del juego, de acuerdo con sus límites.</p></div>
         </div>
-        <div class="sponsor-status-panel"><span class="sponsor-status-dot"></span><div><b>La cuenta de patrocinador aún no está conectada</b><p>Los enlaces de registro te llevan a la documentación oficial. Completa el registro directamente con cada proveedor y confirma que acepta tu modalidad de publicación y tus métodos de cobro antes de compartir credenciales.</p></div></div>
-        <div class="sponsor-provider-grid">
-          <article class="sponsor-provider-card"><div class="sponsor-provider-top"><span class="sponsor-provider-logo">B</span><span class="sponsor-provider-state">POR SOLICITAR</span></div><h3>BitLabs</h3><p>Encuestas y ofertas. La integración requiere cuenta de publisher, identificador de aplicación y configuración de callbacks para verificar conversiones.</p><ul><li>Confirmar aprobación de publisher.</li><li>Confirmar países y tráfico aceptados.</li><li>Confirmar liquidación, moneda, mínimo y red cripto disponible.</li></ul><a href="https://developer.bitlabs.ai/docs/getting-started" target="_blank" rel="noopener noreferrer">Ver documentación oficial ↗</a></article>
-          <article class="sponsor-provider-card"><div class="sponsor-provider-top"><span class="sponsor-provider-logo">A</span><span class="sponsor-provider-state">POR SOLICITAR</span></div><h3>ayeT-Studios</h3><p>Offerwall y campañas de rendimiento. Antes de integrarlo hay que validar la experiencia dentro de Telegram WebView y la firma de sus callbacks.</p><ul><li>Solicitar acceso de publisher.</li><li>Validar integración web y compatibilidad.</li><li>Confirmar términos y pagos admitidos.</li></ul><a href="https://www.ayetstudios.com/products/offerwall" target="_blank" rel="noopener noreferrer">Ver programa oficial ↗</a></article>
-          <article class="sponsor-provider-card"><div class="sponsor-provider-top"><span class="sponsor-provider-logo">A+</span><span class="sponsor-provider-state">ELEGIBILIDAD PENDIENTE</span></div><h3>AppLixir</h3><p>Vídeos recompensados para juegos HTML5. Su programa de publishers tiene requisitos de volumen; hay que comprobar si el proyecto califica.</p><ul><li>Consultar requisitos de tráfico.</li><li>Solicitar evaluación de publisher.</li><li>Confirmar formato web y condiciones de pago.</li></ul><a href="https://www.applixir.com/faq/" target="_blank" rel="noopener noreferrer">Consultar requisitos oficiales ↗</a></article>
-        </div>
-        <div class="sponsor-process-panel"><div class="section-heading"><div><p class="eyebrow">CÓMO SE VALIDARÁN LOS PREMIOS</p><h3>Protección de cada conversión</h3></div><span class="phase-tag">SERVIDOR</span></div><div class="sponsor-process-steps"><div><b>01</b><strong>Actividad</strong><p>El jugador completa una oferta aceptada.</p></div><div><b>02</b><strong>Confirmación</strong><p>El proveedor envía un callback firmado.</p></div><div><b>03</b><strong>Revisión</strong><p>Se valida firma, importe, duplicados y estado.</p></div><div><b>04</b><strong>Recompensa</strong><p>Se registra el saldo real solo tras aprobación.</p></div></div><p class="sponsor-legal-note">El saldo US y los movimientos reales de USDT se registran por separado. El saldo US elegible podrá convertirse conforme a las reglas del programa cuando la conversión esté habilitada. Esta pantalla es informativa: no ofrece tareas activas, no acredita saldos y no procesa retiros.</p></div>
+        <div class="moonetix-reward-panel"><span class="moonetix-reward-icon">⚡</span><div><small>TIPO DE RECOMPENSA</small><strong>Energía ÍMPETU</strong><p>No recibirás US ni USDT por estas ofertas. La energía solo se acreditará después de que Moonetix confirme una conversión válida.</p></div></div>
+        <div class="moonetix-status-panel"><span class="moonetix-status-dot"></span><div><b>Integración técnica en preparación</b><p id="moonetixOfferwallStatus">El acceso se habilitará cuando terminen las pruebas de autenticación, verificación de conversiones y reversos. No se ha acreditado ni descontado nada.</p></div></div>
+        <button class="moonetix-open-button" id="moonetixOfferwallButton" type="button">CONSULTAR OFERTAS <span>↗</span></button>
+        <div class="moonetix-rules"><p class="eyebrow">CÓMO FUNCIONARÁ</p><div><b>01</b><p><strong>Elige una oferta</strong><span>Revisa las condiciones antes de participar.</span></p></div><div><b>02</b><p><strong>Completa la actividad</strong><span>Sigue los requisitos indicados por el anunciante.</span></p></div><div><b>03</b><p><strong>Espera la verificación</strong><span>Moonetix confirma la conversión mediante una notificación segura.</span></p></div><div><b>04</b><p><strong>Recibe energía</strong><span>La recompensa se registra una sola vez y respeta el máximo de energía.</span></p></div></div>
+        <p class="moonetix-footnote">Las ofertas estarán sujetas a disponibilidad, elegibilidad y condiciones del proveedor. Las conversiones rechazadas o revertidas no conservarán su recompensa.</p>
         <button class="back-home" data-action="inicio">← VOLVER AL INICIO</button>
       </section>
     </main>
@@ -523,7 +515,7 @@
       <button class="nav-item" data-action="trabajar"><span>⚒</span><small>TRABAJO</small></button>
       <button class="nav-item" data-action="negocios"><span>▥</span><small>IMPERIO</small></button>
       <button class="nav-item" data-action="mercado"><span>⇄</span><small>MERCADO</small></button>
-      
+      <button class="nav-item" data-action="moonetix"><span>✦</span><small>OFERTAS</small></button>
       <button class="nav-item" data-action="retiros"><span>⇧</span><small>RETIROS</small></button>
     </nav>
   </div>
