@@ -20,8 +20,8 @@ Deno.serve(async(req)=>{
   const action=typeof body.action==="string"?body.action:"";
   const adminActions=["energy_purchase_admin_queue","energy_purchase_admin_review"];
   if(adminActions.includes(action)){
-   const {data:admin,error}=await db.from("admin_users").select("role,is_active").eq("user_id",auth.user.id).maybeSingle();
-   if(error||!admin?.is_active||!["super_admin","admin","finance"].includes(admin.role))return reply({error:"Solo tesorería autorizada puede revisar compras de energía."},403);
+   const {data:admin,error:adminError}=await db.from("admin_users").select("role,is_active").eq("user_id",auth.user.id).maybeSingle();
+   if(adminError||!admin?.is_active||!["super_admin","admin","finance"].includes(admin.role))return reply({error:"Solo tesorería autorizada puede revisar compras de energía."},403);
    if(action==="energy_purchase_admin_queue"){
     const [queue,cfg]=await Promise.all([
      db.from("energy_purchase_requests").select("id,player_id,network,amount_usdt,energy_points,tx_hash,status,created_at,players(display_name,username,telegram_id)").eq("status","pending").order("created_at",{ascending:true}).limit(100),
