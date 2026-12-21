@@ -180,6 +180,38 @@
       });
     }
   }
+  let adsunRewardController = null, adsunRewardBusy = false;
+  byId("adsunRewardButton")?.addEventListener("click", async () => {
+    const button = byId("adsunRewardButton");
+    if (adsunRewardBusy) return;
+    if (!serverReady || !window.IMPETU_API) {
+      notify("Abre ÍMPETU desde Telegram y espera la sincronización de tu cuenta.");
+      return;
+    }
+    if (!window.Adsun?.init) {
+      notify("El servicio de anuncios todavía no está disponible. Inténtalo más tarde.");
+      return;
+    }
+    adsunRewardBusy = true;
+    if (button) { button.disabled = true; button.textContent = "CARGANDO ANUNCIO…"; }
+    try {
+      if (!adsunRewardController) adsunRewardController = window.Adsun.init({blockId:"50567"});
+      await adsunRewardController.show();
+      if (byId("adsunRewardMessage")) byId("adsunRewardMessage").textContent = "Anuncio finalizado. Estamos esperando la confirmación segura del servidor; la energía solo se acredita tras validar el callback de Adsun.";
+      notify("Anuncio finalizado. Verificando recompensa…");
+      // The browser result is not proof of reward. The server-to-server callback is authoritative.
+      await new Promise(resolve => setTimeout(resolve, 2500));
+      await refreshEnergyPurchaseState();
+      if (byId("adsunRewardMessage")) byId("adsunRewardMessage").textContent = "Consulta actualizada. Si Adsun confirma la visualización, la energía aparecerá en tu cuenta. No se acredita por cerrar el anuncio ni por el resultado del navegador.";
+    } catch (error) {
+      console.info("Adsun rewarded ad not completed:", error);
+      if (byId("adsunRewardMessage")) byId("adsunRewardMessage").textContent = "No se completó el anuncio o no había inventario disponible. No se entregó recompensa.";
+      notify("No se completó el anuncio. No se entregó energía.");
+    } finally {
+      adsunRewardBusy = false;
+      if (button) { button.disabled = false; button.textContent = "VER ANUNCIO · +5 ⚡"; }
+    }
+  });
   async function refreshEnergyPurchaseState() {
     if (!serverReady || !window.IMPETU_ENERGY_API) return;
     try {
