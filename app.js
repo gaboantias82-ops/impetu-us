@@ -33,7 +33,7 @@
     mercado: document.getElementById("marketView"),
     perfil: document.getElementById("profileView"),
     tareas: document.getElementById("tasksView"),
-    patrocinadores: document.getElementById("sponsorsView"),
+    moonetix: document.getElementById("moonetixView"),
     comunidad: document.getElementById("communityView"),
     retiros: document.getElementById("withdrawalsView")
   };
@@ -135,7 +135,7 @@
       mercado:"Mercado de jugadores.",
       perfil:"Tu perfil de jugador.",
       tareas:"Centro de oportunidades y referidos.",
-      patrocinadores:"Centro de patrocinadores: integraciones pendientes de aprobación.",
+      moonetix:"Centro Moonetix: ofertas patrocinadas con recompensas de energía.",
       comunidad:"Comunidad global conectada al servidor.",
       retiros:"Centro de retiros. Las solicitudes están habilitadas y los pagos se gestionan manualmente desde Tesorería tras su revisión."
     };
