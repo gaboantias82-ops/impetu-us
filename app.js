@@ -137,7 +137,7 @@
       tareas:"Centro de oportunidades y referidos.",
       patrocinadores:"Centro de patrocinadores: integraciones pendientes de aprobación.",
       comunidad:"Comunidad global conectada al servidor.",
-      retiros:"Consulta las condiciones previstas. Los pagos siguen desactivados."
+      retiros:"Centro de retiros. Las solicitudes están habilitadas y los pagos se gestionan manualmente desde Tesorería tras su revisión."
     };
     notify(messages[action] || "Sección en preparación.");
   }
@@ -550,7 +550,7 @@
 
     '<section class="mk-panel mk-feature-panel"><div class="mk-section-head"><div><small>DESAFÍO DE COLECCIÓN</small><h3>Tríada de los Fundadores</h3></div><span>'+owned+'/3</span></div><p>Reúne la Corona del Fundador, el Cristal de Energía y el Trofeo de Oro.</p><div class="mk-collection-track"><i style="width:'+(owned/3*100)+'%"></i></div><div class="mk-collection-items">'+ownedIds.map((id,i)=>{const item=marketItem(id);const has=(demo.marketInventory[id]||0)>0;return '<span class="'+(has?'is-owned':'')+'">'+(has?'✓':'◇')+' '+item.name+'</span>';}).join("")+'</div><button data-mk-collection '+(!complete||claimed?'disabled':'')+'>'+(claimed?'RECOMPENSA RECLAMADA':complete?'RECLAMAR +150 US':'COMPLETA LA COLECCIÓN')+'</button><small class="mk-odds">Recompensa única: +150 US. El saldo elegible podrá convertirse a USDT cuando la conversión esté habilitada y se cumplan sus reglas.</small></section>'+
     '<section class="mk-panel mk-feature-panel"><div class="mk-section-head"><div><small>IDENTIDAD DE JUGADOR</small><h3>Personaliza tu vitrina</h3></div><span>ASPECTO LOCAL</span></div><p>Elige un estilo visual para tu espacio de colección.</p><div class="mk-style-grid">'+styleCards+'</div></section>'+
-    '<section class="mk-panel mk-feature-panel"><div class="mk-section-head"><div><small>ACTIVIDAD COMERCIAL</small><h3>Ranking de comerciantes</h3></div><span>PERFIL LOCAL</span></div><div class="mk-rank-row"><span>♛</span><div><b>Tu perfil · Comerciante Ímpetu</b><small>'+marketCount()+' artículos en colección · '+sold+' ventas simuladas</small></div><strong>'+((marketCount()*10)+(sold*25))+' pts</strong></div><p class="mk-odds">Este marcador solo refleja tu actividad en este navegador. La clasificación entre jugadores se activará al conectar cuentas y servidor.</p></section>';
+    '<section class="mk-panel mk-feature-panel"><div class="mk-section-head"><div><small>CLASIFICACIÓN MULTIJUGADOR</small><h3>Ranking global de jugadores</h3></div><span>SERVIDOR EN VIVO</span></div><div id="marketLeaderboardRows" class="social-table"><p class="social-empty">Conectando con la clasificación global…</p></div><p class="mk-odds">Puntuaciones y posiciones consultadas desde las cuentas registradas en el servidor de ÍMPETU US. Se actualizan al abrir Mercado.</p></section>';
   }
     if(marketTab==="tienda")root.insertAdjacentHTML("beforeend",marketExtrasHtml());
     root.querySelectorAll("[data-mk-tab]").forEach(b=>b.addEventListener("click",()=>{marketTab=b.dataset.mkTab;marketRender();if(marketTab==="evolucion"){const workshop=root.querySelector(".mk-evolution-grid");if(workshop && !tg)workshop.scrollIntoView({behavior:"auto",block:"start"});}}));
@@ -568,7 +568,22 @@
     }));
     root.querySelectorAll("[data-mk-evolve]").forEach(b=>b.addEventListener("click",async()=>{const item=marketItem(b.dataset.mkEvolve);if(!item)return;const result=await runEconomyAction("market_evolve",{id:item.id});if(result){const evolved=marketItem(result.market_item_id);marketRender();notify("¡Evolución completada! Has creado "+(evolved?.name||"un nuevo artículo")+".");}}));
   }
-  function renderMarket(){marketRender();}
+  async function loadMarketLeaderboard(){
+    const root=byId("marketLeaderboardRows");
+    if(!root)return;
+    if(!serverReady||!window.IMPETU_API){
+      root.innerHTML='<p class="social-empty">Abre ÍMPETU US desde Telegram para consultar la clasificación global.</p>';
+      return;
+    }
+    root.innerHTML='<p class="social-empty">Actualizando clasificación del servidor…</p>';
+    const data=await socialAction("leaderboard");
+    if(!data){root.innerHTML='<p class="social-empty">No se pudo consultar la clasificación. Intenta actualizar.</p>';return;}
+    const rows=(data.rows||[]).slice(0,5);
+    root.innerHTML=rows.length
+      ? '<div class="social-table-head"><span>#</span><span>JUGADOR</span><span>XP</span><span>NIVEL</span></div>'+rows.map(row=>'<div class="social-table-row"><b>'+Number(row.rank)+'</b><span>'+socialEscape(row.player_name)+'</span><strong>'+Number(row.xp).toLocaleString("es-ES")+'</strong><span>LVL '+Number(row.level)+'</span></div>').join("")
+      : '<p class="social-empty">Aún no hay jugadores registrados en la clasificación.</p>';
+  }
+  function renderMarket(){marketRender();void loadMarketLeaderboard();}
   function renderDemo(){
     syncDaily();
     if(byId("balance")) byId("balance").textContent=String(demo.balance);
