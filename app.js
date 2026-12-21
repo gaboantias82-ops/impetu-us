@@ -143,7 +143,7 @@
   }
   document.querySelectorAll("[data-action]").forEach(button => button.addEventListener("click",()=>navigate(button.dataset.action)));
   byId("copyPurchaseAddressButton")?.addEventListener("click",async()=>{const address=byId("purchaseDepositAddress")?.textContent?.trim()||"";if(!/^0x[0-9a-fA-F]{40}$/.test(address)){notify("La dirección BEP20 todavía no está disponible.");return;}try{if(navigator.clipboard?.writeText){await navigator.clipboard.writeText(address);}else{const field=document.createElement("textarea");field.value=address;field.setAttribute("readonly","");field.style.position="fixed";field.style.opacity="0";document.body.appendChild(field);field.select();const copied=document.execCommand("copy");field.remove();if(!copied)throw new Error("copy_failed");}notify("Dirección BEP20 copiada. Verifica la red antes de transferir.");}catch(_){notify("No se pudo copiar automáticamente. Mantén pulsada la dirección para copiarla.");}});
-  byId("energyPackPreviewButton")?.addEventListener("click",()=>{const preview=byId("energyPackPreview"),button=byId("energyPackPreviewButton");if(!preview||!button)return;preview.hidden=!preview.hidden;button.setAttribute("aria-expanded",String(!preview.hidden));notify(preview.hidden?"Vista previa cerrada.":"Paquete de 100 puntos por 1 USDT. Modo de prueba: no se ha cobrado nada.");});
+  byId("energyPackPreviewButton")?.addEventListener("click",()=>{const preview=byId("energyPackPreview"),button=byId("energyPackPreviewButton");if(!preview||!button)return;preview.hidden=!preview.hidden;button.setAttribute("aria-expanded",String(!preview.hidden));notify(preview.hidden?"Opciones de compra cerradas.":(energyPurchaseState?.enabled?"Compra activa: 1 USDT por BEP20 acredita 100 puntos tras revisión manual.":"La recepción de compras está desactivada temporalmente."));});
   let energyPurchaseState = null;
   const energyStatusLabel = (status) => ({pending:"Pendiente de verificación",credited:"Acreditada",rejected:"Rechazada"}[status] || status || "Pendiente");
   function renderEnergyPurchaseState() {
@@ -164,7 +164,7 @@
       submit.disabled = !Boolean(state.enabled);
       submit.textContent = state.enabled ? "REGISTRAR COMPRA DE ENERGÍA" : "COMPRAS DE ENERGÍA DESACTIVADAS EN VISTA PREVIA";
     }
-    if (byId("energyPurchaseMessage") && !state.enabled) byId("energyPurchaseMessage").textContent = "La función está preparada en la vista previa, pero la recepción de pagos permanece desactivada. No envíes USDT.";
+    if (byId("energyPurchaseMessage")) byId("energyPurchaseMessage").textContent = state.enabled ? "RECEPCIÓN ACTIVA · 1 USDT por BEP20 = 100 puntos. La reserva se acredita únicamente después de verificar el TXID y aprobarlo manualmente en Tesorería." : "Las compras de energía están desactivadas temporalmente. No envíes USDT hasta que Tesorería las habilite.";
     const host = byId("energyPurchaseHistory");
     if (host && Array.isArray(state.history)) {
       host.replaceChildren();
@@ -198,8 +198,15 @@
   byId("copyEnergyAddressButton")?.addEventListener("click", async () => {
     const address = String(energyPurchaseState?.address || "");
     if (!/^0x[0-9a-fA-F]{40}$/.test(address)) return;
-    try { await navigator.clipboard.writeText(address); notify("Dirección BEP20 copiada. Comprueba la red antes de transferir."); }
-    catch (_) { notify("No se pudo copiar automáticamente; mantén pulsada la dirección."); }
+    try {
+      if (navigator.clipboard?.writeText) await navigator.clipboard.writeText(address);
+      else {
+        const field=document.createElement("textarea"); field.value=address; field.setAttribute("readonly","");
+        field.style.position="fixed"; field.style.opacity="0"; document.body.appendChild(field); field.select();
+        const copied=document.execCommand("copy"); field.remove(); if(!copied) throw new Error("copy_failed");
+      }
+      notify("Dirección BEP20 copiada. Comprueba la red antes de transferir.");
+    } catch (_) { notify("No se pudo copiar automáticamente; mantén pulsada la dirección."); }
   });
   byId("energyPurchaseSubmitButton")?.addEventListener("click", async () => {
     const txHash = byId("energyPurchaseTxHash")?.value.trim() || "";
