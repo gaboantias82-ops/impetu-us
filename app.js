@@ -195,14 +195,21 @@
     adsunRewardBusy = true;
     if (button) { button.disabled = true; button.textContent = "CARGANDO ANUNCIO…"; }
     try {
-      if (!adsunRewardController) adsunRewardController = window.Adsun.init({blockId:"50567"});
+      if (!adsunRewardController) {
+        adsunRewardController = window.Adsun.init({blockId:"50567"});
+        adsunRewardController.addEventListener("onReward", async () => {
+          // This event follows Adsun's server verification; refresh only, never credit in the browser.
+          await refreshEnergyPurchaseState();
+          if (byId("adsunRewardMessage")) byId("adsunRewardMessage").textContent = "Adsun confirmó la visualización. Tu energía se ha actualizado desde el servidor.";
+          notify("Recompensa confirmada por Adsun. Energía actualizada.");
+        });
+        adsunRewardController.addEventListener("onBannerNotFound", () => {
+          if (byId("adsunRewardMessage")) byId("adsunRewardMessage").textContent = "No hay anuncios disponibles en este momento. Inténtalo más tarde.";
+        });
+      }
       await adsunRewardController.show();
-      if (byId("adsunRewardMessage")) byId("adsunRewardMessage").textContent = "Anuncio finalizado. Estamos esperando la confirmación segura del servidor; la energía solo se acredita tras validar el callback de Adsun.";
-      notify("Anuncio finalizado. Verificando recompensa…");
-      // The browser result is not proof of reward. The server-to-server callback is authoritative.
-      await new Promise(resolve => setTimeout(resolve, 2500));
-      await refreshEnergyPurchaseState();
-      if (byId("adsunRewardMessage")) byId("adsunRewardMessage").textContent = "Consulta actualizada. Si Adsun confirma la visualización, la energía aparecerá en tu cuenta. No se acredita por cerrar el anuncio ni por el resultado del navegador.";
+      if (byId("adsunRewardMessage")) byId("adsunRewardMessage").textContent = "El anuncio terminó. La recompensa solo aparecerá cuando Adsun confirme la visualización y el servidor actualice tu energía.";
+      notify("Anuncio terminado. Esperando confirmación segura…");
     } catch (error) {
       console.info("Adsun rewarded ad not completed:", error);
       if (byId("adsunRewardMessage")) byId("adsunRewardMessage").textContent = "No se completó el anuncio o no había inventario disponible. No se entregó recompensa.";
