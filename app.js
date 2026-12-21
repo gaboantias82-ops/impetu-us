@@ -33,7 +33,6 @@
     mercado: document.getElementById("marketView"),
     perfil: document.getElementById("profileView"),
     tareas: document.getElementById("tasksView"),
-    moonetix: document.getElementById("moonetixView"),
     publicidad: document.getElementById("adsunView"),
     comunidad: document.getElementById("communityView"),
     retiros: document.getElementById("withdrawalsView")
