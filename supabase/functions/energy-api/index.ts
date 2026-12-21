@@ -18,10 +18,17 @@ Deno.serve(async(req)=>{
   const db=createClient(url,service,{auth:{persistSession:false,autoRefreshToken:false}});
   const body=await req.json();if(!body||typeof body!=="object"||Array.isArray(body))return reply({error:"Solicitud no válida."},400);
   const action=typeof body.action==="string"?body.action:"";
-  const adminActions=["energy_purchase_admin_queue","energy_purchase_admin_review"];
+  const adminActions=["energy_purchase_admin_queue","energy_purchase_admin_review","energy_purchase_admin_set_intake"];
   if(adminActions.includes(action)){
    const {data:admin,error:adminError}=await db.from("admin_users").select("role,is_active").eq("user_id",auth.user.id).maybeSingle();
    if(adminError||!admin?.is_active||!["super_admin","admin","finance"].includes(admin.role))return reply({error:"Solo tesorería autorizada puede revisar compras de energía."},403);
+   if(action==="energy_purchase_admin_set_intake"){
+    if(typeof body.enabled!=="boolean")return reply({error:"Estado de recepción no válido."},400);
+    const {data:cfg,error:cfgError}=await db.from("treasury_config").update({energy_purchase_intake_enabled:body.enabled,updated_at:new Date().toISOString()}).eq("id",true).select("energy_purchase_intake_enabled,bep20_address,min_bep20_confirmations").single();
+    if(cfgError||!cfg)return reply({error:"No se pudo actualizar la recepción de energía."},500);
+    await db.from("admin_audit_logs").insert({actor_user_id:auth.user.id,action:body.enabled?"energy_purchase_intake_enabled":"energy_purchase_intake_disabled",target_type:"treasury_config",details:{enabled:body.enabled}});
+    return reply({ok:true,enabled:cfg.energy_purchase_intake_enabled,address:cfg.bep20_address,minConfirmations:cfg.min_bep20_confirmations});
+   }
    if(action==="energy_purchase_admin_queue"){
     const [queue,cfg]=await Promise.all([
      db.from("energy_purchase_requests").select("id,player_id,network,amount_usdt,energy_points,tx_hash,status,created_at,players(display_name,username,telegram_id)").eq("status","pending").order("created_at",{ascending:true}).limit(100),
