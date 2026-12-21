@@ -42,7 +42,7 @@
   const energyApi = async (action, payload = {}) => {
     const session = await getSession();
     if (!session?.access_token) throw new Error("La sesión expiró. Inicia sesión de nuevo.");
-    const response = await fetch(config.url.replace(/\\/$/, "") + "/functions/v1/energy-api", {
+    const response = await fetch(config.url.replace(/\/$/, "") + "/functions/v1/energy-api", {
       method: "POST",
       headers: { "Content-Type": "application/json", apikey: config.anonKey, Authorization: "Bearer " + session.access_token },
       body: JSON.stringify({ action, ...payload })
