@@ -1,6 +1,6 @@
 # ÍMPETU US — Política de depósitos y retiros (borrador operativo)
 
-**Estado:** borrador interno; requiere aprobación del operador y revisión legal antes de publicarse.  
+**Estado:** borrador operativo interno; no ha recibido revisión legal y requiere revisión/aprobación antes de publicarse. El operador indicó expresamente que la revisión legal está pendiente.  
 **Versión:** checkpoint 0425 — 2026-12-22.  
 **Operador:** persona natural; el trámite de registro todavía no se ha iniciado.  
 **Contacto:** gaboantias82@gmail.com (confirmado activo).  
