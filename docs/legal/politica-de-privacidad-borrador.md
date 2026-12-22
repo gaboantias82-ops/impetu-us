@@ -1,9 +1,9 @@
 # ÍMPETU US — Política de privacidad (borrador interno)
 
 **Estado:** borrador sujeto a revisión legal y técnica; no es todavía la política definitiva para jugadores.  
-**Versión:** checkpoint 0424 — 2026-12-21.  
+**Versión:** checkpoint 0425 — 2026-12-22.  
 **Responsable previsto:** persona natural. El trámite de registro todavía no se ha iniciado.  
-**Identidad y domicilio personal:** se mantienen fuera de este repositorio público y de esta versión de trabajo para reducir exposición. Esta medida no exime de identificar al responsable ante autoridades, proveedores o usuarios cuando la ley aplicable lo exija.  
+**Confidencialidad del operador:** el operador solicita anonimato público. Su nombre legal, dirección personal y otros identificadores directos se excluyen de esta versión y del repositorio público. La confidencialidad pública no equivale a anonimato técnico o legal: Telegram, proveedores, autoridades o usuarios podrían tener que recibir datos identificativos cuando una obligación legal lo exija. No se publicará una promesa de anonimato absoluto.  
 **Contacto de privacidad y soporte:** gaboantias82@gmail.com (confirmado activo por el operador).  
 **Edad mínima prevista:** 18 años.  
 **Territorios:** países seleccionados donde el servicio sea legal; la lista todavía debe definirse y revisarse.
@@ -43,7 +43,7 @@ La versión pública debe mostrar fecha de vigencia y avisar cambios materiales.
 
 ## 9. Verificaciones antes de publicar
 - Revisión legal pendiente; todavía no se ha realizado.
-- Determinar qué identidad y domicilio del responsable deben aparecer públicamente y cuáles pueden mantenerse confidenciales.
+- Determinar qué identidad y domicilio del responsable deben aparecer públicamente y cuáles pueden mantenerse confidenciales, respetando la solicitud de anonimato en todo lo legalmente permitido.
 - Inspeccionar la integración Adsun activa: scripts/SDK, solicitudes de red, identificadores, cookies, eventos, datos transmitidos y retención.
 - Confirmar políticas y contratos de Telegram, Supabase, Vercel, proveedor blockchain y Adsun.
 - Definir bases legales, retención, transferencias, consentimiento/avisos y procedimiento de derechos.
