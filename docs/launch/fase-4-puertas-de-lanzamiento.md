@@ -1,6 +1,6 @@
 # ÍMPETU US — Fase 4: puertas de lanzamiento
 
-**Estado:** checklist interno — checkpoint 0424 (2026-12-21). La disponibilidad técnica del dominio no equivale a autorización legal para operar ni habilita disponibilidad mundial.
+**Estado:** checklist interno — checkpoint 0425 (2026-12-22). La disponibilidad técnica del dominio no equivale a autorización legal para operar ni habilita disponibilidad mundial.
 
 ## Puertas técnicas
 - [x] Mantener rama de trabajo aislada; no modificar ramas de producción durante esta consolidación.
@@ -17,13 +17,13 @@
 
 ## Puertas legales y privacidad
 - [x] Operador declara operar como persona natural.
-- [x] Domicilio indicado: personal; dirección exacta excluida de este repositorio público por privacidad.
+- [x] Domicilio indicado: personal; identidad y dirección exacta excluidas de la versión pública por solicitud de anonimato.
 - [x] Estado registral declarado: trámite todavía no iniciado.
 - [x] Correo gaboantias82@gmail.com confirmado activo por el operador.
 - [x] Edad mínima prevista: 18 años.
 - [ ] Iniciar trámite de registro y confirmar requisitos.
 - [ ] Revisión legal pendiente; el operador indicó que todavía no se ha realizado.
-- [ ] Determinar qué identidad/domicilio deben divulgarse por ley; anonimización pública no puede prevalecer sobre obligaciones de transparencia.
+- [ ] Determinar qué identidad/domicilio deben divulgarse por ley; mantener anonimato público solo en la medida permitida y no prometer anonimato absoluto.
 - [ ] Aprobar lista concreta de países permitidos/restringidos; hasta entonces no anunciar disponibilidad mundial ni habilitar operaciones económicas por defecto.
 - [ ] Revisar juegos, activos digitales, pagos, consumo, publicidad, privacidad, sanciones, AML y fiscalidad por territorio.
 - [ ] Aprobar términos, privacidad y política de depósitos/retiros.
