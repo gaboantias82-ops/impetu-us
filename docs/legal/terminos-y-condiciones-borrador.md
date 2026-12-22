@@ -1,9 +1,9 @@
 # ÍMPETU US — Términos y condiciones (borrador interno)
 
 **Estado:** borrador no aprobado; requiere revisión legal antes de publicarse o utilizarse como contrato.  
-**Versión:** checkpoint 0424 — 2026-12-21.  
+**Versión:** checkpoint 0425 — 2026-12-22.  
 **Operador:** persona natural; el trámite de registro todavía no se ha iniciado.  
-**Domicilio:** el operador indicó que corresponde a su domicilio personal. La dirección exacta se mantiene fuera de este repositorio público y de esta versión de trabajo por privacidad. Esta reserva no elimina ninguna obligación legal de identificación o divulgación que resulte aplicable.  
+**Domicilio:** el operador indicó que corresponde a su domicilio personal. El operador solicita mantener su identidad y domicilio en anonimato público. La dirección exacta y los datos identificativos personales se excluyen de este repositorio y de los documentos públicos de esta versión. Esta reserva es una medida de privacidad, no una garantía de anonimato frente a Telegram, proveedores, autoridades, contrapartes o usuarios cuando la ley exija identificar al responsable; cualquier divulgación legalmente obligatoria deberá resolverse antes de operar.  
 **Contacto:** gaboantias82@gmail.com (confirmado activo por el operador).  
 **Edad mínima prevista:** 18 años.
 
@@ -46,7 +46,7 @@ Las operaciones con activos digitales pueden ser irreversibles y están expuesta
 
 ## 10. Pendientes obligatorios
 - Iniciar y completar el trámite de registro, si corresponde.
-- Revisar legalmente el domicilio personal y determinar qué datos del operador deben divulgarse.
+- Revisar legalmente el domicilio personal y determinar qué datos del operador deben divulgarse; respetar la confidencialidad pública solicitada en la medida permitida por la ley.
 - Obtener asesoría legal: el operador indicó que está **pendiente** y que todavía no se ha realizado revisión.
 - Aprobar una lista concreta de países permitidos/restringidos.
 - Fijar fecha/hora y zona horaria del lanzamiento oficial y de la cola.
