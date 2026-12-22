@@ -1,69 +1,57 @@
 # ÍMPETU US — Términos y condiciones (borrador interno)
 
-**Estado:** borrador para revisión legal; no publicar ni aceptar como versión definitiva.  
-**Versión de trabajo:** 2026-12-16.  
-**Operador:** [nombre legal de la persona o entidad responsable].  
-**Jurisdicción y domicilio:** [definir con asesoría legal].  
-**Contacto de soporte y reclamaciones:** [correo oficial].
+**Estado:** EN REVISIÓN LEGAL — versión candidata 0425. Contenido operativo consolidado; no publicar ni usar como contrato hasta recibir aprobación legal.  
+**Versión:** checkpoint 0425 — 2026-12-22.  
+**Operador:** persona natural; el trámite de registro todavía no se ha iniciado.  
+**Domicilio:** el operador indicó que corresponde a su domicilio personal. El operador solicita mantener su identidad y domicilio en anonimato público. La dirección exacta y los datos identificativos personales se excluyen de este repositorio y de los documentos públicos de esta versión. Esta reserva es una medida de privacidad, no una garantía de anonimato frente a Telegram, proveedores, autoridades, contrapartes o usuarios cuando la ley exija identificar al responsable; cualquier divulgación legalmente obligatoria deberá resolverse antes de operar.  
+**Contacto:** gaboantias82@gmail.com (confirmado activo por el operador).  
+**Edad mínima prevista:** 18 años.
 
-## 1. Alcance del servicio
+## 1. Servicio
+ÍMPETU US es una experiencia de juego accesible mediante Telegram Mini App, con progreso, energía, actividades, inventario y mercado virtual. Las funciones de tesorería se rigen además por la política específica de depósitos y retiros.
 
-ÍMPETU US es una experiencia de juego y estrategia accesible mediante Telegram Mini App. Incluye progreso, energía, actividades, negocios virtuales, coleccionables, mercado entre jugadores y funciones de cuenta. Algunas funciones económicas pueden estar sujetas a disponibilidad técnica, verificación, restricciones geográficas y aprobación operativa.
+## 2. Elegibilidad y territorios
+El servicio está destinado exclusivamente a mayores de 18 años. El operador quiere admitir únicamente países seleccionados en los que el servicio y las operaciones utilizadas sean legales. La lista concreta de países permitidos y bloqueados todavía no está aprobada; no debe interpretarse como disponibilidad mundial. Las funciones económicas no deben habilitarse en un territorio hasta que su elegibilidad haya sido revisada y configurada.
 
-## 2. Elegibilidad y cuenta
+## 3. Economía US
+La equivalencia de referencia del juego es **1.000 US = 1 USDT**. Esta equivalencia es una regla de cálculo del producto y no representa por sí sola un depósito bancario, rendimiento, interés, beneficio garantizado ni liquidez ilimitada. Cualquier conversión o retiro depende de elegibilidad, revisión operativa, tesorería disponible y requisitos legales aplicables.
 
-- La edad mínima, territorios admitidos y verificaciones exigibles deben definirse antes del lanzamiento según la jurisdicción aplicable.
-- Cada jugador debe proporcionar información veraz y mantener el control de su cuenta de Telegram.
-- Se prohíben suplantación, cuentas múltiples para manipular recompensas, automatización no autorizada, fraude, explotación de errores y manipulación del mercado.
-- El operador podrá suspender operaciones sospechosas mientras revisa la actividad, con un procedimiento de reclamación que debe definirse antes del lanzamiento.
-
-## 3. Saldo US y conversión de referencia
-
-La economía del juego utiliza US. La referencia acordada es **1.000 US = 1 USDT**. Esta equivalencia sirve para calcular importes elegibles; no debe interpretarse como promesa de rendimiento, inversión, rentabilidad ni disponibilidad ilimitada de liquidez.
-
-La conversión y los retiros solo podrán habilitarse cuando el operador haya verificado el respaldo, la tesorería, los controles, la disponibilidad y los requisitos legales aplicables. El saldo y el historial se registran en el servidor.
-
-## 4. Actividad y recompensas
-
-Las recompensas dependen de reglas del juego, validaciones del servidor, límites de energía y controles antifraude. No se garantiza una cantidad de ganancias ni un resultado económico por jugar. El operador podrá corregir errores técnicos y anular operaciones fraudulentas, conservando un registro de auditoría y un mecanismo de revisión.
+## 4. Juego, energía y anuncios
+Las recompensas dependen de las reglas del juego, validaciones del servidor y controles antifraude. No se garantiza ganancia económica por jugar. Adsun Reward puede entregar energía cuando el evento publicitario sea validado; **la recompensa de Adsun es energía, no US ni USDT**. La disponibilidad está sujeta al proveedor y a la integración.
 
 ## 5. Depósitos
+La red definida para tesorería es **BEP20 (BNB Smart Chain)**. El jugador debe utilizar únicamente las instrucciones vigentes que muestre la aplicación. Los depósitos se verifican y aprueban manualmente; no se acredita saldo solo con capturas o mensajes. Las transferencias a una red, dirección o activo incorrectos pueden ser irreversibles.
 
-- La red admitida para operaciones de tesorería es **BEP20 (BNB Smart Chain)**.
-- El jugador debe usar exclusivamente la dirección, el token y las instrucciones que muestre la aplicación en el momento de la operación.
-- Una transferencia a una red, dirección o activo incorrectos puede ser irreversible.
-- Los depósitos se revisan y aprueban manualmente; no se debe prometer acreditación automática.
-- El TXID se verifica en la cadena. Una captura de pantalla no sustituye la verificación on-chain.
-
-## 6. Retiros
-
-Las reglas de producto actualmente definidas son:
-
-- Mínimo: **10 USDT brutos**, equivalente a **10.000 US**.
-- Mantenimiento: **20 % del importe bruto**, descontado del importe de retiro.
-- Neto previsto: **80 % del importe bruto**.
-- Desbloqueo: **10 % del importe bruto**, transferido por separado por el jugador en cada solicitud; no se descuenta de nuevo del saldo reservado.
+## 6. Retiros y cargos
+- Mínimo: **10 USDT brutos** (10.000 US).
+- Mantenimiento: **20 % del importe bruto**.
+- Neto previsto: **80 % del bruto**, antes de cualquier coste de red adicional que se informe de forma expresa.
+- Desbloqueo: **10 % del importe bruto**, transferido aparte en cada solicitud. No se descuenta otra vez del saldo ni del neto.
 - Red: **BEP20 exclusivamente**.
-- Los pagos son manuales y requieren revisión administrativa; no existe pago automático.
+- Revisión y pago: manuales; no hay pago automático.
+- No existe límite máximo fijo por solicitud o por día; cada retiro está sujeto a la tesorería disponible, verificaciones y controles aplicables. La ausencia de un límite fijo no garantiza que cualquier importe pueda pagarse de inmediato.
 
-Ejemplo de referencia: retiro de 10 USDT brutos → 2 USDT de mantenimiento → 8 USDT netos; además, 1 USDT de desbloqueo pagado por separado. Las reglas definitivas, el tratamiento de solicitudes rechazadas, reembolsos, plazos y costes de red deben revisarse legalmente y mostrarse antes de que el jugador confirme.
+Ejemplos: 10 USDT brutos → 2 USDT de mantenimiento → 8 USDT netos, más 1 USDT de desbloqueo por separado. 100 USDT brutos → 20 USDT de mantenimiento → 80 USDT netos, más 10 USDT de desbloqueo por separado.
 
-## 7. Periodo inicial de regulación
+Si una solicitud no se completa por un error directamente atribuible a ÍMPETU US, el operador ha decidido devolver el importe de desbloqueo, una vez verificada la incidencia. Esta regla no debe extenderse a cualquier rechazo por incumplimiento, datos incorrectos, fraude, error del usuario o causas externas. El procedimiento, canal, plazo y método de devolución deben documentarse antes de abrir retiros.
 
-El plan operativo contempla un periodo inicial de cinco días para regular la tesorería y comprobar la capacidad de atender solicitudes. La redacción definitiva debe explicar con precisión cómo afecta a las solicitudes, sin crear expectativas engañosas ni permitir cambios retroactivos.
+## 7. Periodo inicial y plazo operativo
+El periodo inicial de cinco días comienza **cuando se publique oficialmente el lanzamiento**. Las solicitudes recibidas durante ese periodo se acumulan en cola. Una vez terminado, el objetivo operativo comunicado será procesar cada solicitud en **1 a 3 días hábiles**, por orden de recepción, sujeto a revisión manual, verificaciones, incidencias de red y tesorería disponible. No es una garantía incondicional de pago. Deben fijarse y mostrarse la fecha/hora exacta, zona horaria y marca de tiempo utilizada para ordenar solicitudes.
 
-## 8. Mercado entre jugadores
+## 8. Mercado y conducta
+Los precios, comisiones y condiciones de cada operación deben mostrarse antes de confirmar. Se prohíben fraude, suplantación, manipulación, colusión y explotación de errores. Las medidas de suspensión deben ser proporcionales, documentadas y disponer de canal de reclamación.
 
-Las publicaciones reservan los artículos hasta su venta o retirada. La comisión prevista para una venta entre jugadores es del 5 %. El precio, el artículo y el estado deben mostrarse antes de confirmar. Se prohíben operaciones ficticias, colusión, auto-compra y manipulación.
+## 9. Riesgos, reclamaciones y ley aplicable
+Las operaciones con activos digitales pueden ser irreversibles y están expuestas a riesgos de red, custodia, seguridad, liquidez y cambios regulatorios. La ley aplicable, jurisdicción, proceso de reclamaciones, impuestos y derechos del consumidor deben ser definidos tras asesoría legal.
 
-## 9. Riesgo, disponibilidad y cambios
+## 10. Pendientes obligatorios
+- Iniciar y completar el trámite de registro, si corresponde.
+- Revisar legalmente el domicilio personal y determinar qué datos del operador deben divulgarse; respetar la confidencialidad pública solicitada en la medida permitida por la ley.
+- Obtener asesoría legal: el operador indicó que está **pendiente** y que todavía no se ha realizado revisión.
+- Aprobar una lista concreta de países permitidos/restringidos.
+- Fijar fecha/hora y zona horaria del lanzamiento oficial y de la cola.
+- Documentar el flujo y plazo de devolución del desbloqueo cuando el error sea atribuible a ÍMPETU.
+- Validar regulación de juegos, activos digitales, pagos, publicidad, privacidad, consumo e impuestos en cada territorio.
+- Aprobar términos definitivos antes de publicarlos.
 
-El servicio puede experimentar mantenimiento o interrupciones. Los cambios de reglas deben comunicarse de forma clara y no aplicarse retroactivamente a operaciones ya confirmadas salvo para corregir fraude o errores conforme a un procedimiento definido.
-
-## 10. Fiscalidad, disputas y ley aplicable
-
-Cada jugador es responsable de consultar sus obligaciones fiscales. Antes del lanzamiento deben completarse: ley aplicable, jurisdicción, resolución de disputas, política de reembolsos, límites geográficos, edad mínima, identificación del operador y contacto de reclamaciones.
-
-## 11. Revisión obligatoria antes de publicar
-
-Este documento no está aprobado. Un profesional habilitado debe evaluar especialmente si la mecánica de recompensas, conversión a USDT, depósitos, desbloqueos, comisiones y retiros implica regulación de juegos de azar, concursos, activos digitales, servicios de pago, transmisión de dinero, protección al consumidor, impuestos o prevención de lavado de activos en cada territorio admitido.
+**No publicar este borrador como contrato definitivo ni presentarlo como autorización regulatoria.**
