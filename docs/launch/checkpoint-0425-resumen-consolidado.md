@@ -1,7 +1,7 @@
 # ÍMPETU US — Resumen maestro consolidado
 **Checkpoint:** 0425  
 **Fecha:** 2026-12-22  
-**Estado:** consolidación operativa documental; no constituye aprobación legal ni autorización de lanzamiento.
+**Estado:** RELEASE CANDIDATE 0425. Pruebas funcionales reportadas exitosas por el operador. Asuntos legales y de privacidad expresamente EN REVISIÓN; este estado no es aprobación legal ni autorización para operar servicios financieros.
 
 Este documento es la referencia única de las decisiones del operador incorporadas al checkpoint 0425. Los documentos detallados están en `docs/legal/` y el checklist de puertas en `docs/launch/fase-4-puertas-de-lanzamiento.md`.
 
@@ -46,14 +46,17 @@ La documentación pública no contiene nombre legal ni dirección personal del o
 - Cerrar pruebas de aceptación en Telegram, móviles, monitoreo, backups y recuperación.
 - Revisar el aviso de protección contra contraseñas filtradas de Supabase Auth.
 
-## 6. Límites de este checkpoint
+## 6. Estado de pruebas y versión candidata
+El operador confirma que las pruebas realizadas han sido exitosas. Esta aceptación se registra como confirmación del operador y no como auditoría independiente ni como certificación de todos los entornos. La versión 0425 queda consolidada como candidata para montaje del juego. Los pendientes legales se mantienen en revisión; las funciones de dinero real y tesorería conservan sus puertas de control.
+
+## 7. Límites de este checkpoint
 - Rama aislada: `checkpoint/impetu-0424-public-docs`.
 - Cambios solo documentales Markdown; no frontend, Supabase, Make, configuración de tesorería ni producción.
 - No se ha desplegado ni mezclado a producción.
 - La disponibilidad técnica de un deployment READY no implica autorización legal ni apertura de operaciones.
 - Los tres documentos legales siguen siendo borradores operativos hasta completar revisión y aprobación profesional.
 
-## 7. Archivos de referencia
+## 8. Archivos de referencia
 - `docs/legal/terminos-y-condiciones-borrador.md`
 - `docs/legal/politica-de-privacidad-borrador.md`
 - `docs/legal/politica-de-depositos-y-retiros-borrador.md`
