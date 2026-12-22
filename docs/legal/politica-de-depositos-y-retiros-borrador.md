@@ -1,9 +1,10 @@
 # ÍMPETU US — Política de depósitos y retiros (borrador operativo)
 
 **Estado:** borrador interno; requiere aprobación del operador y revisión legal antes de publicarse.  
-**Versión:** checkpoint 0424 — 2026-12-21.  
+**Versión:** checkpoint 0425 — 2026-12-22.  
 **Operador:** persona natural; el trámite de registro todavía no se ha iniciado.  
-**Contacto:** gaboantias82@gmail.com (confirmado activo).
+**Contacto:** gaboantias82@gmail.com (confirmado activo).  
+**Confidencialidad:** se solicita anonimato público; identidad y domicilio personal no se publican en este documento. Esto no limita divulgaciones legalmente obligatorias.
 
 ## 1. Red y activo
 Las operaciones de tesorería definidas para esta versión utilizan USDT en **BEP20 (BNB Smart Chain)**. No utilizar TRC20 ni otra red. El jugador debe comprobar red, activo y dirección antes de transferir.
