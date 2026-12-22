@@ -1,6 +1,6 @@
 # ÍMPETU US — Términos y condiciones (borrador interno)
 
-**Estado:** borrador no aprobado; requiere revisión legal antes de publicarse o utilizarse como contrato.  
+**Estado:** EN REVISIÓN LEGAL — versión candidata 0425. Contenido operativo consolidado; no publicar ni usar como contrato hasta recibir aprobación legal.  
 **Versión:** checkpoint 0425 — 2026-12-22.  
 **Operador:** persona natural; el trámite de registro todavía no se ha iniciado.  
 **Domicilio:** el operador indicó que corresponde a su domicilio personal. El operador solicita mantener su identidad y domicilio en anonimato público. La dirección exacta y los datos identificativos personales se excluyen de este repositorio y de los documentos públicos de esta versión. Esta reserva es una medida de privacidad, no una garantía de anonimato frente a Telegram, proveedores, autoridades, contrapartes o usuarios cuando la ley exija identificar al responsable; cualquier divulgación legalmente obligatoria deberá resolverse antes de operar.  
