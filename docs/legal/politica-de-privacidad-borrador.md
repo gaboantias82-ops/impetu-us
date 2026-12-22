@@ -1,6 +1,6 @@
 # ÍMPETU US — Política de privacidad (borrador interno)
 
-**Estado:** borrador sujeto a revisión legal y técnica; no es todavía la política definitiva para jugadores.  
+**Estado:** EN REVISIÓN LEGAL Y TÉCNICA — versión candidata 0425. No publicar como política definitiva hasta completar y aprobar las verificaciones indicadas.  
 **Versión:** checkpoint 0425 — 2026-12-22.  
 **Responsable previsto:** persona natural. El trámite de registro todavía no se ha iniciado.  
 **Confidencialidad del operador:** el operador solicita anonimato público. Su nombre legal, dirección personal y otros identificadores directos se excluyen de esta versión y del repositorio público. La confidencialidad pública no equivale a anonimato técnico o legal: Telegram, proveedores, autoridades o usuarios podrían tener que recibir datos identificativos cuando una obligación legal lo exija. No se publicará una promesa de anonimato absoluto.  
