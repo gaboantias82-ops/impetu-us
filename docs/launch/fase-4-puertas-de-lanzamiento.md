@@ -1,45 +1,67 @@
 # ÍMPETU US — Fase 4: puertas de lanzamiento
 
-**Estado:** preparación documental y técnica; lanzamiento real bloqueado hasta cerrar las puertas marcadas.
+**Estado:** checklist interno — checkpoint 0424 (2026-12-21). La disponibilidad técnica del dominio no equivale a autorización legal para operar ni habilita disponibilidad mundial.
 
 ## Puertas técnicas
+- [x] Mantener rama de trabajo aislada; no modificar ramas de producción durante esta consolidación.
+- [x] Controles de acceso, RLS, rate limiting, idempotencia y separación de tesorería revisados en auditorías registradas.
+- [x] Depósitos/retiros BEP20; pagos manuales, sin payout automático.
+- [x] Cálculo de retiro: 20 % mantenimiento; neto 80 %; desbloqueo 10 % pagado aparte.
+- [x] Adsun Reward integrado y confirmado funcionalmente por el operador; recompensa energía, no US/USDT.
+- [ ] QA Adsun: inventario de datos, avisos/consentimiento, política y condiciones del proveedor.
+- [ ] Moonetix: mantener deshabilitado hasta QA y aprobación expresa.
+- [x] Deployment registrado READY en Vercel: https://impetu-us-game.vercel.app — deployment dpl_FaBiBmzDfzHkFq9VNBV7q8qanC7M — commit ae2092bc649bd3f66f2a8014106473d8f3e15ef2.
+- [ ] Ronda de aceptación en Telegram para cambios nuevos y regresiones.
+- [ ] Confirmar monitoreo, alertas, backups y recuperación.
+- [ ] Revisar aviso de protección contra contraseñas filtradas de Supabase Auth.
 
-- [x] Rama de trabajo aislada; no modificar `main` ni desplegar desde una rama incorrecta.
-- [x] Controles de acceso, RLS, rate limiting, idempotencia y separación de tesorería revisados en las auditorías registradas.
-- [x] Depósitos y retiros BEP20; pagos manuales, sin payout automático.
-- [x] Acciones sociales conectadas con identificadores idempotentes.
-- [x] Acciones de subastas retiradas de la API y del cron; cero subastas activas comprobadas en producción y staging.
-- [x] Al salir de Trabajo, el minijuego cancela la sesión activa sin premio ni consumo de energía.
-- [ ] Publicar el último frontend en Vercel cuando el límite de builds permita crear un deployment.
-- [ ] Ejecutar una sola ronda de aceptación de la versión desplegada en Telegram, centrada en cambios nuevos y regresiones; no repetir las pruebas ya cerradas.
-- [ ] Confirmar monitoreo, alertas, copias de seguridad y procedimiento de recuperación.
-
-## Puertas legales y de cumplimiento
-
-- [ ] Identificar al operador legal, domicilio, entidad o persona responsable y jurisdicción aplicable.
-- [ ] Obtener revisión legal sobre recompensas convertibles a USDT, depósitos, desbloqueos, mantenimiento, retiros, mercado entre jugadores y posible clasificación regulatoria.
-- [ ] Determinar edad mínima, territorios permitidos y restricciones geográficas.
-- [ ] Definir requisitos de identidad, prevención de lavado, sanciones y controles antifraude que resulten aplicables.
-- [ ] Revisar fiscalidad, protección al consumidor, publicidad y tratamiento de activos digitales.
-- [ ] Aprobar términos, privacidad, política de depósitos/retiros y procedimiento de reclamaciones.
-- [ ] Publicar datos de contacto reales para soporte, privacidad y disputas.
+## Puertas legales y privacidad
+- [x] Operador declara operar como persona natural.
+- [x] Domicilio indicado: personal; dirección exacta excluida de este repositorio público por privacidad.
+- [x] Estado registral declarado: trámite todavía no iniciado.
+- [x] Correo gaboantias82@gmail.com confirmado activo por el operador.
+- [x] Edad mínima prevista: 18 años.
+- [ ] Iniciar trámite de registro y confirmar requisitos.
+- [ ] Revisión legal pendiente; el operador indicó que todavía no se ha realizado.
+- [ ] Determinar qué identidad/domicilio deben divulgarse por ley; anonimización pública no puede prevalecer sobre obligaciones de transparencia.
+- [ ] Aprobar lista concreta de países permitidos/restringidos; hasta entonces no anunciar disponibilidad mundial ni habilitar operaciones económicas por defecto.
+- [ ] Revisar juegos, activos digitales, pagos, consumo, publicidad, privacidad, sanciones, AML y fiscalidad por territorio.
+- [ ] Aprobar términos, privacidad y política de depósitos/retiros.
+- [ ] Inspeccionar datos reales compartidos con Adsun y demás proveedores, retención y transferencias internacionales.
 
 ## Puertas de tesorería
-
-- [ ] Confirmar respaldo líquido suficiente para el volumen previsto y el periodo inicial de regulación de cinco días.
-- [ ] Confirmar la dirección BEP20 y el contrato de USDT en la interfaz oficial justo antes de abrir depósitos.
-- [ ] Definir horarios, plazos operativos, límites por jugador y escalamiento de incidencias.
-- [ ] Ejecutar pruebas finales sin transferir fondos reales; cualquier prueba con fondos reales requiere autorización expresa y un plan separado.
-- [ ] Mantener los retiros desactivados hasta que se aprueben todas las puertas anteriores.
+- [ ] Confirmar liquidez suficiente para el periodo inicial y el volumen previsto.
+- [ ] Verificar dirección BEP20 y contrato/token antes de abrir recepción.
+- [ ] Periodo inicial de cinco días: empieza con la publicación oficial del lanzamiento.
+- [ ] Después de los cinco días: objetivo de procesamiento de 1 a 3 días hábiles, por orden de recepción, sujeto a revisión, incidencias y tesorería.
+- [x] Sin límite máximo fijo de retiro; cada operación queda sujeta a tesorería disponible y controles.
+- [x] Si un error directamente atribuible a ÍMPETU impide completar una solicitud, se devolverá el 10 % de desbloqueo tras verificar la incidencia.
+- [ ] Implementar/documentar método, destino, plazo y auditoría de esa devolución.
+- [ ] Definir zona horaria y marca de tiempo del servidor para ordenar la cola.
+- [ ] Probar flujos sin fondos reales; cualquier prueba con fondos reales requiere autorización expresa.
 
 ## Puertas de lanzamiento
+- [x] Deployment de producción READY registrado.
+- [ ] Revisar funcionamiento en Telegram, móviles y redes lentas.
+- [ ] Confirmar textos, red, importes, comisiones, estados y cálculos.
+- [ ] Publicar documentos legales solo después de revisión y aprobación.
+- [ ] Activar funciones económicas solo en países de la lista permitida y tras cerrar puertas legales y de tesorería.
+- [ ] No desplegar cambios de esta rama a producción sin autorización expresa.
 
-- [ ] Desplegar el commit revisado y confirmar que el alias apunta al entorno esperado.
-- [ ] Revisar el funcionamiento desde Telegram en dispositivos móviles y la carga en redes lentas.
-- [ ] Confirmar textos, moneda, red, comisiones, importes y estados de cada operación.
-- [ ] Publicar notas de versión y canal de soporte.
-- [ ] Activar depósitos y, en una etapa posterior, retiros solo mediante aprobación expresa del operador.
+## Decisiones del operador incorporadas
+- Domicilio personal; dirección privada, no incluida en documentos públicos provisionales.
+- Registro todavía no iniciado.
+- Países seleccionados donde sea legal; allowlist pendiente de revisión.
+- Cinco días desde la publicación oficial del lanzamiento.
+- Desbloqueo devuelto si el error fue de ÍMPETU, tras verificarlo.
+- Objetivo de 1–3 días hábiles después del periodo inicial, sujeto a controles y tesorería.
+- Sin límite máximo fijo, sujeto a tesorería.
+- Correo activo: gaboantias82@gmail.com.
+- Revisión legal pendiente; aún no realizada.
 
-## Fuera de esta fase
-
-Los patrocinadores pertenecen a la fase 5 y quedan fuera de este trabajo. No añadir proveedores, offerwalls, anuncios ni campañas en esta fase.
+## Fuera de alcance
+- Make permanece sin cambios.
+- ÍMPETU AI y Membresías/VIP permanecen fuera del producto.
+- Moonetix permanece deshabilitado hasta QA y aprobación.
+- No añadir proveedores publicitarios sin revisión de privacidad y contrato.
+- No tocar producción, Supabase ni desplegar por este checkpoint.

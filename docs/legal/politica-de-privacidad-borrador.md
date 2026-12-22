@@ -1,60 +1,52 @@
 # ÍMPETU US — Política de privacidad (borrador interno)
 
-**Estado:** borrador para revisión legal; no publicar como política definitiva.  
-**Versión de trabajo:** 2026-12-16.  
-**Responsable del tratamiento:** [nombre legal y domicilio].  
-**Contacto de privacidad:** [correo oficial].  
-**Jurisdicciones y territorios admitidos:** [definir antes del lanzamiento].
+**Estado:** borrador sujeto a revisión legal y técnica; no es todavía la política definitiva para jugadores.  
+**Versión:** checkpoint 0424 — 2026-12-21.  
+**Responsable previsto:** persona natural. El trámite de registro todavía no se ha iniciado.  
+**Identidad y domicilio personal:** se mantienen fuera de este repositorio público y de esta versión de trabajo para reducir exposición. Esta medida no exime de identificar al responsable ante autoridades, proveedores o usuarios cuando la ley aplicable lo exija.  
+**Contacto de privacidad y soporte:** gaboantias82@gmail.com (confirmado activo por el operador).  
+**Edad mínima prevista:** 18 años.  
+**Territorios:** países seleccionados donde el servicio sea legal; la lista todavía debe definirse y revisarse.
 
-## 1. Datos que puede tratar el servicio
+## 1. Alcance
+Esta política describe categorías de datos que pueden tratarse al utilizar ÍMPETU US mediante Telegram Mini App, sus funciones de juego, mercado, soporte, tesorería y anuncios recompensados. El responsable debe confirmar la identidad legal que deba divulgarse y los datos de contacto exigibles antes de publicar.
 
-Según las funciones utilizadas, ÍMPETU US puede tratar:
+## 2. Categorías de datos
+Según las funciones utilizadas, pueden tratarse:
+- Datos de Telegram facilitados a la Mini App: identificador, nombre visible, username y datos básicos de perfil.
+- Datos de cuenta y autenticación: identificador interno, estado de cuenta y datos técnicos de sesión.
+- Datos de juego: saldo US, energía, experiencia, nivel, actividades, inventario, mercado, compras, referidos y clasificación.
+- Datos de tesorería: importe, red, dirección, TXID, estado, fechas de revisión y registros administrativos. Las direcciones y transacciones en blockchain pueden ser públicas.
+- Datos técnicos y de seguridad: solicitudes, errores, límites de uso y eventos antifraude.
+- Datos locales del navegador: preferencias y estado de incorporación, cuando se utilice almacenamiento local.
+- Datos relacionados con Adsun Reward: la integración publicitaria puede procesar identificadores técnicos/publicitarios, datos del dispositivo o navegador, IP, eventos de visualización/interacción y validación de recompensa, según la configuración y las prácticas reales del proveedor. **El inventario exacto debe verificarse inspeccionando la integración activa y sus documentos contractuales; esta lista no afirma que todos los campos se recojan efectivamente.**
 
-- **Identidad de Telegram:** identificador de Telegram, nombre visible, nombre de usuario y datos de perfil que Telegram facilite para la Mini App.
-- **Cuenta y autenticación:** identificador de usuario de Supabase, estado de cuenta y datos técnicos de sesión necesarios para autenticar operaciones.
-- **Datos de juego:** saldo US, energía, experiencia, nivel, rachas, historial de actividades, negocios, inventario, compras, publicaciones, alianzas, referidos y clasificación.
-- **Tesorería:** importe, red, dirección de destino, TXID, estado de depósito o retiro, fechas de revisión y registros administrativos relacionados.
-- **Seguridad y operación:** registros técnicos de solicitudes, límites de uso, errores y eventos necesarios para prevenir abuso y mantener la integridad del servicio.
-- **Datos locales del dispositivo:** el navegador puede guardar preferencias y el progreso de incorporación en el almacenamiento local para mejorar la experiencia.
+## 3. Finalidades
+Los datos pueden utilizarse para crear y proteger cuentas, sincronizar el juego, calcular progreso y saldos, gestionar inventario y mercado, validar anuncios recompensados, revisar depósitos y retiros manualmente, prevenir fraude, mantener auditorías, resolver incidencias y cumplir obligaciones legales. Adsun Reward entrega energía validada, no US ni USDT.
 
-No deben recopilarse datos adicionales sin documentar su finalidad y base legal.
+## 4. Proveedores y destinatarios
+La arquitectura incluye Telegram, Supabase, Vercel, proveedores de consulta blockchain y Adsun. Deben verificarse sus entidades legales, funciones exactas, subencargados, políticas vigentes, ubicaciones de tratamiento y transferencias internacionales. Adsun está integrado y activo; no debe afirmarse que no recibe datos sin una verificación técnica y contractual que lo demuestre.
 
-## 2. Finalidades
+Las transacciones blockchain son públicas por naturaleza. Una dirección puede vincularse a un historial visible por terceros; no se debe prometer confidencialidad de los datos on-chain.
 
-Los datos se utilizan para crear y proteger cuentas, sincronizar el juego, calcular progreso y saldos, gestionar el mercado, atender depósitos y retiros cuando estén habilitados, prevenir fraude, mantener registros de auditoría, resolver incidencias y cumplir obligaciones legales.
+## 5. Conservación y seguridad
+Los plazos de conservación deben definirse por categoría y finalidad, conforme a la ley aplicable y a la capacidad real de borrado. Se aplican controles de autenticación, permisos, limitación de solicitudes, idempotencia, auditoría y separación de tesorería. Ninguna medida elimina totalmente el riesgo. Nunca se deben solicitar claves privadas ni frases semilla.
 
-## 3. Servicios y destinatarios
+## 6. Derechos y contacto
+Las solicitudes de privacidad pueden dirigirse a **gaboantias82@gmail.com**. Antes de publicar se debe describir el procedimiento real para verificar identidad, atender solicitudes, aplicar plazos y explicar excepciones conforme a cada territorio.
 
-El servicio depende de proveedores técnicos, que deben figurar en la versión definitiva y sus contratos: Telegram (plataforma de acceso), Supabase (autenticación y base de datos), Vercel (alojamiento y despliegue) y proveedores de consulta blockchain para verificar operaciones BEP20.
+## 7. Menores y territorios
+La edad mínima prevista es 18 años. La lista concreta de países permitidos y bloqueados está pendiente. No se debe habilitar la oferta económica en un país hasta revisar su legalidad y configurar la restricción correspondiente.
 
-Las transacciones en blockchain son públicas por naturaleza. Una dirección de billetera y su historial pueden ser observables por terceros. No se debe afirmar que los datos on-chain son privados.
+## 8. Cambios y transferencias
+La versión pública debe mostrar fecha de vigencia y avisar cambios materiales. Deben identificarse las transferencias internacionales y las garantías o bases legales que correspondan.
 
-Las integraciones de patrocinadores no forman parte de esta fase y no deben recibir datos de jugadores antes de una aprobación separada, revisión contractual y actualización de esta política.
+## 9. Verificaciones antes de publicar
+- Revisión legal pendiente; todavía no se ha realizado.
+- Determinar qué identidad y domicilio del responsable deben aparecer públicamente y cuáles pueden mantenerse confidenciales.
+- Inspeccionar la integración Adsun activa: scripts/SDK, solicitudes de red, identificadores, cookies, eventos, datos transmitidos y retención.
+- Confirmar políticas y contratos de Telegram, Supabase, Vercel, proveedor blockchain y Adsun.
+- Definir bases legales, retención, transferencias, consentimiento/avisos y procedimiento de derechos.
+- Aprobar la lista de países admitidos y restringidos.
 
-## 4. Conservación
-
-Los plazos de conservación deben definirse antes del lanzamiento para: cuentas activas, registros financieros, TXID, auditoría de seguridad, solicitudes de soporte y registros técnicos. Los registros necesarios para prevenir fraude o cumplir obligaciones legales pueden requerir conservación durante plazos específicos.
-
-## 5. Seguridad
-
-Se aplican controles de autenticación, permisos, políticas de acceso, limitación de solicitudes, idempotencia, registros de auditoría y separación entre saldos de juego y movimientos de tesorería. Ninguna medida elimina completamente el riesgo de incidentes.
-
-## 6. Transferencias internacionales
-
-Los proveedores pueden procesar datos en países distintos del lugar de residencia del jugador. El responsable debe identificar los países, mecanismos de transferencia y garantías exigibles según las jurisdicciones aplicables.
-
-## 7. Derechos y solicitudes
-
-La versión definitiva debe explicar cómo solicitar acceso, rectificación, eliminación, portabilidad, limitación u oposición cuando proceda, así como los plazos y excepciones legales. Debe publicarse un canal de contacto que el operador pueda atender.
-
-## 8. Menores y territorios restringidos
-
-La edad mínima y los territorios admitidos deben determinarse mediante asesoría legal. Hasta entonces, el lanzamiento con recompensas convertibles a USDT debe permanecer bloqueado para territorios no evaluados.
-
-## 9. Cambios de esta política
-
-La política debe mostrar fecha de vigencia, número de versión y un aviso claro cuando haya cambios materiales.
-
-## 10. Información pendiente para aprobación
-
-Antes de publicar, completar responsable legal, domicilio, correo de privacidad, jurisdicciones, edad mínima, plazos de retención, bases legales, mecanismos de transferencia internacional, procedimiento de eliminación y lista contractual de proveedores.
+**No publicar como política definitiva hasta completar estas verificaciones.**
