@@ -1,74 +1,250 @@
 import * as THREE from "three";
+import { animate } from "https://cdn.jsdelivr.net/npm/animejs/+esm";
 
-const mount=document.getElementById("character-stage");
-if(mount){
-  try{
-    const scene=new THREE.Scene();
-    const camera=new THREE.PerspectiveCamera(34,1,.1,100);
-    camera.position.set(0,1.55,6.35);
-    const renderer=new THREE.WebGLRenderer({alpha:true,antialias:true});
-    renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,2));
-    renderer.setClearColor(0x000000,0);
-    renderer.outputColorSpace=THREE.SRGBColorSpace;
-    renderer.toneMapping=THREE.ACESFilmicToneMapping;
-    renderer.toneMappingExposure=1.35;
-    renderer.domElement.setAttribute("aria-label","Dos personajes originales de ÍMPETU US en escena 3D");
-    mount.appendChild(renderer.domElement);\n    const fallback=mount.querySelector(".stage-fallback");\n    if(fallback)fallback.style.display="none";
+const mount = document.getElementById("character-stage");
+if (mount) {
+  let renderer;
+  try {
+    const scene = new THREE.Scene();
+    const camera = new THREE.PerspectiveCamera(32, 1, 0.1, 100);
+    camera.position.set(0, 1.42, 7.25);
+    camera.lookAt(0, 0.05, 0);
 
-    scene.add(new THREE.HemisphereLight(0xdccfff,0x171024,2.1));
-    const key=new THREE.DirectionalLight(0xffe4a6,3.1);key.position.set(4,7,5);scene.add(key);
-    const rim=new THREE.PointLight(0x9a6cff,22,18);rim.position.set(-4,2,3);scene.add(rim);
-    const floor=new THREE.Mesh(new THREE.CircleGeometry(3.5,64),new THREE.MeshBasicMaterial({color:0x9b72ff,transparent:true,opacity:.055}));
-    floor.rotation.x=-Math.PI/2;floor.position.y=-1.72;scene.add(floor);
+    renderer = new THREE.WebGLRenderer({ alpha: true, antialias: true, powerPreference: "high-performance" });
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.8));
+    renderer.setClearColor(0x000000, 0);
+    renderer.outputColorSpace = THREE.SRGBColorSpace;
+    renderer.toneMapping = THREE.ACESFilmicToneMapping;
+    renderer.toneMappingExposure = 1.18;
+    renderer.shadowMap.enabled = true;
+    renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+    renderer.domElement.setAttribute("aria-label", "Dos avatares tridimensionales de ÍMPETU US");
+    mount.appendChild(renderer.domElement);
 
-    const gold=new THREE.MeshStandardMaterial({color:0xe6c77d,metalness:.62,roughness:.28});
-    const violet=new THREE.MeshStandardMaterial({color:0x8058d4,metalness:.38,roughness:.32});
-    const lilac=new THREE.MeshStandardMaterial({color:0xc2a6ff,metalness:.25,roughness:.34});
-    const dark=new THREE.MeshStandardMaterial({color:0x29213b,metalness:.18,roughness:.52});
-    const skin=new THREE.MeshStandardMaterial({color:0xdcae8d,roughness:.72});
-    function block(parent,material,size,pos){const m=new THREE.Mesh(new THREE.BoxGeometry(...size),material);m.position.set(...pos);parent.add(m);return m;}
-    function makeAvatar(primary,accent,x,scale){
-      const root=new THREE.Group();root.position.x=x;root.scale.setScalar(scale);scene.add(root);
-      const torso=new THREE.Group();torso.position.y=-.25;root.add(torso);
-      block(torso,primary,[.78,.88,.42],[0,0,0]);
-      block(torso,accent,[.82,.12,.45],[0,.31,.02]);
-      block(torso,dark,[.24,.18,.46],[0,-.23,.02]);
-      const head=new THREE.Group();head.position.set(0,.55,.02);torso.add(head);
-      block(head,skin,[.57,.58,.53],[0,0,0]);
-      block(head,dark,[.62,.17,.56],[0,.27,0]);
-      block(head,dark,[.14,.18,.13],[-.14,.02,.28]);
-      block(head,dark,[.14,.18,.13],[.14,.02,.28]);
-      block(head,accent,[.24,.07,.08],[0,-.13,.29]);
-      const armL=new THREE.Group();armL.position.set(-.48,.27,0);torso.add(armL);
-      block(armL,primary,[.23,.62,.27],[0,-.24,0]);block(armL,skin,[.24,.18,.28],[0,-.58,.01]);
-      const armR=new THREE.Group();armR.position.set(.48,.27,0);torso.add(armR);
-      block(armR,primary,[.23,.62,.27],[0,-.24,0]);block(armR,skin,[.24,.18,.28],[0,-.58,.01]);
-      const legL=new THREE.Group();legL.position.set(-.2,-.72,0);root.add(legL);
-      block(legL,dark,[.29,.58,.34],[0,-.26,0]);block(legL,accent,[.34,.13,.45],[0,-.54,.06]);
-      const legR=new THREE.Group();legR.position.set(.2,-.72,0);root.add(legR);
-      block(legR,dark,[.29,.58,.34],[0,-.26,0]);block(legR,accent,[.34,.13,.45],[0,-.54,.06]);
-      return {root,torso,head,armL,armR,legL,legR};
+    scene.add(new THREE.HemisphereLight(0xded4ff, 0x21152d, 2.0));
+    const key = new THREE.DirectionalLight(0xffe6b4, 3.2);
+    key.position.set(4, 7, 6);
+    key.castShadow = true;
+    key.shadow.mapSize.set(1024, 1024);
+    scene.add(key);
+    const fill = new THREE.DirectionalLight(0xb59aff, 1.45);
+    fill.position.set(-5, 2, 4);
+    scene.add(fill);
+    const rim = new THREE.PointLight(0x9866ff, 24, 16);
+    rim.position.set(-3, 2, -2);
+    scene.add(rim);
+    const warmRim = new THREE.PointLight(0xffd58b, 15, 13);
+    warmRim.position.set(4, 1, -1);
+    scene.add(warmRim);
+
+    const mat = (color, metalness = 0, roughness = .55) =>
+      new THREE.MeshStandardMaterial({ color, metalness, roughness });
+    const gold = mat(0xe7c77c, .68, .27);
+    const goldDark = mat(0x8c672f, .62, .34);
+    const violet = mat(0x7852c9, .42, .3);
+    const violetLight = mat(0xb69aff, .35, .28);
+    const charcoal = mat(0x282238, .25, .48);
+    const charcoalLight = mat(0x49405d, .3, .42);
+    const skin = mat(0xc98f70, 0, .76);
+    const skinLight = mat(0xe0ad8b, 0, .7);
+    const hair = mat(0x201a2b, .12, .42);
+    const eyeWhite = mat(0xf5eee6, 0, .3);
+    const eyeDark = mat(0x211a2b, .08, .28);
+
+    function cube(parent, material, size, position, bevel = false) {
+      const geometry = new THREE.BoxGeometry(...size);
+      const mesh = new THREE.Mesh(geometry, material);
+      mesh.position.set(...position);
+      mesh.castShadow = true;
+      mesh.receiveShadow = true;
+      parent.add(mesh);
+      return mesh;
     }
-    const avatarA=makeAvatar(violet,gold,-.92,1.42);
-    const avatarB=makeAvatar(dark,lilac,.92,1.28);
-    avatarB.root.position.y=-.08;avatarB.root.rotation.y=-.22;avatarA.root.rotation.y=.18;
 
-    const particles=new THREE.Group();scene.add(particles);
-    for(let i=0;i<42;i++){const dot=new THREE.Mesh(new THREE.BoxGeometry(.035,.035,.035),i%3===0?gold:lilac);const a=Math.random()*Math.PI*2,r=2.1+Math.random()*1.3;dot.position.set(Math.cos(a)*r,(Math.random()-.5)*3,Math.sin(a)*.7);particles.add(dot);}
-    const pointer=new THREE.Vector2(),target=new THREE.Vector2();let frame=0;
-    function resize(){const w=mount.clientWidth||600,h=mount.clientHeight||500;renderer.setSize(w,h,false);camera.aspect=w/h;camera.updateProjectionMatrix();}
-    const ro=new ResizeObserver(resize);ro.observe(mount);resize();
-    function onMove(e){const rect=mount.getBoundingClientRect();target.x=((e.clientX-rect.left)/rect.width-.5)*2;target.y=-((e.clientY-rect.top)/rect.height-.5)*2;}
-    mount.addEventListener("pointermove",onMove,{passive:true});
-    mount.addEventListener("pointerleave",()=>target.set(0,0),{passive:true});
-    const reduce=window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    function animate(){if(reduce){renderer.render(scene,camera);return;}requestAnimationFrame(animate);frame+=.012;pointer.lerp(target,.045);
-      camera.position.x=pointer.x*.34;camera.position.y=1.55+pointer.y*.2;camera.lookAt(0,-.15,0);
-      [avatarA,avatarB].forEach((a,i)=>{const phase=frame+(i?1.5:0);a.root.position.y=(i?-.08:0)+Math.sin(phase*1.25)*.07;a.root.rotation.y=(i?-.22:.18)+pointer.x*.13;a.torso.rotation.z=pointer.x*.035;a.head.rotation.y=pointer.x*.17;a.head.rotation.x=pointer.y*.09;a.armL.rotation.z=.12+Math.sin(phase)*.08-pointer.y*.06;a.armR.rotation.z=-.12-Math.sin(phase)*.08-pointer.y*.06;a.legL.rotation.x=Math.sin(phase)*.025;a.legR.rotation.x=-Math.sin(phase)*.025;});
-      particles.rotation.y=frame*.08;renderer.render(scene,camera);
+    function makeAvatar(primary, secondary, x, scale, style) {
+      const root = new THREE.Group();
+      root.position.set(x, -.12, 0);
+      root.scale.setScalar(scale);
+      scene.add(root);
+
+      const body = new THREE.Group();
+      body.position.y = -.18;
+      root.add(body);
+
+      // Neck, tailored jacket and layered chest armor.
+      cube(body, skin, [.23, .22, .22], [0, .72, 0]);
+      cube(body, primary, [.82, .91, .43], [0, .13, 0]);
+      cube(body, secondary, [.88, .15, .47], [0, .52, .015]);
+      cube(body, charcoal, [.86, .12, .46], [0, -.32, .015]);
+      cube(body, secondary, [.17, .57, .035], [0, .08, .235]);
+      cube(body, charcoalLight, [.27, .22, .035], [0, .27, .25]);
+      cube(body, gold, [.12, .12, .045], [0, .27, .28]);
+      // Shoulder guards and jacket seams.
+      cube(body, secondary, [.25, .25, .48], [-.48, .48, 0]);
+      cube(body, secondary, [.25, .25, .48], [.48, .48, 0]);
+      cube(body, goldDark, [.055, .53, .035], [-.29, .12, .238]);
+      cube(body, goldDark, [.055, .53, .035], [.29, .12, .238]);
+
+      // Head with hairline, ears, eyes, brows and mouth.
+      const head = new THREE.Group();
+      head.position.set(0, .91, .015);
+      body.add(head);
+      cube(head, skinLight, [.59, .63, .53], [0, 0, 0]);
+      cube(head, skin, [.12, .2, .12], [-.34, -.04, 0]);
+      cube(head, skin, [.12, .2, .12], [.34, -.04, 0]);
+      cube(head, hair, [.64, .18, .57], [0, .27, -.005]);
+      cube(head, hair, [.16, .22, .56], [-.23, .16, .005]);
+      cube(head, hair, [.16, .22, .56], [.23, .16, .005]);
+      cube(head, eyeWhite, [.13, .105, .035], [-.145, .025, .273]);
+      cube(head, eyeWhite, [.13, .105, .035], [.145, .025, .273]);
+      cube(head, eyeDark, [.055, .085, .025], [-.13, .018, .298]);
+      cube(head, eyeDark, [.055, .085, .025], [.16, .018, .298]);
+      cube(head, hair, [.17, .045, .045], [-.145, .115, .28]);
+      cube(head, hair, [.17, .045, .045], [.145, .115, .28]);
+      cube(head, skin, [.075, .09, .07], [0, -.075, .285]);
+      cube(head, charcoal, [.16, .035, .025], [0, -.19, .277]);
+
+      // Articulated arms, cuffs and hands.
+      const armL = new THREE.Group();
+      armL.position.set(-.51, .43, 0);
+      body.add(armL);
+      cube(armL, primary, [.25, .56, .3], [0, -.22, 0]);
+      cube(armL, secondary, [.28, .13, .33], [0, -.49, .015]);
+      cube(armL, skinLight, [.23, .22, .25], [0, -.66, .025]);
+      const armR = new THREE.Group();
+      armR.position.set(.51, .43, 0);
+      body.add(armR);
+      cube(armR, primary, [.25, .56, .3], [0, -.22, 0]);
+      cube(armR, secondary, [.28, .13, .33], [0, -.49, .015]);
+      cube(armR, skinLight, [.23, .22, .25], [0, -.66, .025]);
+
+      // Separate legs, knee plates and substantial boots.
+      const legL = new THREE.Group();
+      legL.position.set(-.21, -.48, 0);
+      root.add(legL);
+      cube(legL, charcoal, [.31, .62, .36], [0, -.27, 0]);
+      cube(legL, secondary, [.34, .17, .39], [0, -.43, .02]);
+      cube(legL, goldDark, [.36, .18, .48], [0, -.62, .095]);
+      cube(legL, charcoal, [.39, .18, .55], [0, -.76, .12]);
+      const legR = new THREE.Group();
+      legR.position.set(.21, -.48, 0);
+      root.add(legR);
+      cube(legR, charcoal, [.31, .62, .36], [0, -.27, 0]);
+      cube(legR, secondary, [.34, .17, .39], [0, -.43, .02]);
+      cube(legR, goldDark, [.36, .18, .48], [0, -.62, .095]);
+      cube(legR, charcoal, [.39, .18, .55], [0, -.76, .12]);
+
+      // Small identity crest on each shoulder.
+      cube(body, gold, [.13, .13, .04], [style === "imperial" ? -.49 : .49, .48, .255]);
+      return { root, body, head, armL, armR, legL, legR };
     }
-    if(!reduce)animate();else renderer.render(scene,camera);
-    const fallback=mount.querySelector(".stage-fallback");
-    if(fallback)fallback.style.display="none";
-  }catch(err){console.warn("3D scene unavailable; static fallback retained.",err);}
+
+    const imperial = makeAvatar(violet, gold, -.94, 1.12, "imperial");
+    const explorer = makeAvatar(charcoal, violetLight, .94, 1.04, "explorer");
+    imperial.root.rotation.y = .16;
+    explorer.root.rotation.y = -.2;
+    explorer.root.position.y = -.2;
+
+    // A soft illuminated platform anchors the characters in the scene.
+    const platform = new THREE.Mesh(
+      new THREE.CylinderGeometry(1.9, 2.08, .12, 64),
+      new THREE.MeshStandardMaterial({ color: 0x241a36, metalness: .62, roughness: .35, transparent: true, opacity: .88 })
+    );
+    platform.position.set(0, -1.63, 0);
+    platform.receiveShadow = true;
+    scene.add(platform);
+    const platformRing = new THREE.Mesh(
+      new THREE.TorusGeometry(1.96, .018, 8, 100),
+      new THREE.MeshBasicMaterial({ color: 0xe7c77c, transparent: true, opacity: .7 })
+    );
+    platformRing.rotation.x = Math.PI / 2;
+    platformRing.position.y = -1.55;
+    scene.add(platformRing);
+
+    const particles = new THREE.Group();
+    scene.add(particles);
+    for (let i = 0; i < 36; i++) {
+      const dot = new THREE.Mesh(new THREE.BoxGeometry(.025, .025, .025), i % 3 ? violetLight : gold);
+      const angle = Math.random() * Math.PI * 2;
+      const radius = 2.15 + Math.random() * 1.15;
+      dot.position.set(Math.cos(angle) * radius, (Math.random() - .5) * 2.7, Math.sin(angle) * .5 - .3);
+      particles.add(dot);
+    }
+
+    const pointer = { x: 0, y: 0 };
+    let targetX = 0, targetY = 0, frame = 0;
+    let pointerTween;
+    function onMove(event) {
+      const rect = mount.getBoundingClientRect();
+      targetX = THREE.MathUtils.clamp(((event.clientX - rect.left) / rect.width - .5) * 2, -1, 1);
+      targetY = THREE.MathUtils.clamp(-((event.clientY - rect.top) / rect.height - .5) * 2, -1, 1);
+      if (pointerTween && pointerTween.pause) pointerTween.pause();
+      pointerTween = animate(pointer, {
+        x: targetX, y: targetY, duration: 520, ease: "out(4)"
+      });
+    }
+    function onLeave() {
+      targetX = 0; targetY = 0;
+      if (pointerTween && pointerTween.pause) pointerTween.pause();
+      pointerTween = animate(pointer, { x: 0, y: 0, duration: 900, ease: "out(3)" });
+    }
+    mount.addEventListener("pointermove", onMove, { passive: true });
+    mount.addEventListener("pointerleave", onLeave, { passive: true });
+
+    function resize() {
+      const width = mount.clientWidth || 600;
+      const height = mount.clientHeight || 540;
+      renderer.setSize(width, height, false);
+      camera.aspect = width / height;
+      camera.updateProjectionMatrix();
+    }
+    const resizeObserver = new ResizeObserver(resize);
+    resizeObserver.observe(mount);
+    resize();
+
+    const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    // Anime.js gives the entrance and idle motion a softer, spring-like cadence.
+    if (!reducedMotion) {
+      [imperial, explorer].forEach((avatar, index) => {
+        avatar.root.scale.setScalar(.01);
+        animate(avatar.root.scale, {
+          x: index ? 1.04 : 1.12, y: index ? 1.04 : 1.12, z: index ? 1.04 : 1.12,
+          duration: 1250, delay: index * 170, ease: "out(4)"
+        });
+        animate(avatar.root.position, {
+          y: index ? -.12 : .02, duration: 2400, delay: index * 150,
+          ease: "inOutSine", alternate: true, loop: true
+        });
+      });
+    }
+
+    function render() {
+      frame += .012;
+      const px = pointer.x, py = pointer.y;
+      camera.position.x = px * .28;
+      camera.position.y = 1.42 + py * .17;
+      camera.lookAt(px * .09, .02 + py * .045, 0);
+      [imperial, explorer].forEach((avatar, index) => {
+        const phase = frame + (index ? 1.4 : 0);
+        avatar.root.rotation.y = (index ? -.2 : .16) + px * .15;
+        avatar.body.rotation.z = px * .025;
+        avatar.head.rotation.y = px * .28;
+        avatar.head.rotation.x = -py * .17;
+        avatar.armL.rotation.z = .08 + Math.sin(phase) * .035 - py * .045;
+        avatar.armR.rotation.z = -.08 - Math.sin(phase) * .035 - py * .045;
+        avatar.legL.rotation.x = Math.sin(phase) * .012;
+        avatar.legR.rotation.x = -Math.sin(phase) * .012;
+      });
+      particles.rotation.y = frame * .045;
+      platformRing.rotation.z = frame * .04;
+      renderer.render(scene, camera);
+      if (!reducedMotion) requestAnimationFrame(render);
+    }
+    render();
+
+    const fallback = mount.querySelector(".stage-fallback");
+    if (fallback) fallback.style.display = "none";
+  } catch (error) {
+    console.warn("3D scene unavailable; static fallback retained.", error);
+  }
 }
