@@ -51,3 +51,54 @@
 @keyframes avatar-float{0%,100%{margin-top:0}50%{margin-top:-13px}}
 @media(max-width:800px){.fallback-avatar{width:clamp(112px,30vw,165px);height:clamp(280px,78vw,360px)}.stage-fallback{gap:10px}.avatar-name{font-size:7px}}
 @media(prefers-reduced-motion:reduce){.fallback-avatar{animation:none}}
+
+
+/* Cursor-reactive fallback characters: independent from WebGL availability */
+#character-stage .fallback-avatar{
+  perspective:900px;
+  transform-style:preserve-3d;
+  transform:translateY(var(--float,0px)) rotateY(var(--look-x,0deg)) rotateX(var(--look-y,0deg)) rotateZ(var(--lean,0deg));
+  transition:filter .25s ease;
+  will-change:transform;
+}
+#character-stage .avatar-head{
+  transform:translateZ(28px);
+  background:linear-gradient(115deg,#ffd8b6 0%,#e8b18e 35%,#9c5d51 100%);
+  border:5px solid #21172f;
+  box-shadow:inset -12px -8px 0 #754456,inset 7px 5px 0 #ffe0bc,0 0 0 2px #f4d78d,0 14px 24px #05020c99;
+}
+#character-stage .avatar-head:before{
+  background:linear-gradient(110deg,#171326,#59436f 48%,#171326);
+  box-shadow:inset 0 -5px 0 #0c0915,0 4px 8px #08051099;
+}
+#character-stage .avatar-body{
+  transform:translateZ(20px);
+  border:5px solid #20152f;
+  box-shadow:inset -16px -12px 0 #20142f,inset 8px 7px 0 #ffffff25,0 0 0 2px #f0d28b,0 20px 35px #05020dbb;
+  background:linear-gradient(115deg,#c09aff 0%,#8155d3 30%,#39215f 78%,#1d142e 100%);
+}
+#character-stage .avatar-arm{
+  box-shadow:inset 6px 0 0 #ffffff25,inset -7px 0 0 #1c132b,0 10px 16px #05020d88;
+}
+#character-stage .avatar-legs i{
+  box-shadow:inset 7px 0 0 #ffffff16,inset -8px 0 0 #100d1b,0 12px 18px #05020d88;
+}
+#character-stage .avatar-violet .avatar-body{
+  background:linear-gradient(115deg,#fff0b3 0%,#d9ae58 32%,#775022 78%,#342317 100%);
+}
+#character-stage .avatar-violet .avatar-arm{
+  background:linear-gradient(100deg,#ffe5a0,#b9873e 60%,#5b3d22);
+}
+#character-stage .avatar-violet .avatar-legs i:after,
+#character-stage .avatar-legs i:after{
+  box-shadow:inset 0 4px 0 #fff0bd66,0 5px 10px #05020d88;
+}
+#character-stage .avatar-name{
+  box-shadow:0 0 22px #d9b66c44,inset 0 1px 0 #ffffff22;
+}
+#character-stage .fallback-avatar:nth-child(2){
+  transform:translateY(32px) scale(.91) rotateY(var(--look-x,0deg)) rotateX(var(--look-y,0deg)) rotateZ(var(--lean,0deg));
+}
+@media(prefers-reduced-motion:reduce){
+  #character-stage .fallback-avatar{transition:none}
+}
