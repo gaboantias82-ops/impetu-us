@@ -1,4 +1,5 @@
 import * as THREE from "three";
+import { RoundedBoxGeometry } from "three/addons/geometries/RoundedBoxGeometry.js";
 import { animate } from "https://cdn.jsdelivr.net/npm/animejs/+esm";
 
 const mount = document.getElementById("character-stage");
@@ -7,8 +8,8 @@ if (mount) {
   try {
     const scene = new THREE.Scene();
     const camera = new THREE.PerspectiveCamera(32, 1, 0.1, 100);
-    camera.position.set(0, 1.42, 7.25);
-    camera.lookAt(0, 0.05, 0);
+    camera.position.set(0, 1.28, 6.35);
+    camera.lookAt(0, -0.02, 0);
 
     renderer = new THREE.WebGLRenderer({ alpha: true, antialias: true, powerPreference: "high-performance" });
     renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.8));
@@ -39,10 +40,10 @@ if (mount) {
 
     const mat = (color, metalness = 0, roughness = .55) =>
       new THREE.MeshStandardMaterial({ color, metalness, roughness });
-    const gold = mat(0xe7c77c, .68, .27);
+    const gold = new THREE.MeshStandardMaterial({ color: 0xe7c77c, metalness: .78, roughness: .22, emissive: 0x4a2d08, emissiveIntensity: .16 });
     const goldDark = mat(0x8c672f, .62, .34);
-    const violet = mat(0x7852c9, .42, .3);
-    const violetLight = mat(0xb69aff, .35, .28);
+    const violet = new THREE.MeshStandardMaterial({ color: 0x7852c9, metalness: .5, roughness: .26, emissive: 0x28104f, emissiveIntensity: .22 });
+    const violetLight = new THREE.MeshStandardMaterial({ color: 0xb69aff, metalness: .45, roughness: .22, emissive: 0x39206b, emissiveIntensity: .2 });
     const charcoal = mat(0x282238, .25, .48);
     const charcoalLight = mat(0x49405d, .3, .42);
     const skin = mat(0xc98f70, 0, .76);
@@ -52,7 +53,8 @@ if (mount) {
     const eyeDark = mat(0x211a2b, .08, .28);
 
     function cube(parent, material, size, position, bevel = false) {
-      const geometry = new THREE.BoxGeometry(...size);
+      const radius = Math.min(...size) * 0.12;
+      const geometry = new THREE.RoundedBoxGeometry(...size, 3, radius);
       const mesh = new THREE.Mesh(geometry, material);
       mesh.position.set(...position);
       mesh.castShadow = true;
@@ -134,13 +136,18 @@ if (mount) {
       cube(legR, goldDark, [.36, .18, .48], [0, -.62, .095]);
       cube(legR, charcoal, [.39, .18, .55], [0, -.76, .12]);
 
+      // High-contrast chest insignia, collar and metallic shoulder details.
+      cube(body, gold, [.2, .075, .045], [0, .42, .255]);
+      cube(body, charcoal, [.12, .12, .045], [0, -.08, .27]);
+      cube(body, gold, [.055, .22, .05], [-.48, .47, .25]);
+      cube(body, gold, [.055, .22, .05], [.48, .47, .25]);
       // Small identity crest on each shoulder.
       cube(body, gold, [.13, .13, .04], [style === "imperial" ? -.49 : .49, .48, .255]);
       return { root, body, head, armL, armR, legL, legR };
     }
 
     const imperial = makeAvatar(violet, gold, -.94, 1.12, "imperial");
-    const explorer = makeAvatar(charcoal, violetLight, .94, 1.04, "explorer");
+    const explorer = makeAvatar(goldDark, violetLight, .94, 1.04, "explorer");
     imperial.root.rotation.y = .16;
     explorer.root.rotation.y = -.2;
     explorer.root.position.y = -.2;
@@ -173,20 +180,15 @@ if (mount) {
 
     const pointer = { x: 0, y: 0 };
     let targetX = 0, targetY = 0, frame = 0;
-    let pointerTween;
     function onMove(event) {
       const rect = mount.getBoundingClientRect();
       targetX = THREE.MathUtils.clamp(((event.clientX - rect.left) / rect.width - .5) * 2, -1, 1);
       targetY = THREE.MathUtils.clamp(-((event.clientY - rect.top) / rect.height - .5) * 2, -1, 1);
-      if (pointerTween && pointerTween.pause) pointerTween.pause();
-      pointerTween = animate(pointer, {
-        x: targetX, y: targetY, duration: 520, ease: "out(4)"
-      });
+
     }
     function onLeave() {
       targetX = 0; targetY = 0;
-      if (pointerTween && pointerTween.pause) pointerTween.pause();
-      pointerTween = animate(pointer, { x: 0, y: 0, duration: 900, ease: "out(3)" });
+
     }
     mount.addEventListener("pointermove", onMove, { passive: true });
     mount.addEventListener("pointerleave", onLeave, { passive: true });
@@ -221,15 +223,18 @@ if (mount) {
     function render() {
       frame += .012;
       const px = pointer.x, py = pointer.y;
-      camera.position.x = px * .28;
-      camera.position.y = 1.42 + py * .17;
-      camera.lookAt(px * .09, .02 + py * .045, 0);
+      pointer.x += (targetX - pointer.x) * .095;
+      pointer.y += (targetY - pointer.y) * .095;
+      const px = pointer.x, py = pointer.y;
+      camera.position.x = px * .62;
+      camera.position.y = 1.28 + py * .34;
+      camera.lookAt(px * .22, -.02 + py * .10, 0);
       [imperial, explorer].forEach((avatar, index) => {
         const phase = frame + (index ? 1.4 : 0);
-        avatar.root.rotation.y = (index ? -.2 : .16) + px * .15;
+        avatar.root.rotation.y = (index ? -.2 : .16) + px * .34;
         avatar.body.rotation.z = px * .025;
-        avatar.head.rotation.y = px * .28;
-        avatar.head.rotation.x = -py * .17;
+        avatar.head.rotation.y = px * .48;
+        avatar.head.rotation.x = -py * .32;
         avatar.armL.rotation.z = .08 + Math.sin(phase) * .035 - py * .045;
         avatar.armR.rotation.z = -.08 - Math.sin(phase) * .035 - py * .045;
         avatar.legL.rotation.x = Math.sin(phase) * .012;
@@ -238,7 +243,7 @@ if (mount) {
       particles.rotation.y = frame * .045;
       platformRing.rotation.z = frame * .04;
       renderer.render(scene, camera);
-      if (!reducedMotion) requestAnimationFrame(render);
+      requestAnimationFrame(render);
     }
     render();
 
