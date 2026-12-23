@@ -5,14 +5,14 @@ if(mount){
   try{
     const scene=new THREE.Scene();
     const camera=new THREE.PerspectiveCamera(34,1,.1,100);
-    camera.position.set(0,1.8,8.6);
+    camera.position.set(0,1.55,6.35);
     const renderer=new THREE.WebGLRenderer({alpha:true,antialias:true});
-    renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,1.7));
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,2));
     renderer.setClearColor(0x000000,0);
     renderer.outputColorSpace=THREE.SRGBColorSpace;
     renderer.toneMapping=THREE.ACESFilmicToneMapping;
     renderer.toneMappingExposure=1.35;
-    mount.replaceChildren(renderer.domElement);
+    renderer.domElement.setAttribute("aria-label","Dos personajes originales de ÍMPETU US en escena 3D");\n    mount.appendChild(renderer.domElement);\n    const fallback=mount.querySelector(".stage-fallback");\n    if(fallback)fallback.style.display="none";
 
     scene.add(new THREE.HemisphereLight(0xdccfff,0x171024,2.1));
     const key=new THREE.DirectionalLight(0xffe4a6,3.1);key.position.set(4,7,5);scene.add(key);
@@ -48,8 +48,8 @@ if(mount){
       block(legR,dark,[.29,.58,.34],[0,-.26,0]);block(legR,accent,[.34,.13,.45],[0,-.54,.06]);
       return {root,torso,head,armL,armR,legL,legR};
     }
-    const avatarA=makeAvatar(violet,gold,-.83,1.12);
-    const avatarB=makeAvatar(dark,lilac,.82,.94);
+    const avatarA=makeAvatar(violet,gold,-.92,1.42);
+    const avatarB=makeAvatar(dark,lilac,.92,1.28);
     avatarB.root.position.y=-.08;avatarB.root.rotation.y=-.22;avatarA.root.rotation.y=.18;
 
     const particles=new THREE.Group();scene.add(particles);
@@ -62,7 +62,7 @@ if(mount){
     mount.addEventListener("pointerleave",()=>target.set(0,0),{passive:true});
     const reduce=window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     function animate(){if(reduce)return;requestAnimationFrame(animate);frame+=.012;pointer.lerp(target,.045);
-      camera.position.x=pointer.x*.34;camera.position.y=1.8+pointer.y*.2;camera.lookAt(0,-.15,0);
+      camera.position.x=pointer.x*.34;camera.position.y=1.55+pointer.y*.2;camera.lookAt(0,-.15,0);
       [avatarA,avatarB].forEach((a,i)=>{const phase=frame+(i?1.5:0);a.root.position.y=(i?-.08:0)+Math.sin(phase*1.25)*.07;a.root.rotation.y=(i?-.22:.18)+pointer.x*.13;a.torso.rotation.z=pointer.x*.035;a.head.rotation.y=pointer.x*.17;a.head.rotation.x=pointer.y*.09;a.armL.rotation.z=.12+Math.sin(phase)*.08-pointer.y*.06;a.armR.rotation.z=-.12-Math.sin(phase)*.08-pointer.y*.06;a.legL.rotation.x=Math.sin(phase)*.025;a.legR.rotation.x=-Math.sin(phase)*.025;});
       particles.rotation.y=frame*.08;renderer.render(scene,camera);
     }
