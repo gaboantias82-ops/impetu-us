@@ -1,15 +1,17 @@
 (() => {
   "use strict";
 
-  // No se hacen solicitudes publicitarias hasta que exista una configuración real y aprobada.
-  // AdSense se vincula como demanda desde Google Ad Manager; no se instala una segunda etiqueta AdSense.
+  // AdSense permanece apagado hasta tener aprobación, publisher ID y unidades reales.
+  // No se solicita publicidad dentro de Telegram ni en hosts no autorizados.
   const config = window.IMPETU_PUBLISHER_ADS || {};
-  const telegram = window.Telegram && window.Telegram.WebApp;
-  const isTelegram = Boolean(telegram);
-  const enabled = config.enabled === true && config.provider === "gpt"
-    && !isTelegram && typeof config.networkCode === "string"
-    && /^\d+$/.test(config.networkCode)
-    && config.slots && typeof config.slots === "object";
+  const isTelegram = Boolean(window.Telegram && window.Telegram.WebApp);
+  const publisherId = typeof config.publisherId === "string" ? config.publisherId : "";
+  const enabled = config.enabled === true
+    && config.provider === "adsense"
+    && !isTelegram
+    && /^ca-pub-\d{16}$/.test(publisherId)
+    && config.slots
+    && typeof config.slots === "object";
 
   if (!enabled) return;
 
@@ -19,45 +21,72 @@
   const placements = [...document.querySelectorAll("[data-impetu-ad-slot]")];
   const slotDefinitions = placements.map((element) => ({
     element,
-    key: element.dataset.impetuAdSlot,
-    path: config.slots[element.dataset.impetuAdSlot]
-  })).filter((item) => typeof item.path === "string" && item.path.startsWith("/" + config.networkCode + "/") && /^\/[A-Za-z0-9_/-]+$/.test(item.path));
+    slotId: config.slots[element.dataset.impetuAdSlot]
+  })).filter((item) => typeof item.slotId === "string" && /^\d{4,20}$/.test(item.slotId));
 
   if (!slotDefinitions.length) return;
 
-  const loadGPT = () => {
-    if (window.googletag && window.googletag.apiReady) return Promise.resolve();
-    if (window.__impetuGptLoading) return window.__impetuGptLoading;
-    window.__impetuGptLoading = new Promise((resolve, reject) => {
+  const loadAdSense = () => {
+    if (window.__impetuAdSenseLoaded) return Promise.resolve();
+    if (window.__impetuAdSenseLoading) return window.__impetuAdSenseLoading;
+
+    window.__impetuAdSenseLoading = new Promise((resolve, reject) => {
       const script = document.createElement("script");
       script.async = true;
-      script.src = "https://securepubads.g.doubleclick.net/tag/js/gpt.js";
-      script.onload = resolve;
-      script.onerror = () => reject(new Error("No se pudo cargar Google Publisher Tag."));
+      script.crossOrigin = "anonymous";
+      script.src = "https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=" + encodeURIComponent(publisherId);
+      script.onload = () => {
+        window.__impetuAdSenseLoaded = true;
+        resolve();
+      };
+      script.onerror = () => reject(new Error("No se pudo cargar el código oficial de AdSense."));
       document.head.appendChild(script);
     });
-    return window.__impetuGptLoading;
+
+    return window.__impetuAdSenseLoading;
   };
 
-  loadGPT().then(() => {
-    window.googletag = window.googletag || {cmd: []};
-    window.googletag.cmd.push(() => {
-      const gpt = window.googletag;
-      gpt.pubads().enableLazyLoad({fetchMarginPercent: 100, renderMarginPercent: 50, mobileScaling: 1.5});
-      gpt.pubads().collapseEmptyDivs();
-      slotDefinitions.forEach(({element, path}) => {
-        const slot = gpt.defineSlot(path, config.sizes || [[300, 250], [336, 280]], element);
-        if (slot) slot.addService(gpt.pubads());
+  const renderPlacement = (element, slotId) => {
+    if (element.dataset.impetuAdLoaded === "true") return;
+    element.dataset.impetuAdLoaded = "true";
+
+    const ad = document.createElement("ins");
+    ad.className = "adsbygoogle";
+    ad.style.display = "block";
+    ad.dataset.adClient = publisherId;
+    ad.dataset.adSlot = slotId;
+    ad.dataset.adFormat = "auto";
+    ad.dataset.fullWidthResponsive = "true";
+    element.appendChild(ad);
+
+    try {
+      (window.adsbygoogle = window.adsbygoogle || []).push({});
+    } catch (error) {
+      element.dataset.impetuAdLoaded = "error";
+      console.warn("ÍMPETU AdSense:", error && error.message ? error.message : "No se pudo inicializar el bloque.");
+    }
+  };
+
+  const activate = (element, slotId) => {
+    loadAdSense()
+      .then(() => renderPlacement(element, slotId))
+      .catch((error) => {
+        console.warn("ÍMPETU AdSense:", error.message);
       });
-      gpt.enableServices();
-      placements.forEach((element) => {
-        if (slotDefinitions.some((slot) => slot.element === element)) {
-          element.hidden = false;
-          gpt.display(element);
-        }
+  };
+
+  if ("IntersectionObserver" in window) {
+    const observer = new IntersectionObserver((entries) => {
+      entries.forEach((entry) => {
+        if (!entry.isIntersecting) return;
+        const definition = slotDefinitions.find((item) => item.element === entry.target);
+        if (definition) activate(definition.element, definition.slotId);
+        observer.unobserve(entry.target);
       });
-    });
-  }).catch((error) => {
-    console.warn("ÍMPETU publisher ads:", error.message);
-  });
+    }, {rootMargin: "300px 0px"});
+
+    slotDefinitions.forEach(({element}) => observer.observe(element));
+  } else {
+    slotDefinitions.forEach(({element, slotId}) => activate(element, slotId));
+  }
 })();
