@@ -5,10 +5,10 @@
   // AdSense se vincula como demanda desde Google Ad Manager; no se instala una segunda etiqueta AdSense.
   const config = window.IMPETU_PUBLISHER_ADS || {};
   const telegram = window.Telegram && window.Telegram.WebApp;
-  const isTelegram = Boolean(telegram && telegram.initData);
+  const isTelegram = Boolean(telegram);
   const enabled = config.enabled === true && config.provider === "gpt"
     && !isTelegram && typeof config.networkCode === "string"
-    && /^\\d+$/.test(config.networkCode)
+    && /^\d+$/.test(config.networkCode)
     && config.slots && typeof config.slots === "object";
 
   if (!enabled) return;
@@ -21,7 +21,7 @@
     element,
     key: element.dataset.impetuAdSlot,
     path: config.slots[element.dataset.impetuAdSlot]
-  })).filter((item) => typeof item.path === "string" && /^\\/[A-Za-z0-9_/-]+$/.test(item.path));
+  })).filter((item) => typeof item.path === "string" && item.path.startsWith("/" + config.networkCode + "/") && /^\/[A-Za-z0-9_/-]+$/.test(item.path));
 
   if (!slotDefinitions.length) return;
 
