@@ -23,9 +23,9 @@ El frontend actual (`telegram-auth.js`) sale inmediatamente si no existe `Telegr
 La Edge Function `telegram-register` valida la firma de `initData`, registra/vincula el jugador y emite un magic link de Supabase Auth. La Edge Function `game-api` valida la sesión Supabase y resuelve el jugador por `auth_user_id`. Esto confirma que la vía externa debe validar identidad en servidor y emitir una sesión de Supabase vinculada al mismo jugador.
 
 **Diseño recomendado para la modalidad web:**
-1. Usar Telegram Login Widget / autenticación oficial de Telegram en el navegador externo (no confiar en IDs enviados libremente por el cliente).
-2. Registrar el dominio web con el bot mediante BotFather antes de habilitar el widget.
-3. Crear un endpoint servidor/Edge Function dedicado que valide la firma HMAC de Telegram Login Widget, compruebe `auth_date` reciente, aplique rate limit y localice la cuenta existente por `telegram_id`.
+1. Usar el flujo oficial actual Telegram Login / OpenID Connect para el navegador externo; no confiar en IDs enviados libremente por el cliente.
+2. Registrar en BotFather las URLs permitidas del sitio y del callback OIDC antes de habilitar el inicio de sesión.
+3. Crear un endpoint servidor/Edge Function dedicado que valide la respuesta OIDC (firma, emisor/audiencia, nonce/estado y expiración), aplique rate limit y localice la cuenta existente por `telegram_id`. Si se opta por el widget legado, validar su HMAC y `auth_date` según su especificación, sin mezclar ambos protocolos.
 4. Reutilizar el `auth_user_id` existente y emitir un token de acceso de un solo uso para completar Supabase Auth. No crear otra cuenta/jugador ni acreditar los 500 US otra vez.
 5. El cliente externo usa la sesión Supabase existente y las mismas APIs autorizadas. No exponer service role ni bot token.
 6. Rechazar identidad incompleta, firmas incorrectas, replay/fechas vencidas y cuentas inactivas; añadir controles de CSRF/origen, no-store y límites de intentos.
@@ -44,7 +44,8 @@ La Edge Function `telegram-register` valida la firma de `initData`, registra/vin
 
 ## 4. Condiciones Google antes de monetizar
 
-- Verificar titularidad y añadir el dominio web al producto/editorial correspondiente.
+- Registrar un dominio propio para ÍMPETU y conectarlo a Vercel. El dominio actual `impetu-us-game.vercel.app` sirve para previews, pero no debe darse por elegible como sitio AdSense: Google pide un dominio estándar propio y solo permite subdominios en casos de host partners específicos.
+- Verificar titularidad del dominio propio y añadirlo al producto/editorial correspondiente.
 - Solicitar y obtener aprobación de AdSense/Ad Manager según el flujo aplicable; aprobación no se presume.
 - Validar las políticas de Google para contenido relacionado con juego, activos convertibles, premios y retiros. El diseño económico actual (US convertible a USDT y retiros) puede activar restricciones de publisher o revisión adicional; no clasificarlo automáticamente como gambling ni prometer elegibilidad.
 - Confirmar consentimiento de usuarios, privacidad, cookies/identificadores, transferencias y divulgaciones del operador.
@@ -83,6 +84,6 @@ La Edge Function `telegram-register` valida la firma de `initData`, registra/vin
 - Archivos inspeccionados: `index.html`, `app.js`, `telegram-auth.js`, `supabase/functions/telegram-register/index.ts`, `supabase/functions/game-api/index.ts` y puertas de lanzamiento 0425.
 - Confirmado: el frontend actual requiere Telegram initData; backend actual valida Telegram initData y crea sesión Supabase; game-api requiere JWT Supabase y vincula al jugador mediante auth_user_id.
 - No se modificó ningún archivo funcional ni servicio remoto.
-- Próximo bloqueo externo: dominio de navegador registrado en BotFather y aprobación/decisión de elegibilidad de Google. El desarrollo de autenticación puede avanzar en rama, sin desplegarlo a Supabase hasta QA y autorización específica.
+- Próximos bloqueos externos: dominio propio conectado a Vercel; URLs permitidas de Telegram Login configuradas en BotFather; cuenta Google publisher y revisión de elegibilidad. Google indica que AdSense exige controlar el HTML del sitio y que la URL de alta debe ser un dominio estándar (los subdominios se aceptan solo en host partners concretos). El desarrollo de autenticación puede avanzar en rama, sin desplegarlo a Supabase hasta QA y autorización específica.
 
 **Regla:** Telegram permanece intacto. La modalidad web comparte la cuenta existente y solo se habilita con identidad verificada. Los anuncios no aparecen durante el juego ni generan recompensas.
