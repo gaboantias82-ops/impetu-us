@@ -222,7 +222,6 @@ if (mount) {
 
     function render() {
       frame += .012;
-      const px = pointer.x, py = pointer.y;
       pointer.x += (targetX - pointer.x) * .095;
       pointer.y += (targetY - pointer.y) * .095;
       const px = pointer.x, py = pointer.y;
