@@ -87,3 +87,18 @@ La Edge Function `telegram-register` valida la firma de `initData`, registra/vin
 - Próximos bloqueos externos: dominio propio conectado a Vercel; URLs permitidas de Telegram Login configuradas en BotFather; cuenta Google publisher y revisión de elegibilidad. Google indica que AdSense exige controlar el HTML del sitio y que la URL de alta debe ser un dominio estándar (los subdominios se aceptan solo en host partners concretos). El desarrollo de autenticación puede avanzar en rama, sin desplegarlo a Supabase hasta QA y autorización específica.
 
 **Regla:** Telegram permanece intacto. La modalidad web comparte la cuenta existente y solo se habilita con identidad verificada. Los anuncios no aparecen durante el juego ni generan recompensas.
+
+
+## 9. Implementación inicial de slots publicitarios — revisión 0429.1
+
+**Cambios de código en rama aislada (no desplegados):**
+- `index.html`: se reservaron tres contenedores inicialmente ocultos: Inicio (`home`), Mercado (`market`) e Imperio (`empire`).
+- `style.css`: estilos mínimos para que los contenedores no alteren el diseño cuando están apagados.
+- `publisher-ads.js`: cargador opt-in para Google Publisher Tag (GPT). No hace ninguna solicitud si no existe `window.IMPETU_PUBLISHER_ADS` con `enabled: true`, proveedor `gpt`, código de red, rutas de inventario y hostname autorizado. Bloquea siempre la carga dentro de Telegram.
+- El cargador valida que cada ruta de inventario pertenezca al código de red configurado, usa lazy loading y no implementa auto-refresh.
+- La demanda de AdSense debe vincularse desde la consola de Google Ad Manager; no se debe insertar además un segundo tag independiente de AdSense. Para una primera publicación pequeña, evaluar AdSense directo primero y vincularlo a Ad Manager solo cuando el inventario/operación lo justifique. Ad Manager no aporta una subasta propia predeterminada y añade configuración operativa.
+- No hay IDs, código de red ni unidades publicitarias reales. La integración permanece apagada y no genera ingresos todavía.
+- No se tocó autenticación, APIs de juego, Supabase, Make, economía, tesorería ni despliegue.
+- El sitio gratuito de Vercel no debe considerarse elegible para AdSense hasta que Google confirme el dominio aceptado; la cuenta de publisher y la revisión del modelo de juego siguen pendientes.
+
+**Estado técnico:** contenedores y cargador preparados, pero falta revisión de sintaxis/QA en navegador, configuración de publisher real, autenticación web segura y aprobación de Google. No promover a producción.
