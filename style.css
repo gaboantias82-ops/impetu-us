@@ -1284,3 +1284,9 @@ body{background:radial-gradient(ellipse at 12% 8%,rgba(126,86,255,.22),transpare
 .moonetix-embedded{border-top:1px solid #8068a655;padding-top:4px}
 .moonetix-embedded .moonetix-view{display:block!important;position:static!important;margin-top:0!important}
 .moonetix-embedded .moonetix-view[hidden]{display:block!important}
+
+
+/* ÍMPETU US · Espacios publicitarios reservados; ocultos hasta configuración y aprobación */
+.impetu-publisher-slot{display:block;width:100%;min-height:0;margin:18px 0;overflow:hidden;border:1px solid transparent;border-radius:12px;background:transparent;}
+.impetu-publisher-slot[data-impetu-ad-slot][hidden]{display:none!important}
+.impetu-publisher-slot iframe{max-width:100%;}
