@@ -103,5 +103,34 @@
     <small>© <span id="year"></span> ÍMPETU US. Todos los derechos reservados.</small>
   </footer>
   <script>document.getElementById('year').textContent=new Date().getFullYear();</script>
+
+  <script>
+    (() => {
+      const stage = document.getElementById("character-stage");
+      if (!stage) return;
+      const avatars = [...stage.querySelectorAll(".fallback-avatar")];
+      let tx = 0, ty = 0, x = 0, y = 0, raf = 0;
+      stage.addEventListener("pointermove", (event) => {
+        const r = stage.getBoundingClientRect();
+        tx = ((event.clientX - r.left) / r.width - .5) * 2;
+        ty = ((event.clientY - r.top) / r.height - .5) * 2;
+        if (!raf) raf = requestAnimationFrame(tick);
+      }, { passive: true });
+      stage.addEventListener("pointerleave", () => { tx = 0; ty = 0; if (!raf) raf = requestAnimationFrame(tick); });
+      function tick() {
+        x += (tx - x) * .12; y += (ty - y) * .12;
+        avatars.forEach((avatar, i) => {
+          const direction = i ? -1 : 1;
+          avatar.style.setProperty("--look-x", (x * 13 * direction) + "deg");
+          avatar.style.setProperty("--look-y", (y * -9) + "deg");
+          avatar.style.setProperty("--lean", (x * 5 * direction) + "deg");
+          avatar.style.setProperty("--float", (Math.abs(x) * 5) + "px");
+        });
+        if (Math.abs(tx-x) + Math.abs(ty-y) > .002) raf = requestAnimationFrame(tick);
+        else raf = 0;
+      }
+    })();
+  </script>
+
 </body>
 </html>
