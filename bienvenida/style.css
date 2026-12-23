@@ -25,3 +25,29 @@
 @media(max-width:900px){.social-grid{grid-template-columns:repeat(2,1fr)}}
 @media(max-width:800px){.hero-art{height:min(125vw,560px);margin-top:0}.hero-socials{margin-top:21px}.social-section{padding:55px 22px 68px}}
 @media(max-width:480px){.hero-socials{gap:7px}.hero-socials>span{width:100%;margin-bottom:3px}.social-link{padding:8px 9px;font-size:9px}.social-grid{grid-template-columns:1fr}.social-card{min-height:82px}.site-footer .footer-links{gap:13px;flex-wrap:wrap}}
+
+/* Always-visible character artwork fallback */
+#character-stage{z-index:2}
+.stage-fallback{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;gap:clamp(14px,5vw,60px);overflow:visible;pointer-events:none}
+.fallback-avatar{position:relative;width:clamp(112px,17vw,190px);height:clamp(290px,35vw,390px);display:flex;flex-direction:column;align-items:center;justify-content:flex-start;filter:drop-shadow(0 18px 28px #05020dbb);animation:avatar-float 3.8s ease-in-out infinite}
+.fallback-avatar:nth-child(2){transform:translateY(32px) scale(.91);animation-delay:-1.7s}
+.avatar-aura{position:absolute;z-index:-1;width:145%;height:70%;top:15%;border-radius:50%;background:radial-gradient(ellipse,#a77aff55,transparent 68%);filter:blur(17px)}
+.avatar-head{position:relative;z-index:2;width:62%;height:27%;margin-bottom:-3px;background:linear-gradient(135deg,#f3c6a4,#b97962);border:5px solid #352449;border-radius:22px 22px 13px 13px;box-shadow:inset -10px -8px 0 #6d4050,0 0 0 2px #e9cc8a66}
+.avatar-head:before{content:"";position:absolute;left:-7%;top:-19%;width:114%;height:34%;background:linear-gradient(90deg,#282039,#51406b);border-radius:12px 12px 4px 4px}
+.avatar-head i,.avatar-head b{position:absolute;top:49%;width:10px;height:13px;background:#241c31;border-radius:2px}
+.avatar-head i{left:24%}.avatar-head b{right:24%}
+.avatar-body{position:relative;width:83%;height:34%;display:grid;place-items:center;border:5px solid #332342;border-radius:17px 17px 10px 10px;background:linear-gradient(120deg,#a47af2,#593b9b 58%,#302147);box-shadow:inset -13px -8px 0 #241a39,0 0 0 2px #d7b66c66}
+.avatar-body strong{font:900 clamp(26px,4vw,44px) Manrope;color:#f4d995;text-shadow:0 3px 0 #604a26}
+.avatar-arm{position:absolute;top:8%;width:23%;height:82%;border:4px solid #342344;border-radius:12px;background:linear-gradient(90deg,#9c73ed,#49306f)}
+.arm-left{left:-25%;transform:rotate(9deg)}.arm-right{right:-25%;transform:rotate(-9deg)}
+.avatar-legs{display:flex;gap:8px;width:62%;height:29%}
+.avatar-legs i{flex:1;border:4px solid #332342;border-top:0;border-radius:0 0 9px 9px;background:linear-gradient(90deg,#292139,#514066);position:relative}
+.avatar-legs i:after{content:"";position:absolute;bottom:-7px;left:-8px;width:125%;height:17px;border-radius:6px;background:linear-gradient(90deg,#e8c77b,#8d6a35);border:2px solid #342344}
+.avatar-name{margin-top:12px;padding:6px 10px;border:1px solid #e8c77b77;border-radius:20px;background:#17102bdc;color:#f0d99e;font-size:8px;font-weight:900;letter-spacing:.2em}
+.avatar-violet .avatar-body{background:linear-gradient(120deg,#e8c77b,#9b6e32 60%,#49331e)}
+.avatar-violet .avatar-body strong{color:#fff1c7}
+.avatar-violet .avatar-arm{background:linear-gradient(90deg,#e7c77c,#8a642c)}
+.avatar-violet .avatar-aura{background:radial-gradient(ellipse,#e9c87855,transparent 68%)}
+@keyframes avatar-float{0%,100%{margin-top:0}50%{margin-top:-13px}}
+@media(max-width:800px){.fallback-avatar{width:clamp(112px,30vw,165px);height:clamp(280px,78vw,360px)}.stage-fallback{gap:10px}.avatar-name{font-size:7px}}
+@media(prefers-reduced-motion:reduce){.fallback-avatar{animation:none}}
