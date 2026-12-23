@@ -1,6 +1,4 @@
 import * as THREE from "three";
-import { RoundedBoxGeometry } from "three/addons/geometries/RoundedBoxGeometry.js";
-import { animate } from "https://cdn.jsdelivr.net/npm/animejs/+esm";
 
 const mount = document.getElementById("character-stage");
 if (mount) {
@@ -54,7 +52,7 @@ if (mount) {
 
     function cube(parent, material, size, position, bevel = false) {
       const radius = Math.min(...size) * 0.12;
-      const geometry = new THREE.RoundedBoxGeometry(...size, 3, radius);
+      const geometry = new THREE.BoxGeometry(...size);
       const mesh = new THREE.Mesh(geometry, material);
       mesh.position.set(...position);
       mesh.castShadow = true;
@@ -209,14 +207,20 @@ if (mount) {
     if (!reducedMotion) {
       [imperial, explorer].forEach((avatar, index) => {
         avatar.root.scale.setScalar(.01);
-        animate(avatar.root.scale, {
-          x: index ? 1.04 : 1.12, y: index ? 1.04 : 1.12, z: index ? 1.04 : 1.12,
-          duration: 1250, delay: index * 170, ease: "out(4)"
-        });
-        animate(avatar.root.position, {
-          y: index ? -.12 : .02, duration: 2400, delay: index * 150,
-          ease: "inOutSine", alternate: true, loop: true
-        });
+        if (window.anime) {
+          window.anime({
+            targets: avatar.root.scale,
+            x: index ? 1.04 : 1.12, y: index ? 1.04 : 1.12, z: index ? 1.04 : 1.12,
+            duration: 1250, delay: index * 170, easing: "easeOutElastic(1, .7)"
+          });
+          window.anime({
+            targets: avatar.root.position,
+            y: index ? -.12 : .02, duration: 2400, delay: index * 150,
+            easing: "easeInOutSine", direction: "alternate", loop: true
+          });
+        } else {
+          avatar.root.scale.setScalar(index ? 1.04 : 1.12);
+        }
       });
     }
 
