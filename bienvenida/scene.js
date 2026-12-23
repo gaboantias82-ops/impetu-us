@@ -12,7 +12,8 @@ if(mount){
     renderer.outputColorSpace=THREE.SRGBColorSpace;
     renderer.toneMapping=THREE.ACESFilmicToneMapping;
     renderer.toneMappingExposure=1.35;
-    renderer.domElement.setAttribute("aria-label","Dos personajes originales de ÍMPETU US en escena 3D");\n    mount.appendChild(renderer.domElement);\n    const fallback=mount.querySelector(".stage-fallback");\n    if(fallback)fallback.style.display="none";
+    renderer.domElement.setAttribute("aria-label","Dos personajes originales de ÍMPETU US en escena 3D");
+    mount.appendChild(renderer.domElement);\n    const fallback=mount.querySelector(".stage-fallback");\n    if(fallback)fallback.style.display="none";
 
     scene.add(new THREE.HemisphereLight(0xdccfff,0x171024,2.1));
     const key=new THREE.DirectionalLight(0xffe4a6,3.1);key.position.set(4,7,5);scene.add(key);
@@ -61,11 +62,13 @@ if(mount){
     mount.addEventListener("pointermove",onMove,{passive:true});
     mount.addEventListener("pointerleave",()=>target.set(0,0),{passive:true});
     const reduce=window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    function animate(){if(reduce)return;requestAnimationFrame(animate);frame+=.012;pointer.lerp(target,.045);
+    function animate(){if(reduce){renderer.render(scene,camera);return;}requestAnimationFrame(animate);frame+=.012;pointer.lerp(target,.045);
       camera.position.x=pointer.x*.34;camera.position.y=1.55+pointer.y*.2;camera.lookAt(0,-.15,0);
       [avatarA,avatarB].forEach((a,i)=>{const phase=frame+(i?1.5:0);a.root.position.y=(i?-.08:0)+Math.sin(phase*1.25)*.07;a.root.rotation.y=(i?-.22:.18)+pointer.x*.13;a.torso.rotation.z=pointer.x*.035;a.head.rotation.y=pointer.x*.17;a.head.rotation.x=pointer.y*.09;a.armL.rotation.z=.12+Math.sin(phase)*.08-pointer.y*.06;a.armR.rotation.z=-.12-Math.sin(phase)*.08-pointer.y*.06;a.legL.rotation.x=Math.sin(phase)*.025;a.legR.rotation.x=-Math.sin(phase)*.025;});
       particles.rotation.y=frame*.08;renderer.render(scene,camera);
     }
     if(!reduce)animate();else renderer.render(scene,camera);
+    const fallback=mount.querySelector(".stage-fallback");
+    if(fallback)fallback.style.display="none";
   }catch(err){console.warn("3D scene unavailable; static fallback retained.",err);}
 }
