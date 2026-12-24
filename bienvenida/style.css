@@ -7,3 +7,14 @@
 .footer-links{flex-wrap:wrap}
 @media(max-width:800px){.header-actions{gap:10px}.social-links{gap:5px}.social-link{width:29px;height:29px;font-size:9px}.header-link{white-space:nowrap}}
 @media(max-width:420px){.header-actions{gap:7px}.social-link{width:26px;height:26px;font-size:8px}.header-link{font-size:10px}}
+
+
+/* Anime.js campaign motion + website spotlight */
+.web-spotlight{position:relative;isolation:isolate;overflow:hidden;max-width:1170px;margin:0 auto 70px;padding:62px 34px;text-align:center;border:1px solid #d9bd7955;border-radius:22px;background:radial-gradient(ellipse at 50% 0%,#9b72ff38,transparent 58%),linear-gradient(120deg,#211637,#120d20 70%);box-shadow:0 25px 90px #05030d88}
+.web-spotlight h2{font:800 clamp(38px,5vw,62px)/1.02 Manrope;letter-spacing:-.055em;margin:16px 0}
+.web-spotlight h2 em{font-style:normal;color:var(--gold);text-shadow:0 0 35px #e8c77b38}
+.web-spotlight>p:not(.eyebrow){max-width:550px;margin:0 auto 25px;color:var(--muted);line-height:1.75}
+.spotlight-orbit{position:absolute;width:420px;height:420px;border:1px solid #d9bd7930;border-radius:50%;left:50%;top:50%;transform:translate(-50%,-50%);z-index:-1;box-shadow:0 0 80px #8e62db20,inset 0 0 80px #8e62db14}
+[data-reveal]{opacity:1}
+@media(max-width:800px){.web-spotlight{margin:0 20px 55px;padding:48px 22px}.web-spotlight h2{font-size:clamp(37px,10vw,52px)}}
+@media(prefers-reduced-motion:reduce){.web-spotlight,.hero-copy>*{transform:none!important}}
