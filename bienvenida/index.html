@@ -1,0 +1,136 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#100b24">
+  <meta name="description" content="Entra en ÍMPETU US. Construye tu imperio, toma decisiones y descubre hasta dónde puedes llegar.">
+  <meta property="og:title" content="ÍMPETU US — Tu imperio comienza aquí">
+  <meta property="og:description" content="Cada decisión construye tu legado. Entra al universo ÍMPETU US.">
+  <title>ÍMPETU US — Tu imperio comienza aquí</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="./style.css">
+  <script type="importmap">
+    {"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}
+  </script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/animejs/3.2.2/anime.min.js"></script>
+  <script type="module" src="./scene.js"></script>
+</head>
+<body>
+  <div class="ambient ambient-one" aria-hidden="true"></div>
+  <div class="ambient ambient-two" aria-hidden="true"></div>
+  <header class="site-header">
+    <a class="brand" href="#inicio" aria-label="ÍMPETU US, inicio">
+      <span class="brand-symbol">Í</span>
+      <span>ÍMPETU <b>US</b><small>CONSTRUYE TU IMPERIO</small></span>
+    </a>
+    <a class="header-link" href="https://t.me/IMPETUDBOT" target="_blank" rel="noopener">Acceder al juego <span>↗</span></a>
+  </header>
+
+  <main id="inicio">
+    <section class="hero">
+      <div class="hero-copy">
+        <p class="eyebrow"><i></i> UNA NUEVA FORMA DE JUGAR Y CONSTRUIR</p>
+        <h1>Tu imperio.<br><em>Tu legado.</em></h1>
+        <p class="intro">No hay dos caminos iguales. Explora, decide y construye tu propio lugar en el universo ÍMPETU US.</p>
+        <div class="hero-actions">
+          <a class="primary-cta" href="https://t.me/IMPETUDBOT" target="_blank" rel="noopener">ENTRAR A ÍMPETU US <span>↗</span></a>
+          <a class="secondary-cta" href="#universo">Descubrir el universo <span>↓</span></a>
+        </div>
+        <div class="trust-line"><span class="live-dot"></span> Tu próxima aventura comienza en Telegram</div>
+        <nav class="hero-socials" aria-label="Redes oficiales de ÍMPETU US">
+          <span>SÍGUENOS</span>
+          <a class="social-link youtube" href="https://www.youtube.com/channel/UC1qOxOR0TY9Cl8jjWCKwPkQ" target="_blank" rel="noopener"><b>▶</b> YouTube</a>
+          <a class="social-link facebook" href="https://www.facebook.com/reel/1934372911310141/" target="_blank" rel="noopener"><b>f</b> Facebook</a>
+          <a class="social-link instagram" href="https://www.instagram.com/reel/DhPLOo2M13S/" target="_blank" rel="noopener"><b>◎</b> Instagram</a>
+          <a class="social-link tiktok" href="https://www.tiktok.com/@mpetu.us/video/7721978141916368134" target="_blank" rel="noopener"><b>♪</b> TikTok</a>
+        </nav>
+      </div>
+
+      <div class="hero-art" aria-label="Personajes originales 3D de ÍMPETU US">
+        <div class="art-glow"></div>
+        <div class="art-ring ring-one"></div><div class="art-ring ring-two"></div>
+        <div id="character-stage">
+          <div class="stage-fallback" aria-label="Dos jugadores de ÍMPETU US">
+            <div class="fallback-avatar avatar-gold"><div class="avatar-aura"></div><div class="avatar-head"><i></i><b></b></div><div class="avatar-body"><span class="avatar-arm arm-left"></span><span class="avatar-arm arm-right"></span><strong>Í</strong></div><div class="avatar-legs"><i></i><i></i></div><div class="avatar-name">IMPERIAL</div></div>
+            <div class="fallback-avatar avatar-violet"><div class="avatar-aura"></div><div class="avatar-head"><i></i><b></b></div><div class="avatar-body"><span class="avatar-arm arm-left"></span><span class="avatar-arm arm-right"></span><strong>US</strong></div><div class="avatar-legs"><i></i><i></i></div><div class="avatar-name">EXPLORADOR</div></div>
+          </div>
+        </div>
+        <div class="art-label label-left"><span>01</span> CREA TU CAMINO</div>
+        <div class="art-label label-right"><span>02</span> CONQUISTA NUEVOS NIVELES</div>
+        <p class="interaction-hint">MUEVE EL CURSOR PARA INTERACTUAR</p>
+      </div>
+    </section>
+
+    <section class="universe" id="universo">
+      <div class="section-heading">
+        <p class="eyebrow">MÁS QUE UN JUEGO</p>
+        <h2>Un universo de posibilidades.</h2>
+        <p>Tu progreso se construye con cada elección. Entra, conoce sus sistemas y encuentra tu propia estrategia.</p>
+      </div>
+      <div class="feature-grid">
+        <article class="feature-card"><span class="feature-number">01 / PROGRESO</span><div class="feature-icon">✦</div><h3>Haz crecer tu imperio</h3><p>Avanza por niveles y desarrolla tu recorrido dentro del juego.</p></article>
+        <article class="feature-card"><span class="feature-number">02 / ACTIVIDAD</span><div class="feature-icon">⌁</div><h3>Decide tu siguiente paso</h3><p>Participa en actividades y descubre nuevas formas de progresar.</p></article>
+        <article class="feature-card"><span class="feature-number">03 / COMUNIDAD</span><div class="feature-icon">◇</div><h3>Forma parte del universo</h3><p>Entra desde Telegram y comienza tu experiencia en ÍMPETU US.</p></article>
+      </div>
+    </section>
+
+    <section class="social-section" id="redes">
+      <div class="section-heading">
+        <p class="eyebrow">LA COMUNIDAD ÍMPETU</p>
+        <h2>El imperio también se vive fuera del juego.</h2>
+        <p>Sigue los canales oficiales. Mira novedades, vídeos y contenido de la comunidad.</p>
+      </div>
+      <div class="social-grid">
+        <a class="social-card youtube" href="https://www.youtube.com/channel/UC1qOxOR0TY9Cl8jjWCKwPkQ" target="_blank" rel="noopener"><span class="social-symbol">▶</span><span><b>YouTube</b><small>Vídeos y novedades</small></span><i>↗</i></a>
+        <a class="social-card facebook" href="https://www.facebook.com/reel/1934372911310141/" target="_blank" rel="noopener"><span class="social-symbol">f</span><span><b>Facebook</b><small>Publicaciones y comunidad</small></span><i>↗</i></a>
+        <a class="social-card instagram" href="https://www.instagram.com/reel/DhPLOo2M13S/" target="_blank" rel="noopener"><span class="social-symbol">◎</span><span><b>Instagram</b><small>Reels y momentos ÍMPETU</small></span><i>↗</i></a>
+        <a class="social-card tiktok" href="https://www.tiktok.com/@mpetu.us/video/7721978141916368134" target="_blank" rel="noopener"><span class="social-symbol">♪</span><span><b>TikTok</b><small>Vídeos cortos</small></span><i>↗</i></a>
+      </div>
+    </section>
+
+    <section class="final-cta">
+      <div><p class="eyebrow">EL PRIMER PASO ES TUYO</p><h2>¿Qué imperio vas a construir?</h2><p>Abre el bot oficial de Telegram y comienza tu recorrido.</p></div>
+      <a class="primary-cta" href="https://t.me/IMPETUDBOT" target="_blank" rel="noopener">COMENZAR AHORA <span>↗</span></a>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <a class="brand footer-brand" href="#inicio"><span class="brand-symbol">Í</span><span>ÍMPETU <b>US</b><small>CONSTRUYE TU IMPERIO</small></span></a>
+    <div class="footer-links"><a href="https://www.youtube.com/channel/UC1qOxOR0TY9Cl8jjWCKwPkQ" target="_blank" rel="noopener">YouTube</a><a href="https://www.facebook.com/reel/1934372911310141/" target="_blank" rel="noopener">Facebook</a><a href="https://www.instagram.com/reel/DhPLOo2M13S/" target="_blank" rel="noopener">Instagram</a><a href="https://www.tiktok.com/@mpetu.us/video/7721978141916368134" target="_blank" rel="noopener">TikTok</a><a href="https://t.me/IMPETUDBOT" target="_blank" rel="noopener">Telegram</a></div>
+    <small>© <span id="year"></span> ÍMPETU US. Todos los derechos reservados.</small>
+  </footer>
+  <script>document.getElementById('year').textContent=new Date().getFullYear();</script>
+
+  <script>
+    (() => {
+      const stage = document.getElementById("character-stage");
+      if (!stage) return;
+      const avatars = [...stage.querySelectorAll(".fallback-avatar")];
+      let tx = 0, ty = 0, x = 0, y = 0, raf = 0;
+      stage.addEventListener("pointermove", (event) => {
+        const r = stage.getBoundingClientRect();
+        tx = ((event.clientX - r.left) / r.width - .5) * 2;
+        ty = ((event.clientY - r.top) / r.height - .5) * 2;
+        if (!raf) raf = requestAnimationFrame(tick);
+      }, { passive: true });
+      stage.addEventListener("pointerleave", () => { tx = 0; ty = 0; if (!raf) raf = requestAnimationFrame(tick); });
+      function tick() {
+        x += (tx - x) * .12; y += (ty - y) * .12;
+        avatars.forEach((avatar, i) => {
+          const direction = i ? -1 : 1;
+          avatar.style.setProperty("--look-x", (x * 13 * direction) + "deg");
+          avatar.style.setProperty("--look-y", (y * -9) + "deg");
+          avatar.style.setProperty("--lean", (x * 5 * direction) + "deg");
+          avatar.style.setProperty("--float", (Math.abs(x) * 5) + "px");
+        });
+        if (Math.abs(tx-x) + Math.abs(ty-y) > .002) raf = requestAnimationFrame(tick);
+        else raf = 0;
+      }
+    })();
+  </script>
+
+</body>
+</html>
